@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Color Vowel Trainer v1.0</title>
+<style>
+:root{
+  --bg:#0d0d0d; --fg:#e8e8e8; --muted:#999; --accent:#4ec9b0;
+  --card:#1a1a1a; --border:#333; --correct:#4ec9b0; --wrong:#f14c4c;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  background:var(--bg);color:var(--fg);min-height:100vh;display:flex;flex-direction:column}
+header{padding:.8rem 1.2rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
+h1{margin:0;font-size:1.1rem;font-weight:600}
+.week-chip{font-size:.78rem;color:var(--muted);background:var(--card);border:1px solid var(--border);border-radius:999px;padding:.25rem .7rem}
+.week-chip strong{color:var(--accent)}
+main{flex:1;padding:1rem 1.2rem;max-width:860px;margin:0 auto;width:100%}
+.view{display:none}.view.active{display:block}
+.mode-row{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0 1rem}
+.mode-btn{padding:.5rem 1rem;background:var(--card);border:1px solid var(--border);color:var(--fg);border-radius:6px;cursor:pointer;font-size:.9rem}
+.mode-btn:hover{border-color:var(--accent)}
+h2{font-size:1rem;font-weight:600;margin:.2rem 0 .6rem}
+.label{font-size:.8rem;color:var(--muted);margin:.8rem 0 .4rem}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem}
+.chip{display:flex;align-items:center;gap:.4rem;padding:.35rem .6rem;background:var(--card);
+  border:1.5px solid var(--border);border-radius:999px;cursor:pointer;font-size:.8rem}
+.chip .dot{width:14px;height:14px;border-radius:50%;border:1px solid #555}
+.chip.off{opacity:.35}
+.chip.on{border-color:var(--accent)}
+.chip .info{color:var(--muted)}
+.ladder{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.5rem}
+.ladder-row{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.5rem .6rem;font-size:.78rem}
+.ladder-row .bar{height:5px;background:#2a2a2a;border-radius:3px;margin-top:.35rem;overflow:hidden}
+.ladder-row .bar i{display:block;height:100%;background:var(--accent)}
+.ladder-row .nm{font-weight:600}
+.ladder-row .info{color:var(--muted)}
+.word-display{font-size:2.6rem;font-weight:700;text-align:center;padding:1.6rem 1rem;background:var(--card);
+  border:1px solid var(--border);border-radius:12px;margin:1rem 0;min-height:110px;display:flex;align-items:center;justify-content:center}
+.word-display.speak{cursor:pointer}
+.word-display.speak:hover{background:#222}
+.word-display .hint{font-size:.8rem;color:var(--muted);font-weight:400;display:block;margin-top:.3rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:.7rem}
+.vbtn{background:var(--card);border:2px solid var(--border);border-radius:10px;padding:.8rem .6rem;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:.3rem;min-height:96px}
+.vbtn:hover{border-color:var(--accent)}
+.vbtn.correct{border-color:var(--correct);background:rgba(78,201,176,.12)}
+.vbtn.wrong{border-color:var(--wrong);background:rgba(241,76,76,.12)}
+.vbtn:disabled{cursor:default;opacity:.85}
+.vbtn .cn{font-weight:700;font-size:.82rem;text-align:center;line-height:1.15}
+.vbtn .ipa{font-family:monospace;font-size:.72rem;color:var(--muted)}
+.vbtn .sw{width:24px;height:24px;border-radius:50%;border:1px solid #555}
+.feedback{text-align:center;margin:.9rem 0;font-size:1rem;min-height:2.6em}
+.feedback.ok{color:var(--correct)}.feedback.no{color:var(--wrong)}
+.pbar{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.pair-words{display:flex;justify-content:center;gap:1.4rem;margin:1.4rem 0;flex-wrap:wrap}
+.pw{font-size:1.9rem;font-weight:600;padding:1rem 1.8rem;background:var(--card);border:2px solid var(--border);
+  border-radius:10px;cursor:pointer}
+.pw:hover{border-color:var(--accent)}
+.pw.correct{border-color:var(--correct);background:rgba(78,201,176,.12)}
+.pw.wrong{border-color:var(--wrong);background:rgba(241,76,76,.12)}
+.btnrow{display:flex;gap:.5rem;justify-content:center;margin-top:.8rem;flex-wrap:wrap}
+.btn{padding:.55rem 1.1rem;background:var(--card);border:1px solid var(--border);color:var(--fg);border-radius:6px;cursor:pointer;font-size:.9rem}
+.btn.primary{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600}
+.btn:disabled{opacity:.4;cursor:default}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem}
+.scard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.8rem;cursor:pointer;display:flex;flex-direction:column;gap:.35rem;align-items:center;text-align:center}
+.scard:hover{border-color:var(--accent)}
+.scard .mastery{font-size:.7rem;color:var(--muted)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:10;padding:1rem}
+.modal-bg.open{display:flex}
+.modal{background:#161616;border:1px solid var(--border);border-radius:14px;max-width:420px;width:100%;padding:1.4rem}
+.modal h3{margin:.1rem 0 .5rem;font-size:1.1rem}
+.modal .cue{font-size:.95rem;line-height:1.5;margin:.6rem 0;color:#ddd}
+.modal .anchor{font-size:1.6rem;font-weight:700;text-align:center;padding:.7rem;background:var(--card);border-radius:8px;cursor:pointer;margin:.6rem 0}
+.rec-row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:.8rem}
+.locked{font-size:.78rem;color:var(--muted);text-align:center;margin-top:.6rem}
+.summary{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.3rem;text-align:center}
+.summary .big{font-size:2.2rem;font-weight:700;color:var(--accent)}
+.summary .sub{color:var(--muted);font-size:.9rem;margin:.4rem 0}
+footer{padding:.8rem 1.2rem;border-top:1px solid var(--border);font-size:.72rem;color:var(--muted);text-align:center}
+a{color:var(--accent)}
+@media (max-width:520px){.grid{grid-template-columns:repeat(3,1fr)}.word-display{font-size:2rem}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Color Vowel Trainer</h1>
+  <div class="week-chip" id="weekChip"></div>
+</header>
+<main>
+
+  <!-- HOME -->
+  <div class="view active" id="v-home">
+    <div class="mode-row">
+      <button class="mode-btn" onclick="startTraining()">Allenamento adattivo</button>
+      <button class="mode-btn" onclick="openPairs()">Coppie minime</button>
+      <button class="mode-btn" onclick="renderSounds();showView('v-sounds')">I 12 suoni</button>
+    </div>
+
+    <div class="label">Vocali obiettivo (scegli cosa allenare — puoi cambiare quando vuoi)</div>
+    <div class="chips" id="targetChips"></div>
+
+    <div class="label">Padronanza per suono (precisione recente, non XP)</div>
+    <div class="ladder" id="ladder"></div>
+
+    <div class="label">Impostazioni</div>
+    <div class="chips">
+      <span class="chip" id="tIpa" onclick="toggleSetting('showIpa',this)">mostra IPA</span>
+      <span class="chip" id="tHard" onclick="toggleSetting('hardMode',this)">hard mode (nasconde i nomi)</span>
+      <span class="chip" id="tProd" onclick="toggleSetting('prodEnabled',this)">registrazione e confronto</span>
+    </div>
+    <p style="font-size:.75rem;color:var(--muted);margin-top:1rem;line-height:1.5">
+      Liste di parole da Sounds American. Progressi salvati sul dispositivo, tutto offline.
+      Le recensioni tornano a intervalli crescenti: le parole sbagliate prima, quelle giuste dopo giorni.
+      Ogni sessione è breve (max 14 parole) e la difficoltà si adatta. Suoni nuovi arrivano in blocco all'inizio,
+      poi tutto si mescola.
+    </p>
+  </div>
+
+  <!-- TRAINING -->
+  <div class="view" id="v-train">
+    <div class="pbar"><i id="trainBar"></i></div>
+    <div class="word-display" id="trainWord"></div>
+    <div class="grid" id="trainGrid"></div>
+    <div class="feedback" id="trainFb"></div>
+  </div>
+
+  <!-- PAIRS SETUP -->
+  <div class="view" id="v-pairs-setup">
+    <h2>Coppie minime — le difficoltà specifiche italiano → inglese</h2>
+    <p style="font-size:.85rem;color:var(--muted);line-height:1.5">Scegli un contrasto. All'inizio ascolti entrambe le parole etichettate, poi fai 10 prove: quale parola hai sentito, o stessa vocale / vocali diverse.</p>
+    <div class="chips" id="contrastChips" style="margin:.8rem 0"></div>
+    <button class="btn primary" id="pairsStart" onclick="startPairs()" disabled>Inizia (10 prove)</button>
+    <div class="label">Storia per contrasto</div>
+    <div class="ladder" id="pairsLadder"></div>
+    <div class="btnrow"><button class="btn" onclick="goHome()">Home</button></div>
+  </div>
+
+  <!-- PAIRS GAME -->
+  <div class="view" id="v-pairs">
+    <div class="pbar"><i id="pairsBar"></i></div>
+    <div class="word-display" id="pairsPrompt" style="font-size:1.05rem;font-weight:400;color:var(--muted);min-height:64px"></div>
+    <div id="pairsBody"></div>
+    <div class="feedback" id="pairsFb"></div>
+  </div>
+
+  <!-- SOUNDS -->
+  <div class="view" id="v-sounds">
+    <h2>I 12 suoni — schede di articolazione</h2>
+    <p style="font-size:.85rem;color:var(--muted);line-height:1.5">Clicca una scheda per le istruzioni di articolazione, la parola-àncora e — quando sbloccato (≥80% di riconoscimento su quel suono) — registrazione e confronto con il modello. Obiettivo: inglese chiaro e comprensibile, mai un punteggio di "accento nativo".</p>
+    <div class="sgrid" id="soundsGrid"></div>
+    <div class="btnrow"><button class="btn" onclick="goHome()">Home</button></div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="view" id="v-summary"><div class="summary" id="summaryBox"></div></div>
+</main>
+
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<footer>
+  Word lists: <a href="https://soundsamerican.net" target="_blank">Sounds American</a> ·
+  Color Vowel Chart (Karen Taylor) ·
+  v1.0: ripetizione dilazionata · intercalamento · percezione prima della produzione · obiettivo intelligibilità
+</footer>
+
+<script>
+"use strict";
+// ================= DATA =================
+const VOWELS={
+  "i": {color:"GREEN TEA",   sw:"#4ec9b0", anchor:"be",   cue:"Alta, TESA. Labbra strette in un sorriso ampio, lingua in alto davanti. Tienilo teso."},
+  "ɪ": {color:"SILVER PIN",  sw:"#b0b0b0", anchor:"it",   cue:"Quasi-alta, RILASSATA. Lingua davanti ma più bassa e morbida della GREEN TEA. Mascella poco più aperta. Più corta."},
+  "eɪ":{color:"GRAY DAY",    sw:"#9cdcfe", anchor:"make", cue:"Un glide: parti da /e/ e scivola verso /ɪ/. Tesa e in movimento, mai piatta."},
+  "ɛ": {color:"RED PEPPER",  sw:"#f14c4c", anchor:"bed",  cue:"Bassa-media, rilassata. Lingua avanti, mascella mediamente aperta."},
+  "æ": {color:"BLACK CAT",   sw:"#000000", anchor:"cat",  cue:"Quasi-bassa, rilassata. Mascella che cade, lingua piatta avanti. Più aperta della RED PEPPER."},
+  "ə": {color:"TAN BLANKET", sw:"#d4c47a", anchor:"ago",  cue:"Media, rilassatissima, neutra. Tutto morbido: la vocale del riposo. Mai enfatizzarla."},
+  "ʌ": {color:"MUSTARD BIRD",sw:"#d4a843", anchor:"us",   cue:"Bassa-media, rilassata, centrale. Come la Tan Blanket ma con stress: bocca ben aperta."},
+  "ɑ": {color:"OLIVE SOCK",  sw:"#8f9b3a", anchor:"got",  cue:"Bassa, tesa, centrale. Mascella ben aperta, lingua piatta."},
+  "u": {color:"BLUE MOON",   sw:"#569cd6", anchor:"blue", cue:"Alta, TESA, posteriore. Labbra in un cerchio stretto, lingua tirata molto indietro. Lunga."},
+  "ʊ": {color:"WOODEN HOOK", sw:"#c49a6c", anchor:"put",  cue:"Quasi-alta, RILASSATA, posteriore. Labbra poco arrotondate, lingua indietro ma più bassa e morbida della BLUE MOON. Corta."},
+  "oʊ":{color:"ROSE BOWL",   sw:"#d78dff", anchor:"go",   cue:"Un glide: parti da /o/ e scivola verso /ʊ/. Labbra arrotondate e in movimento."},
+  "ɔ": {color:"AQUA PAJAMAS",sw:"#4ec9b0", anchor:"on",   cue:"Quasi-bassa, tesa, posteriore. Labbra arrotondate, mascella aperta. Più chiusa della OLIVE SOCK."},
+};
+const WORDS={
+  "i":["we","me","he","be","she","see","need","really","mean","very","people","only","please","even","sorry","any","these","feel","leave","keep","money","believe","every","three","meet","family","many","worry","baby","idea"],
+  "ɪ":["it","is","in","this","with","if","him","think","will","did","his","been","thing","give","little","into","kill","still","live","big","kid","listen","which","miss","enough","minute","morning","bring","sit","bit"],
+  "eɪ":["they","say","take","okay","make","way","day","wait","great","maybe","away","name","always","place","stay","play","made","late","came","today","same","change","face","case","lady","pay","save","crazy","game","late","rain"],
+  "ɛ":["get","well","let","yes","when","tell","them","then","never","said","help","again","friend","better","everything","ever","hello","remember","left","head","else","next","went","dead","many","end","best","together","already","ready"],
+  "æ":["that","have","can","at","as","back","had","man","thank","happen","ask","after","than","last","hand","dad","bad","family","matter","actually","happy","laugh","stand","plan","exactly","chance","answer","pass","dance","fact"],
+  "ə":["the","about","even","happen","again","away","around","listen","today","another","woman","open","idea","problem","tomorrow","tonight","second","alone","ago","suppose","police","person","moment","reason","afraid","against","husband","children","pencil","banana"],
+  "ʌ":["some","love","because","much","other","nothing","must","won","money","done","run","mother","enough","son","brother","once","such","until","young","month","stuff","under","shut","cut","gun","numb","fun","trust","just","come"],
+  "ɑ":["not","want","got","stop","god","lot","father","job","watch","mom","problem","doctor","probably","body","promise","follow","shot","drop","hot","top","possible","cop","hospital","honor","knock","rock","lock","calm","box","shop"],
+  "u":["you","to","do","who","too","two","use","new","move","through","room","knew","school","soon","few","true","lose","shoot","cool","truth","stupid","food","movie","rule","fool","dude","absolutely","group","blue","juice"],
+  "ʊ":["look","good","would","could","should","put","woman","took","book","pull","full","push","cook","foot","wood","bullet","hook","sugar","wolf","stood","bull","cookie","fulfill","fully","childhood","bush","footstep","bully","hood","crook"],
+  "oʊ":["go","no","know","so","okay","only","over","home","those","told","old","show","hello","own","hold","open","close","hope","most","both","also","whole","phone","alone","suppose","moment","follow","slow","road","coat"],
+  "ɔ":["on","all","talk","call","off","long","thought","always","wrong","saw","already","also","walk","gone","lost","water","daughter","dog","cause","almost","office","brought","fall","along","small","boss","alright","song","strong","offer"],
+};
+const PAIRS={
+  "i|ɪ":{name:"GREEN TEA vs SILVER PIN (/i/ vs /ɪ/)",pairs:[["beat","bit"],["sheep","ship"],["leave","live"],["seat","sit"],["feet","fit"],["deep","dip"],["cheek","chick"],["seek","sick"],["peak","pick"],["eat","it"]]},
+  "u|ʊ":{name:"BLUE MOON vs WOODEN HOOK (/u/ vs /ʊ/)",pairs:[["boot","book"],["food","foot"],["pool","pull"],["fool","full"],["Luke","look"],["stool","stood"],["shoot","shook"],["cooed","could"]]},
+  "ɛ|æ":{name:"RED PEPPER vs BLACK CAT (/ɛ/ vs /æ/)",pairs:[["bet","bat"],["bed","bad"],["set","sat"],["send","sand"],["met","mat"],["said","sad"],["beg","bag"],["pen","pan"]]},
+  "ʌ|ɑ":{name:"MUSTARD BIRD vs OLIVE SOCK (/ʌ/ vs /ɑ/)",pairs:[["cut","cot"],["luck","lock"],["duck","dock"],["cup","cop"],["gun","gone"],["bus","boss"],["mum","mom"],["hut","hot"]]},
+  "ɑ|ɔ":{name:"OLIVE SOCK vs AQUA PAJAMAS (/ɑ/ vs /ɔ/)",pairs:[["cot","caught"],["collar","caller"],["don","dawn"],["stock","stalk"],["not","naught"],["nod","gnawed"],["pod","pawed"],["shot","bought"]]},
+};
+const SRS_DAYS=[0,1,3,7,14,30];
+const SESSION_LEN=14;
+
+// ================= STATE =================
+const DEFAULTS={showIpa:true,hardMode:false,prodEnabled:true,targets:Object.keys(VOWELS)};
+let S=load();
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem("cvg1")||"null");
+    if(s&&s.srs){s.settings=Object.assign({},DEFAULTS,s.settings||{});return s;}
+  }catch(e){}
+  return {srs:{},vowels:{},pairs:{},settings:Object.assign({},DEFAULTS),week:{num:0,sessions:0,days:[]}};
+}
+function save(){localStorage.setItem("cvg1",JSON.stringify(S));}
+function weekNum(d=new Date()){
+  const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);
+  const y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+  return Math.ceil((((t-y0)/86400000)+1)/7);
+}
+function todayStr(d=new Date()){return d.toISOString().slice(0,10);}
+function touchDay(){
+  const w=weekNum(),today=todayStr();
+  if(S.week.num!==w)S.week={num:w,sessions:0,days:[]};
+  if(!S.week.days.includes(today))S.week.days.push(today);
+  save();
+}
+function renderWeekChip(){
+  const w=weekNum();
+  if(S.week.num!==w)S.week={num:w,sessions:0,days:[]};
+  document.getElementById("weekChip").innerHTML=
+    `settimana: <strong>${S.week.sessions||0}</strong>/5 sessioni · attivi <strong>${(S.week.days||[]).length}</strong>/7 giorni`;
+}
+
+// ================= SPEECH =================
+let voice=null;
+function ensureVoice(){
+  if(voice)return;
+  const vs=speechSynthesis.getVoices();
+  voice=vs.find(v=>v.lang.startsWith("en-US"))||vs.find(v=>v.lang.startsWith("en"))||null;
+}
+speechSynthesis.onvoiceschanged=ensureVoice;ensureVoice();
+function speak(text,rate){
+  return new Promise(res=>{
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang="en-US";u.rate=rate||0.85;if(voice)u.voice=voice;
+    u.onend=res;u.onerror=res;
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+  });
+}
+
+// ================= HELPERS =================
+const $=id=>document.getElementById(id);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function showView(id){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  $(id).classList.add("active");window.scrollTo(0,0);
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+
+// ================= STATS =================
+function vstat(ipa){return S.vowels[ipa]||(S.vowels[ipa]={att:0,ok:0,recent:[]});}
+function recordAnswer(ipa,ok){
+  const v=vstat(ipa);v.att++;if(ok)v.ok++;
+  v.recent.push(ok?1:0);if(v.recent.length>10)v.recent.shift();
+  save();
+}
+function vowelAccuracy(ipa){
+  const v=S.vowels[ipa];
+  if(!v||v.recent.length<5)return null;
+  return Math.round(100*v.recent.reduce((a,b)=>a+b,0)/v.recent.length);
+}
+function vowelMastery(ipa){
+  const v=S.vowels[ipa];if(!v||!v.att)return 0;
+  const rec=v.recent.length?v.recent.reduce((a,b)=>a+b,0)/v.recent.length:0;
+  return Math.round(100*rec*Math.min(1,v.att/60));
+}
+function prodUnlocked(ipa){
+  const acc=vowelAccuracy(ipa);
+  return acc!==null&&acc>=80;
+}
+
+// ================= SRS =================
+function srsGet(w){return S.srs[w.toLowerCase()];}
+function srsAnswer(w,ok){
+  const key=w.toLowerCase(),now=Date.now();
+  let e=S.srs[key];
+  if(!e)e=S.srs[key]={lv:0,due:now,seen:0,ok:0};
+  e.seen++;
+  if(ok){e.ok++;e.lv=Math.min(SRS_DAYS.length-1,e.lv+1);}
+  else e.lv=Math.max(0,e.lv-2);
+  e.due=now+SRS_DAYS[e.lv]*86400000;
+  save();
+}
+function isDue(w){
+  const e=srsGet(w);
+  return !e||e.due<=Date.now();
+}
+
+// ================= HOME =================
+function renderChips(){
+  const box=$("targetChips");box.innerHTML="";
+  for(const ipa of Object.keys(VOWELS)){
+    const on=S.settings.targets.includes(ipa);
+    const el=document.createElement("span");
+    el.className="chip "+(on?"on":"off");
+    el.innerHTML=`<span class="dot" style="background:${VOWELS[ipa].sw}"></span>${VOWELS[ipa].color}`;
+    el.onclick=()=>{
+      const t=S.settings.targets;
+      if(t.includes(ipa)){if(t.length>2)S.settings.targets=t.filter(x=>x!==ipa);}
+      else S.settings.targets.push(ipa);
+      save();renderChips();renderLadder();
+    };
+    box.appendChild(el);
+  }
+}
+function renderLadder(){
+  const box=$("ladder");box.innerHTML="";
+  for(const ipa of Object.keys(VOWELS)){
+    const m=vowelMastery(ipa);
+    const row=document.createElement("div");row.className="ladder-row";
+    row.innerHTML=`<span class="nm" style="color:${VOWELS[ipa].sw==="#000000"?"#ddd":VOWELS[ipa].sw}">${VOWELS[ipa].color}</span>
+      <span class="info"> ${VOWELS[ipa].anchor} · ${m}%</span>
+      <div class="bar"><i style="width:${m}%"></i></div>`;
+    box.appendChild(row);
+  }
+}
+function toggleSetting(name,el){
+  S.settings[name]=!S.settings[name];save();
+  el.classList.toggle("on",S.settings[name]);
+  if(name==="showIpa")renderChips();
+}
+function initSettings(){
+  $("tIpa").classList.toggle("on",S.settings.showIpa);
+  $("tHard").classList.toggle("on",S.settings.hardMode);
+  $("tProd").classList.toggle("on",S.settings.prodEnabled);
+}
+function goHome(){renderChips();renderLadder();renderWeekChip();showView("v-home");}
+
+// ================= TRAINING =================
+let queue=[],qIdx=0,sess=null;
+function buildSession(){
+  const targets=S.settings.targets;
+  const all=[];
+  for(const ipa of targets)for(const w of WORDS[ipa])all.push({word:w,ipa});
+  const due=all.filter(x=>isDue(x.word));
+  const later=all.filter(x=>!isDue(x.word));
+  due.sort((a,b)=>{
+    const ea=srsGet(a.word),eb=srsGet(b.word);
+    const la=ea?ea.lv:-1,lb=eb?eb.lv:-1;
+    if(la!==lb)return la-lb;
+    return (ea?ea.due:0)-(eb?eb.due:0);
+  });
+  let items=due.slice(0,SESSION_LEN);
+  if(items.length<SESSION_LEN)items=items.concat(shuffle(later).slice(0,SESSION_LEN-items.length));
+  // blocked first contact for a brand-new target vowel, then interleave everything
+  const fresh=targets.filter(ipa=>!S.vowels[ipa]||S.vowels[ipa].att<3);
+  if(fresh.length){
+    const f=fresh[0];
+    const fwords=shuffle(items.filter(x=>x.ipa===f)).slice(0,5);
+    items=[...fwords,...items.filter(x=>!fwords.includes(x))];
+  }else items=shuffle(items);
+  // end on a win: most-practiced word goes last
+  const tail=items.splice(items.length-1,1);
+  items.push(...tail);
+  const practiced=items.slice().sort((a,b)=>((srsGet(b.word)||{}).seen||0)-((srsGet(a.word)||{}).seen||0));
+  items[items.length-1]=practiced[0];
+  return items;
+}
+function startTraining(){
+  queue=buildSession();qIdx=0;
+  sess={att:0,ok:0,perVowel:{}};
+  showView("v-train");nextItem();
+}
+function nextItem(){
+  if(qIdx>=queue.length)return endTraining();
+  $("trainBar").style.width=(100*qIdx/queue.length)+"%";
+  $("trainFb").textContent="";$("trainFb").className="feedback";
+  const it=queue[qIdx];
+  const v=S.vowels[it.ipa];
+  if(!S._cued)S._cued={};
+  if(!S._cued[it.ipa]&&(!v||v.att<1)){
+    S._cued[it.ipa]=true;save();
+    showCueModal(it.ipa,()=>renderItem(it));
+    return;
+  }
+  renderItem(it);
+}
+function renderItem(it){
+  const hear=Math.random()<0.7;
+  it.mode=hear?"hear":"read";
+  const wd=$("trainWord");
+  wd.className="word-display"+(hear?" speak":"");
+  wd.innerHTML=hear?`🔊<span class="hint">clicca per riascoltare</span>`:esc(it.word);
+  wd.onclick=()=>speak(it.word);
+  if(hear)speak(it.word);
+  const grid=$("trainGrid");grid.innerHTML="";
+  for(const ipa of Object.keys(VOWELS)){
+    const b=document.createElement("button");b.className="vbtn";b.dataset.ipa=ipa;
+    const hidden=S.settings.hardMode;
+    b.innerHTML=`<div class="sw" style="background:${VOWELS[ipa].sw}"></div>
+      <div class="cn">${hidden?"?":VOWELS[ipa].color}</div>
+      ${S.settings.showIpa?`<div class="ipa">${ipa}</div>`:""}`;
+    b.onclick=()=>answer(it,ipa);
+    grid.appendChild(b);
+  }
+}
+function answer(it,chosen){
+  const ok=chosen===it.ipa;
+  document.querySelectorAll("#trainGrid .vbtn").forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.ipa===it.ipa)b.classList.add("correct");
+    else if(b.dataset.ipa===chosen)b.classList.add("wrong");
+  });
+  const fb=$("trainFb");
+  sess.att++;sess.perVowel[it.ipa]=sess.perVowel[it.ipa]||{att:0,ok:0};sess.perVowel[it.ipa].att++;
+  if(ok){
+    sess.ok++;sess.perVowel[it.ipa].ok++;
+    fb.className="feedback ok";
+    fb.textContent=`✓ "${it.word}" è ${VOWELS[it.ipa].color} (${it.ipa})`;
+  }else{
+    fb.className="feedback no";
+    fb.textContent=`✗ "${it.word}" era ${VOWELS[it.ipa].color} (${it.ipa}). ${VOWELS[it.ipa].cue}`;
+    speak(it.word);
+    queue.splice(Math.min(queue.length,qIdx+4),0,{word:it.word,ipa:it.ipa});
+  }
+  srsAnswer(it.word,ok);recordAnswer(it.ipa,ok);
+  qIdx++;
+  setTimeout(nextItem,ok?900:2600);
+}
+function endTraining(){
+  touchDay();S.week.sessions=(S.week.sessions||0)+1;save();renderWeekChip();
+  const acc=sess.att?Math.round(100*sess.ok/sess.att):0;
+  const details=Object.entries(sess.perVowel).map(([ipa,d])=>{
+    return `<div style="font-size:.85rem;margin:.2rem 0">${VOWELS[ipa].color}: ${d.ok}/${d.att} · padronanza ${vowelMastery(ipa)}%${prodUnlocked(ipa)?" · 🎙 registrazione sbloccata":""}</div>`;
+  }).join("");
+  $("summaryBox").innerHTML=`
+    <div class="big">${acc}%</div>
+    <div class="sub">${sess.ok} su ${sess.att} corrette. Le sbagliate tornano tra poco, le giuste tra 1–3 giorni.</div>
+    ${details}
+    <div class="btnrow" style="margin-top:1rem">
+      <button class="btn primary" onclick="startTraining()">Altra sessione</button>
+      <button class="btn" onclick="goHome()">Home</button>
+    </div>`;
+  showView("v-summary");
+}
+
+// ================= CUE MODAL =================
+function showCueModal(ipa,then){
+  const v=VOWELS[ipa];
+  window._cb=then;
+  $("modalBox").innerHTML=`
+    <h3 style="color:${v.sw==="#000000"?"#ddd":v.sw}">${v.color} <span style="font-family:monospace;font-weight:400">${ipa}</span></h3>
+    <div class="cue">${v.cue}</div>
+    <div class="anchor" onclick="speak('${v.anchor}')">🔊 ${v.anchor}</div>
+    <div class="locked">prima prova a imitarla, poi rispondi alle domande</div>
+    <div class="btnrow"><button class="btn primary" onclick="closeModal()">Ho capito</button></div>`;
+  $("modalBg").classList.add("open");
+}
+function closeModal(){
+  $("modalBg").classList.remove("open");
+  const cb=window._cb;window._cb=null;if(cb)cb();
+}
+
+// ================= PAIRS =================
+let pQueue=[],pIdx=0,pSess=null,selContrast=null;
+function openPairs(){
+  selContrast=selContrast&&PAIRS[selContrast]?selContrast:null;
+  renderPairsSetup();showView("v-pairs-setup");
+}
+function renderPairsSetup(){
+  const box=$("contrastChips");box.innerHTML="";
+  for(const key of Object.keys(PAIRS)){
+    const st=S.pairs[key]||{att:0,ok:0};
+    const el=document.createElement("span");
+    el.className="chip"+(selContrast===key?" on":"");
+    el.innerHTML=`<span class="info">${PAIRS[key].name} · ${st.att?Math.round(100*st.ok/st.att)+"%":"nuovo"}</span>`;
+    el.onclick=()=>{selContrast=key;renderPairsSetup();};
+    box.appendChild(el);
+  }
+  $("pairsStart").disabled=!selContrast;
+  const lad=$("pairsLadder");lad.innerHTML="";
+  for(const key of Object.keys(PAIRS)){
+    const st=S.pairs[key]||{att:0,ok:0};
+    const pct=st.att?Math.round(100*st.ok/st.att):0;
+    lad.innerHTML+=`<div class="ladder-row"><span class="nm">${PAIRS[key].name}</span>
+      <span class="info"> ${st.att} prove · ${pct}%</span><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+  }
+}
+function startPairs(){
+  if(!selContrast)return;
+  const conf=PAIRS[selContrast];
+  pQueue=shuffle(conf.pairs.slice()).slice(0,10).map(p=>({a:p[0],b:p[1],key:selContrast}));
+  pIdx=0;pSess={att:0,ok:0};
+  showView("v-pairs");
+  // exposure: hear both words labeled before testing (ladder: exposure -> discrimination)
+  const first=pQueue[0];
+  $("pairsBar").style.width="0%";
+  $("pairsPrompt").textContent="Prima ascolta entrambe, etichettate:";
+  $("pairsFb").textContent="";$("pairsFb").className="feedback";
+  $("pairsBody").innerHTML=`<div class="btnrow">
+      <button class="btn" id="expA">🔊 ${esc(first.a)}</button>
+      <button class="btn" id="expB">🔊 ${esc(first.b)}</button></div>
+    <div class="btnrow"><button class="btn primary" onclick="renderPairsItem()">Suona bene, via</button></div>`;
+  const iA=vOf(first.a),iB=vOf(first.b);
+  $("expA").onclick=()=>{$("pairsFb").className="feedback ok";
+    $("pairsFb").textContent=`"${first.a}" = ${VOWELS[iA].color} (${iA})`;speak(first.a);};
+  $("expB").onclick=()=>{$("pairsFb").className="feedback ok";
+    $("pairsFb").textContent=`"${first.b}" = ${VOWELS[iB].color} (${iB})`;speak(first.b);};
+  speak(first.a);setTimeout(()=>speak(first.b),1700);
+}
+// IPA for pair-only words absent from the main WORDS lists
+const EXTRA_IPA={
+  "beat":"i","bit":"ɪ","sheep":"i","ship":"ɪ","leave":"i","live":"ɪ","seat":"i","sit":"ɪ","feet":"i","fit":"ɪ",
+  "deep":"i","dip":"ɪ","cheek":"i","chick":"ɪ","seek":"i","sick":"ɪ","peak":"i","pick":"ɪ","eat":"i","it":"ɪ",
+  "boot":"u","book":"ʊ","food":"u","foot":"ʊ","pool":"u","pull":"ʊ","fool":"u","full":"ʊ","Luke":"u","look":"ʊ",
+  "stool":"u","stood":"ʊ","shoot":"u","shook":"ʊ","cooed":"u","could":"ʊ",
+  "bet":"ɛ","bat":"æ","bed":"ɛ","bad":"æ","set":"ɛ","sat":"æ","send":"ɛ","sand":"æ","met":"ɛ","mat":"æ",
+  "said":"ɛ","sad":"æ","beg":"ɛ","bag":"æ","pen":"ɛ","pan":"æ",
+  "cut":"ʌ","cot":"ɑ","luck":"ʌ","lock":"ɑ","duck":"ʌ","dock":"ɑ","cup":"ʌ","cop":"ɑ","gun":"ʌ","gone":"ɔ",
+  "bus":"ʌ","boss":"ɔ","mum":"ʌ","mom":"ɑ","hut":"ʌ","hot":"ɑ",
+  "collar":"ɑ","caller":"ɔ","don":"ɑ","dawn":"ɔ","stock":"ɑ","stalk":"ɔ","not":"ɑ","naught":"ɔ",
+  "nod":"ɑ","gnawed":"ɔ","pod":"ɑ","pawed":"ɔ","caught":"ɔ","bought":"ɔ"
+};
+function vOf(word){
+  const w=word.toLowerCase();
+  for(const ipa of Object.keys(WORDS))if(WORDS[ipa].some(x=>x.toLowerCase()===w))return ipa;
+  if(EXTRA_IPA[word])return EXTRA_IPA[word];
+  if(EXTRA_IPA[w])return EXTRA_IPA[w];
+  return "ə";
+}
+function renderPairsItem(){
+  if(pIdx>=pQueue.length)return endPairs();
+  $("pairsBar").style.width=(100*pIdx/pQueue.length)+"%";
+  $("pairsFb").textContent="";$("pairsFb").className="feedback";
+  const it=pQueue[pIdx];
+  const whichOne=Math.random()<0.6;
+  if(whichOne){
+    it.sub="which";it.target=Math.random()<0.5?"a":"b";
+    $("pairsPrompt").textContent=`Quale parola hai sentito? (${pIdx+1}/${pQueue.length})`;
+    speak(it.target==="a"?it.a:it.b);
+    $("pairsBody").innerHTML=`<div class="pair-words"><div class="pw"></div><div class="pw"></div></div>`;
+    const bws=$("pairsBody").querySelectorAll(".pw");
+    bws[0].textContent=it.a;bws[1].textContent=it.b;
+    bws[0].onclick=()=>pairsAnswer("a");bws[1].onclick=()=>pairsAnswer("b");
+  }else{
+    it.sub="same";it.same=Math.random()<0.5;
+    it.w1=it.a;it.w2=it.same?it.a:it.b;
+    $("pairsPrompt").textContent=`Stessa vocale o vocali diverse? (${pIdx+1}/${pQueue.length})`;
+    speak(it.w1);setTimeout(()=>speak(it.w2),1700);
+    $("pairsBody").innerHTML=`<div class="word-display" style="cursor:pointer;font-size:1.4rem" onclick="replayPairs()">🔊 riascolta</div>
+      <div class="btnrow">
+        <button class="btn primary" onclick="pairsAnswer('same')">Stessa vocale</button>
+        <button class="btn primary" onclick="pairsAnswer('diff')">Vocali diverse</button>
+      </div>`;
+  }
+}
+function replayPairs(){const it=pQueue[pIdx];speak(it.w1);setTimeout(()=>speak(it.w2),1700);}
+function pairsAnswer(ans){
+  const it=pQueue[pIdx];let ok;
+  if(it.sub==="which"){
+    ok=ans===it.target;
+    const bws=$("pairsBody").querySelectorAll(".pw");
+    bws.forEach((el,i)=>{
+      el.style.pointerEvents="none";
+      const isT=(i===0?"a":"b")===it.target;
+      el.classList.add(isT?"correct":"wrong");
+    });
+    const tw=it.target==="a"?it.a:it.b,ti=vOf(tw);
+    $("pairsFb").className="feedback "+(ok?"ok":"no");
+    $("pairsFb").textContent=ok
+      ?`✓ "${tw}" — ${VOWELS[ti].color} (${ti})`
+      :`✗ Era "${tw}" — ${VOWELS[ti].color} (${ti}). ${VOWELS[ti].cue}`;
+    speak(tw);
+  }else{
+    ok=(ans==="same")===it.same;
+    const cA=vOf(it.w1),cB=vOf(it.w2);
+    $("pairsFb").className="feedback "+(ok?"ok":"no");
+    $("pairsFb").textContent=`"${it.w1}" = ${VOWELS[cA].color} (${cA}), "${it.w2}" = ${VOWELS[cB].color} (${cB}) → ${it.same?"stessa":"diversa"} vocale`;
+    document.querySelectorAll("#pairsBody .btn.primary").forEach(b=>b.disabled=true);
+    const wd=$("pairsBody").querySelector(".word-display");if(wd)wd.style.pointerEvents="none";
+  }
+  pSess.att++;if(ok)pSess.ok++;
+  const st=S.pairs[it.key]||(S.pairs[it.key]={att:0,ok:0});st.att++;if(ok)st.ok++;
+  save();
+  pIdx++;
+  setTimeout(renderPairsItem,ok?1500:2900);
+}
+function endPairs(){
+  touchDay();
+  const acc=pSess.att?Math.round(100*pSess.ok/pSess.att):0;
+  $("summaryBox").innerHTML=`<div class="big">${acc}%</div>
+    <div class="sub">${pSess.ok}/${pSess.att} sul contrasto. Puoi cambiare contrasto o insistere qui — l'orecchio migliora a riguardare gli sbagli.</div>
+    <div class="btnrow"><button class="btn primary" onclick="openPairs()">Altri contrasti</button>
+    <button class="btn" onclick="goHome()">Home</button></div>`;
+  showView("v-summary");
+}
+
+// ================= SOUNDS + RECORD =================
+let mediaRec=null,recChunks=[],recAudio=null;
+function renderSounds(){
+  const box=$("soundsGrid");box.innerHTML="";
+  for(const ipa of Object.keys(VOWELS)){
+    const m=vowelMastery(ipa),acc=vowelAccuracy(ipa);
+    const card=document.createElement("div");card.className="scard";
+    card.innerHTML=`<div style="width:22px;height:22px;border-radius:50%;background:${VOWELS[ipa].sw};border:1px solid #555"></div>
+      <div style="font-weight:600;font-size:.82rem">${VOWELS[ipa].color}</div>
+      <div class="mastery">${ipa} · as in "${VOWELS[ipa].anchor}" · ${m}%${acc!==null?" · riconosc. "+acc+"%":""}${prodUnlocked(ipa)&&S.settings.prodEnabled?" · 🎙":""}</div>`;
+    card.onclick=()=>showSoundModal(ipa);
+    box.appendChild(card);
+  }
+}
+function showSoundModal(ipa){
+  const v=VOWELS[ipa];const unlocked=prodUnlocked(ipa)&&S.settings.prodEnabled;
+  $("modalBox").innerHTML=`
+    <h3 style="color:${v.sw==="#000000"?"#ddd":v.sw}">${v.color} <span style="font-family:monospace;font-weight:400">${ipa}</span></h3>
+    <div class="cue">${v.cue}</div>
+    <div class="anchor" onclick="speak('${v.anchor}')">🔊 ${v.anchor}</div>
+    ${unlocked?`
+      <div class="label">Registra e confronta — obiettivo: essere chiaro, non "nativo"</div>
+      <div class="rec-row">
+        <button class="btn" id="recBtn" onclick="toggleRec()">🎙 Registra</button>
+        <button class="btn" id="playRecBtn" onclick="playRec()" disabled>Ascolta te</button>
+        <button class="btn" onclick="speak('${v.anchor}')">Ascolta modello</button>
+      </div>
+      <div class="locked">Modello → registra → confronta. Chiaro? Prosegui in allenamento. No? Rivedi la scheda e riprova.</div>`
+    :`<div class="locked">🎙 si sblocca al ≥80% di riconoscimento su questo suono (prima la percezione, poi la produzione).</div>`}
+    <div class="btnrow"><button class="btn primary" onclick="closeModal2()">Chiudi</button></div>`;
+  $("modalBg").classList.add("open");
+}
+function closeModal2(){$("modalBg").classList.remove("open");}
+async function toggleRec(){
+  const btn=$("recBtn");
+  if(mediaRec&&mediaRec.state==="recording"){mediaRec.stop();return;}
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    recChunks=[];mediaRec=new MediaRecorder(stream);
+    mediaRec.ondataavailable=e=>recChunks.push(e.data);
+    mediaRec.onstop=()=>{
+      stream.getTracks().forEach(t=>t.stop());
+      const blob=new Blob(recChunks,{type:"audio/webm"});
+      if(recAudio)URL.revokeObjectURL(recAudio);
+      recAudio=URL.createObjectURL(blob);
+      $("playRecBtn").disabled=false;
+      btn.textContent="🎙 Registra di nuovo";
+    };
+    mediaRec.start();btn.textContent="⏹ Ferma";
+  }catch(e){btn.textContent="🎙 mic non disponibile";}
+}
+function playRec(){if(recAudio)new Audio(recAudio).play();}
+
+// ================= INIT =================
+initSettings();renderChips();renderLadder();renderWeekChip();
+</script>
+</body>
+</html>

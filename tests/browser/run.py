@@ -39,7 +39,10 @@ def seed_state_script(state):
     return "localStorage.setItem('cvg1', JSON.stringify(" + state + "));"
 
 # sintesi vocale finta: registra inizio e fine di ogni pronuncia, cosi' si puo'
-# verificare che la seconda parola parta DOPO la fine reale della prima
+# verificare che la seconda parola parta DOPO la fine reale della prima.
+# La pronuncia dura PIU' dei vecchi 1700 ms fissi: con l'implementazione a
+# timer la seconda parola partirebbe prima della fine della prima e il test
+# fallirebbe davvero.
 FAKE_SPEECH = """
 window.__speakLog = [];
 Object.defineProperty(window, 'speechSynthesis', {value: {
@@ -48,7 +51,7 @@ Object.defineProperty(window, 'speechSynthesis', {value: {
   speak(u) {
     const e = {text: u.text, start: Date.now(), end: null};
     window.__speakLog.push(e);
-    setTimeout(() => { e.end = Date.now(); if (u.onend) u.onend(); }, 250);
+    setTimeout(() => { e.end = Date.now(); if (u.onend) u.onend(); }, 1800);
   }
 }});
 """
@@ -108,7 +111,7 @@ def run_all(p, base):
         page.click("text=Coppie minime")
         page.click("#contrastChips .chip >> nth=0")
         page.click("#pairsStart")
-        page.wait_for_timeout(900)
+        page.wait_for_timeout(3900)  # due pronunce da 1800 ms in catena
         log = page.evaluate("window.__speakLog")
         assert len(log) >= 2, f"servono due pronunce in esposizione, ho {log}"
         assert log[1]["end"] is None or log[1]["start"] >= log[0]["end"] - 5, (
@@ -218,7 +221,11 @@ def run_all(p, base):
         ctx = browser.new_context()
         page = ctx.new_page()
         page.add_init_script(FAKE_SPEECH + seed_state_script(seeded_state()) + """
-            navigator.mediaDevices.getUserMedia = () => Promise.reject(new Error('Permission denied'));
+            navigator.mediaDevices.getUserMedia = () => {
+              const e = new Error('Permission denied');
+              e.name = 'NotAllowedError';
+              return Promise.reject(e);
+            };
         """)
         page.goto(base)
         page.click("text=I 10 suoni")

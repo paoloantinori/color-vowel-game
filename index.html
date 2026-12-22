@@ -329,6 +329,8 @@ speechSynthesis.onvoiceschanged=ensureVoice;ensureVoice();
 // li' invece di far suonare la seconda parola sulla schermata successiva.
 let audioEpoch=0;
 function speak(text,rate){
+  audioEpoch++;// ogni nuova pronuncia invalida le catene precedenti: un riascolto
+               // rapido non deve far incrociare due sequenze
   const epoch=audioEpoch;
   return new Promise(res=>{
     const done=()=>{if(epoch===audioEpoch)res();};
@@ -434,11 +436,18 @@ function toggleSetting(name,el){
   S.settings[name]=!S.settings[name];save();
   el.classList.toggle("on",S.settings[name]);
   if(name==="showIpa")renderChips();
+  updateSettingChips();
 }
 function initSettings(){
   $("tIpa").classList.toggle("on",S.settings.showIpa);
   $("tHard").classList.toggle("on",S.settings.hardMode);
   $("tProd").classList.toggle("on",S.settings.prodEnabled);
+  updateSettingChips();
+}
+// hard mode vince sull'IPA: il chip deve dirlo, non sembrare rotto
+function updateSettingChips(){
+  $("tIpa").style.opacity=S.settings.hardMode?"0.4":"1";
+  $("tIpa").title=S.settings.hardMode?"hard mode nasconde comunque l'IPA":"";
 }
 // progressi: esporta file JSON, importa, azzera con conferma
 function exportState(){
@@ -486,7 +495,11 @@ function resetState(){
 }
 function goHome(){stopAll();renderChips();renderLadder();renderWeekChip();showView("v-home");}
 // uscire da una vista: ferma audio e timer, butta le code, NON conta la sessione
-function exitGame(){stopAll();queue=[];pQueue=[];qIdx=0;pIdx=0;goHome();}
+function exitGame(){
+  stopAll();queue=[];pQueue=[];qIdx=0;pIdx=0;
+  $("trainNext").style.display="none";$("pairsNext").style.display="none";
+  goHome();
+}
 
 // ================= TRAINING =================
 let queue=[],qIdx=0,sess=null;
@@ -701,6 +714,7 @@ function renderPairsSetup(){
 function startPairs(){
   if(!selContrast)return;
   stopAll();
+  $("pairsNext").style.display="none";// niente Avanti durante l'esposizione
   const conf=PAIRS[selContrast];
   pQueue=shuffle(conf.pairs.slice()).slice(0,PAIRS_TRIALS).map(p=>({a:p[0],b:p[1],key:selContrast}));
   pIdx=0;pSess={att:0,ok:0};
@@ -867,7 +881,11 @@ async function toggleRec(){
       btn.textContent="🎙 Registra di nuovo";
     };
     mediaRec.start();btn.textContent="⏹ Ferma";
-  }catch(e){btn.textContent="🎙 microfono negato: riabilitalo dall'icona del lucchetto nella barra dell'indirizzo e riprova";}
+  }catch(e){
+    btn.textContent=e&&e.name==="NotAllowedError"
+      ?"🎙 microfono negato: riabilitalo dall'icona del lucchetto nella barra dell'indirizzo e riprova"
+      :"🎙 registrazione non disponibile su questo browser";
+  }
 }
 function playRec(){if(recAudio)new Audio(recAudio).play();}
 

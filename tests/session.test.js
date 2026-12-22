@@ -136,7 +136,7 @@ test("TASK-6 uscire annulla i timer pendenti (stopAll)", () => {
     setTimeout(() => {
       assert.equal(ran, false, "il timer annullato non deve scattare");
       resolve();
-    }, 90);
+    }, 160);
   });
 });
 
@@ -148,7 +148,7 @@ test("TASK-6 later esegue e si ripulisce", () => {
     setTimeout(() => {
       assert.equal(ran, true);
       resolve();
-    }, 40);
+    }, 80);
   });
 });
 
@@ -162,7 +162,7 @@ test("TASK-6 uscire durante una catena di audio non fa partire la seconda parola
     setTimeout(() => {
       assert.ok(!spoken.includes("seconda"), `la seconda parola e' partita dopo l'uscita: ${spoken.join(",")}`);
       resolve();
-    }, 50);
+    }, 110);
   });
 });
 
@@ -174,6 +174,30 @@ test("TASK-10 azzera: dopo la conferma lo stato e' nuovo e la pagina viva", () =
   assert.equal(game.S.v, 2, "S deve restare uno stato, non il wrapper di load()");
   assert.deepEqual({ ...game.S.srs }, {}, "azzerato");
   assert.equal(sandbox.document.getElementById("weekChip").innerHTML.includes("attivi"), true, "la home deve ridisegnarsi");
+});
+
+test("TASK-6 uscire nasconde i pulsanti Avanti: non sopravvivono alla sessione dopo", () => {
+  const { game, sandbox } = loadGame();
+  const doc = sandbox.document;
+  doc.getElementById("trainNext").style.display = "";
+  doc.getElementById("pairsNext").style.display = "";
+  game.exitGame();
+  assert.equal(doc.getElementById("trainNext").style.display, "none", "Avanti allenamento deve sparire");
+  assert.equal(doc.getElementById("pairsNext").style.display, "none", "Avanti coppie deve sparire");
+});
+
+test("TASK-6 un riascolto rapido non incrocia le catene di audio", () => {
+  const { game, sandbox } = loadGame();
+  const spoken = [];
+  sandbox.speechSynthesis.speak = (u) => { spoken.push(u.text); setTimeout(() => u.onend && u.onend(), 20); };
+  game.speak("w1").then(() => game.speak("w2"));
+  game.speak("w1b"); // secondo tocco mentre la prima catena e' in volo
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      assert.ok(!spoken.includes("w2"), `la catena vecchia ha proseguito dopo la cancellazione: ${spoken.join(",")}`);
+      resolve();
+    }, 170);
+  });
 });
 
 // ---- TASK-9: il ripasso nella stessa sessione non promuove, la barra non torna ----
@@ -255,6 +279,18 @@ test("TASK-8 una sessione di coppie minime conta come attivita' del giorno", () 
   game.pSess = { att: 10, ok: 7 };
   game.endPairs();
   assert.equal(game.S.week.days.length, 1, "endPairs deve segnare il giorno");
+});
+
+test("TASK-8 il confine di settimana segue la mezzanotte locale (domenica sera -> lunedi' notte)", () => {
+  const { game } = loadGame();
+  let d = new Date(2026, 11, 20);
+  while (d.getDay() !== 0) d.setDate(d.getDate() + 1); // la domenica piu' vicina
+  const domenicaSera = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 30);
+  const lunediNotte = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 0, 30);
+  assert.notEqual(game.weekNum(domenicaSera), game.weekNum(lunediNotte), "la settimana deve girare a mezzanotte locale");
+  game.touchDay(lunediNotte);
+  assert.ok(game.S.week.days.includes(game.todayStr(lunediNotte)), "il lunedi' a mezzanotte e mezza sta nel lunedi'");
+  assert.ok(game.S.week.days.every((x) => x !== game.todayStr(domenicaSera)), "non nel giorno prima");
 });
 
 test("TASK-2 regressione: un doppione dentro una lista non entra due volte in sessione", () => {

@@ -1,9 +1,15 @@
 #!/usr/bin/env node
 "use strict";
-// Verifica le coppie minime candidate contro cmudict: stessa sequenza ARPAbet
-// tranne la vocale a stress primario, che deve dare le due categorie del
-// contrasto. Uso diagnostico: node tools/check-pairs.js
+// Verifica le coppie minime contro cmudict: stessa sequenza ARPAbet tranne la
+// vocale a stress primario, che deve dare le due categorie del contrasto.
+// Diagnostico manuale: node tools/check-pairs.js
+// Le coppie le carica da index.html via harness: nessuna copia da mantenere.
+// NOTA: la mappa ARPAbet qui e' volutamente una copia di quella in
+// tests/pron.test.js (stessa scelta dietro alla quale c'e' un perche'):
+// il test e lo strumento di curatela restano indipendenti, cosi' un errore
+// in una mappa non valida l'altra.
 const pron = require("../tests/fixtures/pron.json").words;
+const { loadGame } = require("../tests/harness.js");
 const MAP = { IY: "i", IH: "ɪ", EY: "eɪ", EH: "ɛ", AE: "æ", AH: "ʌ", UW: "u", UH: "ʊ", OW: "oʊ", AA: "ɑ", AO: "ɑ" };
 const strip = (p) => p.replace(/[0-9]/g, "");
 const cat = (w) => {
@@ -23,17 +29,11 @@ function strict(a, b) {
   if (!(/[12]$/.test(pa[i]) && /[12]$/.test(pb[i]))) return `la differenza non e' la vocale accentata: ${a}[${pa[i]}] ${b}[${pb[i]}]`;
   return null;
 }
-const P = {
-  "i|ɪ": [["beat", "bit"], ["sheep", "ship"], ["seat", "sit"], ["feet", "fit"], ["deep", "dip"], ["cheek", "chick"], ["seek", "sick"], ["peak", "pick"], ["eat", "it"], ["heat", "hit"]],
-  "u|ʊ": [["pool", "pull"], ["fool", "full"], ["luke", "look"], ["cooed", "could"], ["wood", "wooed"], ["soot", "suit"], ["hood", "who'd"], ["nook", "nuke"]],
-  "ɛ|æ": [["bet", "bat"], ["bed", "bad"], ["set", "sat"], ["send", "sand"], ["met", "mat"], ["said", "sad"], ["beg", "bag"], ["pen", "pan"], ["ten", "tan"], ["head", "had"], ["dead", "dad"]],
-  "ʌ|ɑ": [["cut", "cot"], ["luck", "lock"], ["duck", "dock"], ["cup", "cop"], ["bus", "boss"], ["mum", "mom"], ["hut", "hot"], ["gun", "gone"], ["done", "don"], ["shut", "shot"]],
-  "æ|ʌ": [["cat", "cut"], ["hat", "hut"], ["bat", "but"], ["cap", "cup"], ["back", "buck"], ["pack", "puck"], ["mad", "mud"], ["rag", "rug"], ["bad", "bud"], ["fan", "fun"], ["ham", "hum"], ["match", "much"]],
-};
-for (const [key, pairs] of Object.entries(P)) {
+const { game } = loadGame();
+for (const [key, conf] of Object.entries(game.PAIRS)) {
   const [A, B] = key.split("|");
-  console.log(`\n== ${key} (${pairs.length} coppie)`);
-  for (const [a, b] of pairs) {
+  console.log(`\n== ${key} (${conf.pairs.length} coppie)`);
+  for (const [a, b] of conf.pairs) {
     const bad = strict(a, b);
     const ca = cat(a), cb = cat(b);
     const ok = !bad && ca === A && cb === B;

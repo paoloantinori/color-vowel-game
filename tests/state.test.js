@@ -92,7 +92,26 @@ test("TASK-10 uno stato parziale si ripara ai valori di default", () => {
   assert.equal(game.S.week.sessions, 0);
   assert.deepEqual([...game.S.week.days], []);
   assert.equal(game.S.settings.showIpa, true);
-  assert.ok(game.S.settings.targets.length >= 10);
+  assert.deepEqual([...game.S.settings.targets].sort(), Object.keys(game.VOWELS).sort());
+});
+
+test("TASK-10 una voce SRS malformata viene buttata, non fa crashare srsAnswer", () => {
+  const { game } = loadGame({ cvg1: '{"srs":{"we":{"lv":1,"due":100,"seen":1,"ok":1},"rotta":5},"v":2}' });
+  assert.equal(game.srsGet("we").lv, 1);
+  assert.equal(game.srsGet("rotta"), undefined);
+  game.srsAnswer("rotta", true); // prima di tutto: non deve lanciare
+  assert.equal(game.srsGet("rotta").seen, 1);
+});
+
+test("TASK-10 uno stato v1.0 viene migrato e PERSISTITO gia' al caricamento", () => {
+  const fx = v1Fixture();
+  const probe = loadGame();
+  fx.week.num = probe.game.weekNum();
+  const { localStorage } = loadGame({ cvg1: JSON.stringify(fx) });
+  const stored = JSON.parse(localStorage._dump().cvg1);
+  assert.equal(stored.v, 2, "l'init salva subito lo stato migrato");
+  assert.equal(stored.vowels["ɑ"].att, 13);
+  assert.ok(stored.archived && stored.archived.schwaVowels, "l'archivio schwa e' su disco");
 });
 
 test("TASK-10 un cvg1 rotto o assente produce uno stato nuovo", () => {
@@ -101,14 +120,16 @@ test("TASK-10 un cvg1 rotto o assente produce uno stato nuovo", () => {
   assert.deepEqual({ ...broken.game.S.srs }, {});
 });
 
-test("TASK-10 parseImportState accetta solo JSON con SRS, applyState lo applica e lo migra", () => {
-  const { game } = loadGame();
+test("TASK-10 parseImportState accetta solo JSON con SRS e schema noto, applyState lo applica e lo migra", () => {
+  const { game, localStorage } = loadGame();
   assert.equal(game.parseImportState("{rotto"), null);
   assert.equal(game.parseImportState('{"niente_srs":1}'), null);
+  assert.equal(game.parseImportState(JSON.stringify({ v: 99, srs: {} })), null, "uno schema del futuro si rifiuta");
   const parsed = game.parseImportState(JSON.stringify(v1Fixture()));
   assert.ok(parsed && parsed.srs.we);
   game.applyState(parsed);
   assert.equal(game.S.v, 2, "l'import di uno stato v1.0 passa dalla migrazione");
   assert.equal(game.S.vowels["ɑ"].att, 13);
   assert.equal(game.S.pairs["ɑ|ɔ"], undefined);
+  assert.equal(JSON.parse(localStorage._dump().cvg1).v, 2, "applyState persiste subito lo stato migrato");
 });

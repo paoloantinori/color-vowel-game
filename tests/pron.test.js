@@ -9,7 +9,11 @@ const path = require("path");
 const { loadGame } = require("./harness.js");
 
 const PRON = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "pron.json"), "utf8")).words;
-// ARPAbet -> 10 categorie: AA e AO insieme (decision-2), AH con stress 1/2 e' /ʌ/
+// ARPAbet -> 10 categorie: AA e AO insieme (decision-2), AH con stress 1/2 e' /ʌ/.
+// NOTA: questa mappa e' volutamente una copia di quella in tools/check-pairs.js:
+// il test e lo strumento di curatela restano indipendenti, cosi' un errore
+// in una non valida l'altra.
+
 const MAP = { IY: "i", IH: "ɪ", EY: "eɪ", EH: "ɛ", AE: "æ", AH: "ʌ", UW: "u", UH: "ʊ", OW: "oʊ", AA: "ɑ", AO: "ɑ" };
 
 function stressedPhone(phones) {

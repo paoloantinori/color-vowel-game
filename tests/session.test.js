@@ -67,13 +67,13 @@ test("TASK-1 con ripassi in scadenza: tetto alle parole mai viste e precedenza a
 // ---- TASK-2: finale di sessione, parola duplicata e parola scartata ----
 // Stato deterministico: una sola vocale obiettivo, gia' avviata (niente blocco
 // di primo contatto). In scadenza: 13 parole a lv 2 con conteggi visti
-// crescenti e "sorry" (lv 5, vista 15 volte): e' la piu' vista E la piu'
-// saputa, quindi il finale la vuole comunque ultima.
+// crescenti e la parola a indice 14 (lv 5, vista 15 volte): la piu' vista E
+// la piu' saputa, quindi il finale la vuole comunque ultima.
 function task2State(game) {
   game.S.settings.targets = ["i"];
   game.S.vowels = { i: { att: 5, ok: 5, recent: [1, 1, 1, 1, 1] } };
   game.WORDS["i"].slice(0, 13).forEach((w, k) => seen(game, w, { lv: 2, dueIn: -(k + 1) * 1000, seen: k + 1, ok: k }));
-  seen(game, game.WORDS["i"][14], { lv: 5, dueIn: -500, seen: 15, ok: 14 }); // "sorry"
+  seen(game, game.WORDS["i"][14], { lv: 5, dueIn: -500, seen: 15, ok: 14 });
   game.WORDS["i"].slice(13, 14).forEach((w) => seen(game, w, { lv: 3, dueIn: DAY, seen: 1 }));
   game.WORDS["i"].slice(15).forEach((w) => seen(game, w, { lv: 3, dueIn: DAY, seen: 1 }));
 }
@@ -126,9 +126,9 @@ test("endOnAWin sceglie la parola saputa meglio (livello SRS, poi ok/seen), non 
 });
 
 test("TASK-2 regressione: un doppione dentro una lista non entra due volte in sessione", () => {
-  // la lista eɪ contiene "late" due volte (difetto noto, fuori perimetro):
-  // se sono le uniche in scadenza, il blocco di primo contatto le prenderebbe
-  // entrambe. Il pool della sessione deduplica per parola.
+  // difesa in profondita' del pool di buildSession: anche se una lista
+  // contenesse di nuovo la stessa parola due volte (succedeva con "late"
+  // in eɪ), la sessione non deve contenerla duplicata.
   const { game } = loadGame();
   game.S.settings.targets = ["eɪ"];
   for (const w of game.WORDS["eɪ"]) {

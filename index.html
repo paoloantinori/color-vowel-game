@@ -226,12 +226,12 @@ const SESSION_LEN=14;
 
 // ================= STATE =================
 const SCHEMA=2;// versione dello stato; gli stati piu' vecchi passano da migrateV1
-const GRID_KEYS=["i","ɪ","eɪ","ɛ","æ","ʌ","ɑ","u","ʊ","oʊ"];// griglia v2: ɑ fonde /ɑ/-/ɔ/, lo schwa esce
+const GRID_KEYS=Object.keys(VOWELS);// griglia v2: ɑ fonde /ɑ/-/ɔ/, lo schwa esce
 const DEFAULTS={showIpa:true,hardMode:false,prodEnabled:true,targets:GRID_KEYS.slice()};
 let MIGRATED=false;// load() lo alza quando ha convertito uno stato vecchio
 let S=load();
 function freshState(){
-  return {v:SCHEMA,srs:{},vowels:{},pairs:{},settings:Object.assign({},DEFAULTS),week:{num:0,sessions:0,days:[]}};
+  return {v:SCHEMA,srs:{},vowels:{},pairs:{},settings:Object.assign({},DEFAULTS,{targets:GRID_KEYS.slice()}),week:{num:0,sessions:0,days:[]}};
 }
 // porta lo stato v1.0 (niente campo v) allo schema 2: /ɑ/ e /ɔ/ fusi in ɑ,
 // statistiche dello schwa archiviate fuori griglia, storico del contrasto
@@ -258,6 +258,11 @@ function load(){
   let s=null;
   try{const raw=localStorage.getItem("cvg1");if(raw)s=JSON.parse(raw);}catch(e){}
   if(!s||typeof s!=="object"||!s.srs||typeof s.srs!=="object")return freshState();
+  // una voce SRS malformata (import a mano, corruzione) bloccherebbe srsAnswer:
+  // via quella voce, non tutto lo stato
+  for(const k of Object.keys(s.srs)){
+    if(!s.srs[k]||typeof s.srs[k]!=="object")delete s.srs[k];
+  }
   if(!s.vowels||typeof s.vowels!=="object")s.vowels={};
   if(!s.pairs||typeof s.pairs!=="object")s.pairs={};
   if(!s.week||typeof s.week!=="object")s.week={num:0,sessions:0,days:[]};
@@ -394,18 +399,24 @@ function initSettings(){
 // progressi: esporta file JSON, importa, azzera con conferma
 function exportState(){
   const blob=new Blob([JSON.stringify(S)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
   const a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);a.download="color-vowel-"+todayStr()+".json";
+  a.href=url;a.download="color-vowel-"+todayStr()+".json";
   document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function parseImportState(text){
   let s=null;
   try{s=JSON.parse(text);}catch(e){return null;}
-  return s&&typeof s==="object"&&s.srs&&typeof s.srs==="object"?s:null;
+  if(!s||typeof s!=="object"||!s.srs||typeof s.srs!=="object")return null;
+  if(s.v&&s.v>SCHEMA)return null;// schema del futuro: non si puo' capire, rifiuta
+  return s;
 }
 function applyState(s){
   localStorage.setItem("cvg1",JSON.stringify(s));
-  S=load();goHome();
+  S=load();
+  if(MIGRATED)save();// come all'init: lo stato migrato va persistuto subito
+  goHome();
 }
 function importStateFile(){
   const inp=document.createElement("input");inp.type="file";inp.accept="application/json,.json";
@@ -434,7 +445,6 @@ function goHome(){renderChips();renderLadder();renderWeekChip();showView("v-home
 let queue=[],qIdx=0,sess=null;
 const NEW_WORDS_CAP=7;// parole mai viste per sessione quando il resto basta a chiuderla
 const FIRST_CONTACT_MAX=5;// parole della vocale nuova che aprono la sessione
-function srsSeen(w){const e=srsGet(w);return e?e.seen:0;}
 function countNeverSeen(items){return items.filter(x=>!srsGet(x.word)).length;}
 // aggiunge a items fino a n pezzi saltando le parole gia' prese (chiavi minuscole, come l'SRS)
 function addItems(items,taken,src,n){
@@ -498,8 +508,8 @@ function buildSession(){
 }
 // chiusura piacevole: finisce la parola che l'utente SA meglio, non la piu' vista
 // (una parola vista tanto e spesso sbagliata ha seen alto ma livello basso):
-// livello SRS piu' alto, a parita' il rapporto ok/seen. Nessuna parola mai
-// vista: niente "vittoria" da mettere in fondo.
+// livello SRS piu' alto, a parita' il rapporto ok/seen. Se nessuna parola e'
+// mai salita di livello non c'e' "vittoria" da mettere in fondo: sessione cosi'.
 function endOnAWin(items){
   if(items.length<2)return items;
   const known=w=>{const e=srsGet(w);return e?e.lv:-1;};
@@ -652,17 +662,18 @@ function startPairs(){
   speak(first.a);setTimeout(()=>speak(first.b),1700);
 }
 // IPA per le parole che servono solo alle coppie minime e non stanno nelle liste
+//(test: EXTRA_IPA e WORDS sono disgiunti)
 const EXTRA_IPA={
-  "beat":"i","bit":"ɪ","sheep":"i","ship":"ɪ","seat":"i","sit":"ɪ","feet":"i","fit":"ɪ",
-  "deep":"i","dip":"ɪ","cheek":"i","chick":"ɪ","seek":"i","sick":"ɪ","peak":"i","pick":"ɪ","heat":"i","hit":"ɪ",
-  "pool":"u","pull":"ʊ","fool":"u","full":"ʊ","Luke":"u","cooed":"u","could":"ʊ",
-  "wooed":"u","suit":"u","soot":"ʊ","who'd":"u","hood":"ʊ","nuke":"u","nook":"ʊ",
+  "beat":"i","sheep":"i","ship":"ɪ","seat":"i","feet":"i","fit":"ɪ",
+  "dip":"ɪ","cheek":"i","chick":"ɪ","seek":"i","sick":"ɪ","peak":"i","pick":"ɪ","heat":"i","hit":"ɪ",
+  "pool":"u","Luke":"u","cooed":"u",
+  "wooed":"u","suit":"u","soot":"ʊ","who'd":"u","nuke":"u","nook":"ʊ",
   "bet":"ɛ","bat":"æ","bed":"ɛ","set":"ɛ","sat":"æ","send":"ɛ","sand":"æ","met":"ɛ","mat":"æ",
-  "said":"ɛ","sad":"æ","beg":"ɛ","bag":"æ","pen":"ɛ","pan":"æ","ten":"ɛ","tan":"æ","head":"ɛ","had":"æ","dead":"ɛ",
+  "beg":"ɛ","bag":"æ","pen":"ɛ","pan":"æ","ten":"ɛ","tan":"æ",
   "duck":"ʌ","dock":"ɑ","cop":"ɑ","gone":"ɑ","bus":"ʌ","boss":"ɑ","mum":"ʌ","don":"ɑ",
   "cot":"ɑ","luck":"ʌ","lock":"ɑ","cup":"ʌ","cap":"æ",
   "cat":"æ","hut":"ʌ","but":"ʌ","buck":"ʌ","pack":"æ","puck":"ʌ","mad":"æ","mud":"ʌ",
-  "rag":"æ","rug":"ʌ","bud":"ʌ","fan":"æ","ham":"æ","hum":"ʌ","match":"æ","much":"ʌ"
+  "rag":"æ","rug":"ʌ","bud":"ʌ","fan":"æ","ham":"æ","hum":"ʌ","match":"æ"
 };
 //_categoria di una parola: lista WORDS o EXTRA_IPA, niente fallback silenzioso
 //(una parola sconosciuta deve rompere i test, non diventare schwa)

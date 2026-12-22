@@ -40,21 +40,25 @@ function collectWords() {
 }
 
 ensureDict();
-const wanted = collectWords();
-const out = { words: {} };
+const wanted = new Set(collectWords());
+const out = {
+  _source: "CMU Pronouncing Dictionary (cmusphinx/cmudict master). Licenza BSD-2-Clause: https://raw.githubusercontent.com/cmusphinx/cmudict/master/LICENSE",
+  words: {},
+};
 let missing = [];
 for (const line of fs.readFileSync(DICT, "utf8").split("\n")) {
   const m = line.match(/^(\S+)\s+(.*)$/);
   if (!m) continue;
   let w = m[1].toLowerCase();
   if (w.includes("(")) w = w.replace(/\(\d+\)$/, ""); // varianti: the(2) -> the
+  if (!wanted.has(w)) continue; // solo le parole usate dall'app
   if (!Object.prototype.hasOwnProperty.call(out.words, w)) out.words[w] = [];
   out.words[w].push(m[2].trim().split(/\s+/));
 }
-missing = wanted.filter((w) => !out.words[w]);
+missing = [...wanted].filter((w) => !out.words[w]);
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify(out) + "\n");
-console.log(`parole richieste: ${wanted.length}, trovate: ${wanted.length - missing.length}, mancanti: ${missing.length}`);
+console.log(`parole richieste: ${wanted.size}, trovate: ${wanted.size - missing.length}, mancanti: ${missing.length}`);
 if (missing.length) {
   console.log("MANCANTI: " + missing.join(", "));
   process.exitCode = 1;

@@ -1,0 +1,78 @@
+"use strict";
+// Harness: esegue lo script inline di index.html in una sandbox Node con stub
+// minimi di document, localStorage e speechSynthesis. index.html resta l'unico
+// file distribuito: qui lo si legge e lo si valuta, senza build ne' copie.
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+function makeElement() {
+  return {
+    innerHTML: "", textContent: "", className: "", value: "",
+    style: {}, dataset: {}, disabled: false, onclick: null,
+    classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
+    appendChild(child) { return child; },
+    querySelectorAll() { return []; },
+    querySelector() { return null; },
+    focus() {},
+  };
+}
+
+function makeLocalStorage(seed) {
+  const store = new Map(Object.entries(seed || {}));
+  return {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: (k) => store.delete(k),
+    clear: () => store.clear(),
+    _dump: () => Object.fromEntries(store),
+  };
+}
+
+// Carica il gioco in un contesto fresco. seed: contenuto iniziale di localStorage.
+// Ritorna le interne dello script tramite __cvg (aggiunto in coda alla stessa
+// valutazione, cosi' i binding lessicali restano in scope).
+function loadGame(seed) {
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const m = html.match(/<script>([\s\S]*?)<\/script>/);
+  if (!m) throw new Error("nessun blocco <script> trovato in index.html");
+  const localStorage = makeLocalStorage(seed);
+  const elements = {};
+  const sandbox = {
+    localStorage,
+    console,
+    setTimeout, clearTimeout, setInterval, clearInterval,
+    Date, Math, JSON, Promise, Array, Object, String, Number, Boolean, Set, Map,
+    document: {
+      getElementById: (id) => elements[id] || (elements[id] = makeElement()),
+      createElement: () => makeElement(),
+      querySelectorAll: () => [],
+      querySelector: () => null,
+      body: makeElement(),
+    },
+    speechSynthesis: {
+      _utterances: [],
+      getVoices: () => [],
+      speak(u) { sandbox.speechSynthesis._utterances.push(u); if (u && u.onend) u.onend(); },
+      cancel() {},
+      onvoiceschanged: null,
+    },
+    SpeechSynthesisUtterance: function SpeechSynthesisUtterance(text) { this.text = text; },
+    navigator: { language: "en-US" },
+    window: { scrollTo() {}, _cb: null },
+  };
+  sandbox.window.document = sandbox.document;
+  sandbox.globalThis = sandbox;
+  const ctx = vm.createContext(sandbox);
+  const exportHook = `
+;globalThis.__cvg = {
+  VOWELS, WORDS, PAIRS, EXTRA_IPA, SRS_DAYS, SESSION_LEN,
+  NEW_WORDS_CAP: typeof NEW_WORDS_CAP !== "undefined" ? NEW_WORDS_CAP : undefined,
+  FIRST_CONTACT_MAX: typeof FIRST_CONTACT_MAX !== "undefined" ? FIRST_CONTACT_MAX : undefined,
+  S, srsGet, srsAnswer, isDue, buildSession, shuffle, vOf,
+};`;
+  vm.runInContext(m[1] + exportHook, ctx, { filename: "index.html#script" });
+  return { sandbox, localStorage, game: sandbox.__cvg };
+}
+
+module.exports = { loadGame, makeElement, makeLocalStorage };

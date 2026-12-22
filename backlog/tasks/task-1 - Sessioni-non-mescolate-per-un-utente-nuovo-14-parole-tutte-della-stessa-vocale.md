@@ -3,12 +3,13 @@ id: TASK-1
 title: >-
   Sessioni non mescolate per un utente nuovo: 14 parole tutte della stessa
   vocale
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-22T20:12:35Z'
-updated_date: '2026-12-22T20:58:39Z'
+updated_date: '2026-12-22T21:34:25Z'
 field_updated_at:
-  content: '2026-12-22T20:58:39.169Z'
+  status: '2026-12-22T21:01:37.009Z'
+  content: '2026-12-22T21:34:25.917Z'
 labels:
   - sessione
   - didattica
@@ -22,6 +23,11 @@ ordinal: 1000
 workflow_history:
   - at: '2026-12-22T20:12:35Z'
     status: To Do
+  - at: '2026-12-22T21:01:37Z'
+    from: To Do
+    status: In Progress
+  - at: '2026-12-22T21:34:25Z'
+    checked: {ac: [1, 2, 3, 4]}
 ---
 
 ## Description
@@ -32,13 +38,19 @@ In buildSession (index.html:351) le parole in scadenza sono ordinate per livello
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Per uno stato vuoto con 12 vocali obiettivo, una sessione contiene almeno 4 vocali diverse
-- [ ] #2 Il blocco iniziale di una vocale nuova resta al massimo di 5 parole, poi il resto e' mescolato
-- [ ] #3 C'e' un tetto di parole mai viste per sessione, il resto sono ripassi quando esistono
-- [ ] #4 Un test automatico copre stato vuoto, stato con ripassi in scadenza e stato senza nulla in scadenza
+- [x] #1 Per uno stato vuoto con 12 vocali obiettivo, una sessione contiene almeno 4 vocali diverse
+- [x] #2 Il blocco iniziale di una vocale nuova resta al massimo di 5 parole, poi il resto e' mescolato
+- [x] #3 C'e' un tetto di parole mai viste per sessione, il resto sono ripassi quando esistono
+- [x] #4 Un test automatico copre stato vuoto, stato con ripassi in scadenza e stato senza nulla in scadenza
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [ ] #1 /code-review high sulla diff finale
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Fix in 47fc7f7 + rifiniture 712dac2/fb5a49e su fix/session-builder. Rosso su main: 'la sessione ha solo 1 vocali (i)'. Ora: blocco primo contatto max FIRST_CONTACT_MAX=5 (e resta pieno), ripassi in scadenza prima (livello e scadenza, pari merito rimescolati), tetto NEW_WORDS_CAP=7 alle mai viste quando il resto basta a chiudere la sessione, round-robin tra vocali (interleaveByVowel). NEW_WORDS_CAP=7 e' una scelta mia (meta' sessione): costante singola, da rituning col playtest.
+<!-- SECTION:NOTES:END -->

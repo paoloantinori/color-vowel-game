@@ -348,33 +348,77 @@ function goHome(){renderChips();renderLadder();renderWeekChip();showView("v-home
 
 // ================= TRAINING =================
 let queue=[],qIdx=0,sess=null;
+const NEW_WORDS_CAP=7;// parole mai viste per sessione quando il resto basta a chiuderla
+const FIRST_CONTACT_MAX=5;// parole della vocale nuova che aprono la sessione
+function srsSeen(w){const e=srsGet(w);return e?e.seen:0;}
+function countNeverSeen(items){return items.filter(x=>!srsGet(x.word)).length;}
+// aggiunge a items fino a n pezzi saltando le parole gia' prese (chiavi minuscole, come l'SRS)
+function addItems(items,taken,src,n){
+  let added=0;
+  for(const x of src){
+    if(added>=n)break;
+    const key=x.word.toLowerCase();
+    if(taken.has(key))continue;
+    items.push(x);taken.add(key);added++;
+  }
+}
+// ripassi prima: livello basso, poi scadenza piu' vecchia; i pari merito arrivano gia' rimescolati
+// (precondizione: ogni parola ha gia' una voce SRS, il chiamante filtra prima)
+function dueSort(items){
+  return items.sort((a,b)=>{
+    const ea=srsGet(a.word),eb=srsGet(b.word);
+    if(ea.lv!==eb.lv)return ea.lv-eb.lv;
+    return ea.due-eb.due;
+  });
+}
+// round-robin tra vocali: sparge al massimo gli item, cosi' non si vince ripetendo sempre lo stesso colore
+function interleaveByVowel(items,deferIpa){
+  const byVowel={};
+  for(const it of items)(byVowel[it.ipa]||(byVowel[it.ipa]=[])).push(it);
+  let buckets=shuffle(Object.values(byVowel));
+  if(deferIpa&&byVowel[deferIpa])buckets=buckets.filter(b=>b[0].ipa!==deferIpa).concat([byVowel[deferIpa]]);
+  const out=[];
+  while(out.length<items.length)for(const b of buckets)if(b.length)out.push(b.shift());
+  return out;
+}
+function firstFreshVowel(){
+  return S.settings.targets.find(ipa=>!S.vowels[ipa]||S.vowels[ipa].att<3)||null;
+}
+// primo contatto con una vocale nuova: massimo FIRST_CONTACT_MAX parole sue aprono la sessione
+function firstContactBlock(due,f){
+  return f?shuffle(due.filter(x=>x.ipa===f)).slice(0,FIRST_CONTACT_MAX):[];
+}
 function buildSession(){
   const targets=S.settings.targets;
   const all=[];
-  for(const ipa of targets)for(const w of WORDS[ipa])all.push({word:w,ipa});
+  const known=new Set();// difende dai doppioni dentro le liste (eɪ ha "late" due volte): vince la prima occorrenza, come vOf
+  for(const ipa of targets)for(const w of WORDS[ipa]){const k=w.toLowerCase();if(known.has(k))continue;known.add(k);all.push({word:w,ipa});}
   const due=all.filter(x=>isDue(x.word));
-  const later=all.filter(x=>!isDue(x.word));
-  due.sort((a,b)=>{
-    const ea=srsGet(a.word),eb=srsGet(b.word);
-    const la=ea?ea.lv:-1,lb=eb?eb.lv:-1;
-    if(la!==lb)return la-lb;
-    return (ea?ea.due:0)-(eb?eb.due:0);
-  });
-  let items=due.slice(0,SESSION_LEN);
-  if(items.length<SESSION_LEN)items=items.concat(shuffle(later).slice(0,SESSION_LEN-items.length));
-  // blocked first contact for a brand-new target vowel, then interleave everything
-  const fresh=targets.filter(ipa=>!S.vowels[ipa]||S.vowels[ipa].att<3);
-  if(fresh.length){
-    const f=fresh[0];
-    const fwords=shuffle(items.filter(x=>x.ipa===f)).slice(0,5);
-    items=[...fwords,...items.filter(x=>!fwords.includes(x))];
-  }else items=shuffle(items);
-  // end on a win: most-practiced word goes last
-  const tail=items.splice(items.length-1,1);
-  items.push(...tail);
-  const practiced=items.slice().sort((a,b)=>((srsGet(b.word)||{}).seen||0)-((srsGet(a.word)||{}).seen||0));
-  items[items.length-1]=practiced[0];
-  return items;
+  const later=shuffle(all.filter(x=>!isDue(x.word)));
+  const reviews=dueSort(shuffle(due.filter(x=>srsGet(x.word))));
+  const neverSeen=shuffle(due.filter(x=>!srsGet(x.word)));
+  const f=firstFreshVowel();
+  const block=firstContactBlock(due,f);
+  const taken=new Set(block.map(x=>x.word.toLowerCase()));
+  const rest=[];
+  const room=()=>SESSION_LEN-block.length-rest.length;
+  addItems(rest,taken,reviews,room());
+  // tetto alle mai viste quando ripassi e materiale non dovuto bastano a chiudere la sessione;
+  // se non bastano, la sessione piena prevale sul tetto
+  const canClose=rest.length+later.length>=SESSION_LEN-block.length;
+  const quota=canClose?Math.max(0,NEW_WORDS_CAP-countNeverSeen(block)):SESSION_LEN;
+  addItems(rest,taken,neverSeen,Math.min(room(),quota));
+  addItems(rest,taken,later,room());
+  let items=block.concat(interleaveByVowel(rest,f));
+  return endOnAWin(items);
+}
+// chiusura piacevole: la parola piu' praticata viene SPOSTATA in fondo, non copiata;
+// se nessuna parola e' mai stata vista non c'e' "vittoria" da mettere in fondo
+function endOnAWin(items){
+  if(items.length<2)return items;
+  const winner=items.slice().sort((a,b)=>srsSeen(b.word)-srsSeen(a.word))[0];
+  if(!srsSeen(winner.word))return items;
+  return [...items.filter(x=>x!==winner),winner];
 }
 function startTraining(){
   queue=buildSession();qIdx=0;

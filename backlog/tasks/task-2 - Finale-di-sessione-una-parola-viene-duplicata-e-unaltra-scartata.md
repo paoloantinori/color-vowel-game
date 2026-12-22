@@ -1,13 +1,13 @@
 ---
 id: TASK-2
 title: 'Finale di sessione: una parola viene duplicata e un''altra scartata'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-22T20:12:35Z'
-updated_date: '2026-12-22T21:34:26Z'
+updated_date: '2026-12-22T21:36:25Z'
 field_updated_at:
-  status: '2026-12-22T21:01:37.236Z'
-  content: '2026-12-22T21:34:26.413Z'
+  status: '2026-12-22T21:36:25.845Z'
+  content: '2026-12-22T21:36:25.845Z'
 labels:
   - sessione
 milestone: m-0
@@ -25,6 +25,10 @@ workflow_history:
     status: In Progress
   - at: '2026-12-22T21:34:26Z'
     checked: {ac: [1, 2, 3]}
+  - at: '2026-12-22T21:36:25Z'
+    from: In Progress
+    status: Done
+    checked: {dod: [1]}
 ---
 
 ## Description
@@ -42,7 +46,7 @@ In buildSession (index.html:373-377) lo splice/push e' un no-op e poi items[ulti
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 /code-review high sulla diff finale
+- [x] #1 /code-review high sulla diff finale
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -50,3 +54,9 @@ In buildSession (index.html:373-377) lo splice/push e' un no-op e poi items[ulti
 <!-- SECTION:NOTES:BEGIN -->
 Fix in 37ba672 + dedup del pool in 712dac2 (regressione trovata in revisione: i doppioni dentro le liste, es. 'late' x2 in eɪ, rientravano dal blocco di primo contatto) e chiavi minuscole in fb5a49e. Rosso su main deterministico: 'sorry' compare 2 volte. Nota per riverifiche: su main il test no-duplicati e' rosso nel ~95% dei run (dipende da shuffle), gli altri due TASK-2 sono rossi sempre; vedi rapporto. Done lasciato al coordinatore.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Verificato dal coordinatore il 2026-12-22: suite rieseguita sul branch (18 pass, 0 fail, 3 todo, 40 run senza fallimenti) e contro index.html di main (6 fail sui test dei due bug); diff di index.html letto. La prova nel browser e' riportata dall'esecutore e non rieseguita dal coordinatore.
+<!-- SECTION:FINAL_SUMMARY:END -->

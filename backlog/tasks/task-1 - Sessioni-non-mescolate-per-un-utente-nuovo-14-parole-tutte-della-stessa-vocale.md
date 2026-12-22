@@ -3,13 +3,13 @@ id: TASK-1
 title: >-
   Sessioni non mescolate per un utente nuovo: 14 parole tutte della stessa
   vocale
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-22T20:12:35Z'
-updated_date: '2026-12-22T21:34:25Z'
+updated_date: '2026-12-22T21:36:25Z'
 field_updated_at:
-  status: '2026-12-22T21:01:37.009Z'
-  content: '2026-12-22T21:34:25.917Z'
+  status: '2026-12-22T21:36:25.435Z'
+  content: '2026-12-22T21:36:25.435Z'
 labels:
   - sessione
   - didattica
@@ -28,6 +28,10 @@ workflow_history:
     status: In Progress
   - at: '2026-12-22T21:34:25Z'
     checked: {ac: [1, 2, 3, 4]}
+  - at: '2026-12-22T21:36:25Z'
+    from: In Progress
+    status: Done
+    checked: {dod: [1]}
 ---
 
 ## Description
@@ -46,7 +50,7 @@ In buildSession (index.html:351) le parole in scadenza sono ordinate per livello
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 /code-review high sulla diff finale
+- [x] #1 /code-review high sulla diff finale
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -54,3 +58,9 @@ In buildSession (index.html:351) le parole in scadenza sono ordinate per livello
 <!-- SECTION:NOTES:BEGIN -->
 Fix in 47fc7f7 + rifiniture 712dac2/fb5a49e su fix/session-builder. Rosso su main: 'la sessione ha solo 1 vocali (i)'. Ora: blocco primo contatto max FIRST_CONTACT_MAX=5 (e resta pieno), ripassi in scadenza prima (livello e scadenza, pari merito rimescolati), tetto NEW_WORDS_CAP=7 alle mai viste quando il resto basta a chiudere la sessione, round-robin tra vocali (interleaveByVowel). NEW_WORDS_CAP=7 e' una scelta mia (meta' sessione): costante singola, da rituning col playtest.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Verificato dal coordinatore il 2026-12-22: suite rieseguita sul branch (18 pass, 0 fail, 3 todo, 40 run senza fallimenti) e contro index.html di main (6 fail sui test dei due bug); diff di index.html letto. La prova nel browser e' riportata dall'esecutore e non rieseguita dal coordinatore.
+<!-- SECTION:FINAL_SUMMARY:END -->

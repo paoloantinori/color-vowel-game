@@ -90,6 +90,9 @@ a{color:var(--accent)}
   <h1>Color Vowel Trainer</h1>
   <div class="week-chip" id="weekChip"></div>
 </header>
+<div id="voiceWarn" style="display:none;font-size:.72rem;color:var(--wrong);text-align:center;padding:.2rem 1rem">
+  Nessuna voce inglese su questo dispositivo: le parole fuori dai campioni registrati non suonano. Aggiungi una voce inglese dalle impostazioni di sistema.
+</div>
 <main>
 
   <!-- HOME -->
@@ -135,6 +138,7 @@ a{color:var(--accent)}
     <div class="word-display" id="trainWord"></div>
     <div class="grid" id="trainGrid"></div>
     <div class="feedback" id="trainFb"></div>
+    <div class="srcBadge" style="text-align:center;font-size:.68rem;color:var(--muted);min-height:1em"></div>
     <div class="btnrow"><button class="btn primary" id="trainNext" style="display:none" onclick="advanceTrain()">Avanti ▸</button></div>
   </div>
 
@@ -158,6 +162,7 @@ a{color:var(--accent)}
     <div class="word-display" id="pairsPrompt" style="font-size:1.05rem;font-weight:400;color:var(--muted);min-height:64px"></div>
     <div id="pairsBody"></div>
     <div class="feedback" id="pairsFb"></div>
+    <div class="srcBadge" style="text-align:center;font-size:.68rem;color:var(--muted);min-height:1em"></div>
     <div class="btnrow"><button class="btn primary" id="pairsNext" style="display:none" onclick="advancePairs()">Avanti ▸</button></div>
   </div>
 
@@ -313,20 +318,39 @@ function renderWeekChip(){
     `attivi <strong>${(S.week.days||[]).length}</strong>/7 giorni`;
 }
 
-// ================= SPEECH =================
+// ================= SPEECH E CAMPIONI REGISTRATI =================
+// Manifest dei campioni di Sounds American: caricato all'avvio con fetch.
+// Se manca (file://, cartella assente, offline prima installazione) l'app
+// funziona lo stesso con la sola sintesi vocale.
+let AUDIO_MANIFEST=null;
+fetch("audio/manifest.json").then(r=>r.ok?r.json():null)
+  .then(m=>{if(m&&m.words)AUDIO_MANIFEST=m.words;})
+  .catch(()=>{});
+// un solo elemento Audio, riusato: su iPhone la prima riproduzione serve a
+// sbloccarlo da un tocco, e crearne uno per parola lo risblocca ogni volta
+let audioEl=null;
+// cosa e' suonato l'ultima volta, per l'indicatore registrato/sintetico
+let lastAudioSource="";
+const SRC_BADGE={rec:" ● registrato",syn:" ○ sintesi"};
+
+// la riserva in sintesi sceglie una voce buona, MAI una "novelty" di macOS
+const GOOD_VOICES=/samantha|ava |allison|susan|serena|zoe|kate|google us english|microsoft (aria|jenny|guy|zira|david)/i;
+const NOVELTY_VOICES=/albert|bad news|bells|boing|bubbles|cellos|jester|organ |trinoids|whisper|zarvox|bahh|bonk|duck |fred |grandma|ralph|sandy|shelley|wobble|giant|rocko|superstar|zuzz/i;
 let voice=null;
 function ensureVoice(){
-  if(voice)return;
-  const vs=speechSynthesis.getVoices();
-  voice=vs.find(v=>v.lang.startsWith("en-US"))||vs.find(v=>v.lang.startsWith("en"))||null;
+  const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+  const good=vs.find(v=>GOOD_VOICES.test(v.name));
+  voice=good||vs.find(v=>!NOVELTY_VOICES.test(v.name))||null;
+  const warn=$("voiceWarn");
+  if(warn)warn.style.display=vs.length?"none":"";
 }
-speechSynthesis.onvoiceschanged=ensureVoice;ensureVoice();
+speechSynthesis.onvoiceschanged=ensureVoice;
+
 // speak(text) -> Promise che si risolve a fine audio: chi chiama non sa (e non
-// deve sapere) se la voce arriva dalla sintesi o, in futuro, da un file
-// registrato (TASK-13): bastera' cambiare l'implementazione, non i chiamanti.
-// L'epoca: se stopAll() arriva mentre la parola suona, la sua promise NON si
-// risolve: la catena .then(()=>speak(...)) di una vista abbandonata muore
-// li' invece di far suonare la seconda parola sulla schermata successiva.
+// deve sapere) se la voce arriva da un file registrato o dalla sintesi.
+// CONTRATTO: una pronuncia cancellata (stopAll, o una pronuncia piu' recente)
+// NON risolve la sua promise: le catene .then() muoiono li'. Nessun chiamante
+// deve restare appeso ad await dopo uno stop: chi riparte, richiama speak.
 let audioEpoch=0;
 function speak(text,rate){
   audioEpoch++;// ogni nuova pronuncia invalida le catene precedenti: un riascolto
@@ -334,11 +358,25 @@ function speak(text,rate){
   const epoch=audioEpoch;
   return new Promise(res=>{
     const done=()=>{if(epoch===audioEpoch)res();};
-    const u=new SpeechSynthesisUtterance(text);
-    u.lang="en-US";u.rate=rate||0.85;if(voice)u.voice=voice;
-    u.onend=done;u.onerror=done;
-    speechSynthesis.cancel();speechSynthesis.speak(u);
+    const entry=AUDIO_MANIFEST&&AUDIO_MANIFEST[String(text).toLowerCase()];
+    if(entry&&typeof Audio!=="undefined"){
+      lastAudioSource="rec";
+      if(!audioEl)audioEl=new Audio();
+      audioEl.onended=done;audioEl.onerror=done;
+      audioEl.src=entry.file;
+      audioEl.play().catch(done);// autoplay negato: non bloccare il flusso
+    }else{
+      lastAudioSource="syn";
+      const u=new SpeechSynthesisUtterance(text);
+      u.lang="en-US";u.rate=rate||0.85;if(voice)u.voice=voice;
+      u.onend=done;u.onerror=done;
+      speechSynthesis.cancel();speechSynthesis.speak(u);
+    }
+    updateSrcBadge();
   });
+}
+function updateSrcBadge(){
+  document.querySelectorAll(".srcBadge").forEach(b=>b.textContent=lastAudioSource?SRC_BADGE[lastAudioSource]:"");
 }
 // ================= AUDIO E TURNI =================
 // un solo posto tiene traccia di cio' che pende: uscire da una vista deve
@@ -354,6 +392,7 @@ function stopAll(){
   audioEpoch++;// le catene di pronuncia pendenti muoiono qui
   pendingTimers.forEach(clearTimeout);pendingTimers=[];
   try{speechSynthesis.cancel();}catch(e){}
+  if(audioEl){try{audioEl.pause();audioEl.currentTime=0;}catch(e){}}
 }
 
 // ================= HELPERS =================

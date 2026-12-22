@@ -40,6 +40,8 @@ function loadGame(seed) {
   const elements = {};
   const sandbox = {
     localStorage,
+    __audioPlays: [],
+    __audioPauses: [],
     console,
     setTimeout, clearTimeout, setInterval, clearInterval,
     Date, Math, JSON, Promise, Array, Object, String, Number, Boolean, Set, Map,
@@ -58,8 +60,25 @@ function loadGame(seed) {
       onvoiceschanged: null,
     },
     SpeechSynthesisUtterance: function SpeechSynthesisUtterance(text) { this.text = text; },
+    // Audio stub: registra le riproduzioni per i test dei campioni
+    Audio: function Audio() {
+      this.src = ""; this.onended = null; this.onerror = null; this.currentTime = 0;
+      this.play = () => { sandbox.__audioPlays.push(this.src); return Promise.resolve(); };
+      this.pause = () => { sandbox.__audioPauses.push(this.src); };
+    },
     navigator: { language: "en-US" },
     confirm: () => true,
+    // fetch da "server statico": serve audio/manifest.json se esiste su disco
+    fetch: (url) => {
+      const manifestPath = path.join(__dirname, "..", "audio", "manifest.json");
+      if (/audio\/manifest\.json$/.test(String(url)) && fs.existsSync(manifestPath)) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve(JSON.parse(fs.readFileSync(manifestPath, "utf8"))),
+        });
+      }
+      return Promise.resolve({ ok: false, json: () => Promise.resolve(null) });
+    },
     window: { scrollTo() {}, _cb: null },
   };
   sandbox.window.document = sandbox.document;
@@ -86,6 +105,8 @@ function loadGame(seed) {
   advanceTrain: typeof advanceTrain !== "undefined" ? advanceTrain : undefined,
   // binding riassegnati: esposti come getter
   get queue(){return queue;}, get qIdx(){return qIdx;}, get sess(){return sess;},
+  get AUDIO_MANIFEST(){return AUDIO_MANIFEST;},
+  lastAudioSourceRef: typeof lastAudioSource !== "undefined" ? () => lastAudioSource : undefined,
   get pSess(){return pSess;}, set pSess(v){pSess=v;},
   get selContrast(){return selContrast;}, set selContrast(v){selContrast=v;},
   parseImportState: typeof parseImportState !== "undefined" ? parseImportState : undefined,

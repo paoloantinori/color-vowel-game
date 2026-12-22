@@ -54,6 +54,17 @@ Object.defineProperty(window, 'speechSynthesis', {value: {
     setTimeout(() => { e.end = Date.now(); if (u.onend) u.onend(); }, 1800);
   }
 }});
+window.__plays = [];
+"""
+
+PLAY_SPY = """
+(() => {
+  const origPlay = HTMLAudioElement.prototype.play;
+  HTMLAudioElement.prototype.play = function(){
+    window.__plays.push({src: this.getAttribute('src'), t: Date.now()});
+    return origPlay.call(this);
+  };
+})();
 """
 
 RESULTS = []
@@ -106,16 +117,22 @@ def run_all(p, base):
     def chaining():
         ctx = browser.new_context()
         page = ctx.new_page()
-        page.add_init_script(FAKE_SPEECH)
+        page.add_init_script(FAKE_SPEECH + PLAY_SPY)
         page.goto(base)
         page.click("text=Coppie minime")
         page.click("#contrastChips .chip >> nth=0")
         page.click("#pairsStart")
-        page.wait_for_timeout(3900)  # due pronunce da 1800 ms in catena
-        log = page.evaluate("window.__speakLog")
-        assert len(log) >= 2, f"servono due pronunce in esposizione, ho {log}"
-        assert log[1]["end"] is None or log[1]["start"] >= log[0]["end"] - 5, (
-            f"la seconda parola parte prima della fine della prima: {log}"
+        page.wait_for_timeout(4200)  # due pronunce da 1800 ms in catena
+        # la seconda parola puo' arrivare da sintesi O da file: timeline unica
+        tl = page.evaluate("""() => {
+          const a = window.__speakLog.map(e => ({w: e.text, start: e.start, end: e.end}));
+          const b = window.__plays.map(p => ({w: '(file) ' + p.src, start: p.t, end: p.t}));
+          return a.concat(b).sort((x, y) => x.start - y.start);
+        }""")
+        assert len(tl) >= 2, f"servono due pronunce in esposizione, ho {tl}"
+        assert tl[0]["end"] is not None, f"la prima pronuncia non e' finita: {tl}"
+        assert tl[1]["start"] >= tl[0]["end"] - 5, (
+            f"la seconda parola parte prima della fine della prima: {tl}"
         )
         ctx.close()
     check("TASK-6 esposizione: la seconda parola parte dopo la fine della prima", chaining)
@@ -236,6 +253,61 @@ def run_all(p, base):
         assert "riabilitalo" in text.lower() or "riabilita" in text.lower(), f"messaggio poco chiaro: {text}"
         ctx.close()
     check("TASK-11 microfono negato: il messaggio dice come riabilitarlo", mic_denied)
+
+    # --- TASK-13: parola nel manifest suona dal file, fuori manifest sintesi ---
+    def recorded_vs_synth():
+        ctx = browser.new_context()
+        page = ctx.new_page()
+        page.add_init_script(FAKE_SPEECH + PLAY_SPY + seed_state_script(seeded_state()))
+        page.goto(base)
+        page.click("text=I 10 suoni")
+        # GRAY DAY: l'ancora "day" ha un campione registrato nel manifest
+        page.click(".scard:has-text('GRAY DAY')")
+        page.click("text=Ascolta modello")
+        page.wait_for_timeout(300)
+        plays = page.evaluate("window.__plays")
+        assert plays and any(p["src"].startswith("sa/") for p in plays), f"day deve suonare dal file: {plays}"
+        assert page.evaluate("window.__speakLog.length") == 0, "la sintesi non doveva partire per day"
+        page.click("text=Chiudi")
+        # ROSE BOAT: l'ancora "boat" NON ha un campione: riserva in sintesi
+        page.click(".scard:has-text('ROSE BOAT')")
+        page.click("text=Ascolta modello")
+        page.wait_for_timeout(300)
+        plays_dopo = page.evaluate("window.__plays.length")
+        assert plays_dopo == len(plays), f"boat non ha file: {page.evaluate('window.__plays')}"
+        assert page.evaluate("window.__speakLog.length") == 1, "boat doveva andare in sintesi"
+        ctx.close()
+    check("TASK-13 day dal file registrato, boat dalla sintesi", recorded_vs_synth)
+
+    # --- TASK-13: senza audio/ l'app vive di sola sintesi, senza errori ---
+    def no_audio_dir():
+        import shutil
+        tmp = pathlib.Path(tempfile.mkdtemp()) / "solo"
+        tmp.mkdir()
+        shutil.copyfile(os.path.join(ROOT, "index.html"), tmp / "index.html")
+        port2 = free_port()
+        srv = subprocess.Popen(
+            [sys.executable, "-m", "http.server", str(port2), "--bind", "127.0.0.1"],
+            cwd=tmp, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            time.sleep(0.8)
+            ctx = browser.new_context()
+            page = ctx.new_page()
+            page.add_init_script(FAKE_SPEECH + PLAY_SPY + seed_state_script(seeded_state()))
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.goto(f"http://127.0.0.1:{port2}/index.html")
+            page.click("text=I 10 suoni")
+            page.click(".scard:has-text('GRAY DAY')")
+            page.click("text=Ascolta modello")
+            page.wait_for_timeout(300)
+            assert page.evaluate("window.__speakLog.length") == 1, "senza manifest serve la sintesi"
+            assert page.evaluate("window.__plays.length") == 0
+            assert not errors, f"errori di pagina con audio/ assente: {errors}"
+            ctx.close()
+        finally:
+            srv.terminate(); srv.wait()
+    check("TASK-13 audio/ irraggiungibile: sola sintesi, zero errori", no_audio_dir)
 
     browser.close()
 

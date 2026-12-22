@@ -128,10 +128,14 @@ a{color:var(--accent)}
 
   <!-- TRAINING -->
   <div class="view" id="v-train">
+    <div class="btnrow" style="justify-content:flex-end;margin:0 0 .4rem">
+      <button class="btn" onclick="exitGame()">✕ Esci</button>
+    </div>
     <div class="pbar"><i id="trainBar"></i></div>
     <div class="word-display" id="trainWord"></div>
     <div class="grid" id="trainGrid"></div>
     <div class="feedback" id="trainFb"></div>
+    <div class="btnrow"><button class="btn primary" id="trainNext" style="display:none" onclick="advanceTrain()">Avanti ▸</button></div>
   </div>
 
   <!-- PAIRS SETUP -->
@@ -147,10 +151,14 @@ a{color:var(--accent)}
 
   <!-- PAIRS GAME -->
   <div class="view" id="v-pairs">
+    <div class="btnrow" style="justify-content:flex-end;margin:0 0 .4rem">
+      <button class="btn" onclick="exitGame()">✕ Esci</button>
+    </div>
     <div class="pbar"><i id="pairsBar"></i></div>
     <div class="word-display" id="pairsPrompt" style="font-size:1.05rem;font-weight:400;color:var(--muted);min-height:64px"></div>
     <div id="pairsBody"></div>
     <div class="feedback" id="pairsFb"></div>
+    <div class="btnrow"><button class="btn primary" id="pairsNext" style="display:none" onclick="advancePairs()">Avanti ▸</button></div>
   </div>
 
   <!-- SOUNDS -->
@@ -307,6 +315,9 @@ function ensureVoice(){
   voice=vs.find(v=>v.lang.startsWith("en-US"))||vs.find(v=>v.lang.startsWith("en"))||null;
 }
 speechSynthesis.onvoiceschanged=ensureVoice;ensureVoice();
+// speak(text) -> Promise che si risolve a fine audio: chi chiama non sa (e non
+// deve sapere) se la voce arriva dalla sintesi o, in futuro, da un file
+// registrato (TASK-13): bastera' cambiare l'implementazione, non i chiamanti.
 function speak(text,rate){
   return new Promise(res=>{
     const u=new SpeechSynthesisUtterance(text);
@@ -314,6 +325,20 @@ function speak(text,rate){
     u.onend=res;u.onerror=res;
     speechSynthesis.cancel();speechSynthesis.speak(u);
   });
+}
+// ================= AUDIO E TURNI =================
+// un solo posto tiene traccia di cio' che pende: uscire da una vista deve
+// fermare audio e timer, e le sequenze di parole si catenano sulla fine
+// reale dell'audio precedente (niente setTimeout fissi).
+let pendingTimers=[];
+function later(fn,ms){
+  const id=setTimeout(()=>{pendingTimers=pendingTimers.filter(x=>x!==id);fn();},ms);
+  pendingTimers.push(id);
+  return id;
+}
+function stopAll(){
+  pendingTimers.forEach(clearTimeout);pendingTimers=[];
+  try{speechSynthesis.cancel();}catch(e){}
 }
 
 // ================= HELPERS =================
@@ -446,7 +471,9 @@ function resetState(){
   if(!confirm("Azzero tutti i progressi? Non si puo' annullare."))return;
   localStorage.removeItem("cvg1");S=load();goHome();
 }
-function goHome(){renderChips();renderLadder();renderWeekChip();showView("v-home");}
+function goHome(){stopAll();renderChips();renderLadder();renderWeekChip();showView("v-home");}
+// uscire da una vista: ferma audio e timer, butta le code, NON conta la sessione
+function exitGame(){stopAll();queue=[];pQueue=[];qIdx=0;pIdx=0;goHome();}
 
 // ================= TRAINING =================
 let queue=[],qIdx=0,sess=null;
@@ -526,14 +553,16 @@ function endOnAWin(items){
   return [...items.filter(x=>x!==winner),winner];
 }
 function startTraining(){
+  stopAll();
   queue=buildSession();qIdx=0;
-  sess={att:0,ok:0,perVowel:{}};
+  sess={att:0,ok:0,perVowel:{},len:queue.length};
   showView("v-train");nextItem();
 }
 function nextItem(){
   if(qIdx>=queue.length)return endTraining();
   $("trainBar").style.width=(100*qIdx/queue.length)+"%";
   $("trainFb").textContent="";$("trainFb").className="feedback";
+  $("trainNext").style.display="none";
   const it=queue[qIdx];
   const v=S.vowels[it.ipa];
   if(!S._cued)S._cued={};
@@ -584,8 +613,10 @@ function answer(it,chosen){
   }
   srsAnswer(it.word,ok);recordAnswer(it.ipa,ok);
   qIdx++;
-  setTimeout(nextItem,ok?900:2600);
+  if(ok)later(nextItem,900);
+  else $("trainNext").style.display="";// dopo un errore si avanza col tocco: il testo di articolazione va potuto leggere
 }
+function advanceTrain(){$("trainNext").style.display="none";nextItem();}
 function endTraining(){
   touchDay();S.week.sessions=(S.week.sessions||0)+1;save();renderWeekChip();
   const acc=sess.att?Math.round(100*sess.ok/sess.att):0;
@@ -648,6 +679,7 @@ function renderPairsSetup(){
 }
 function startPairs(){
   if(!selContrast)return;
+  stopAll();
   const conf=PAIRS[selContrast];
   pQueue=shuffle(conf.pairs.slice()).slice(0,PAIRS_TRIALS).map(p=>({a:p[0],b:p[1],key:selContrast}));
   pIdx=0;pSess={att:0,ok:0};
@@ -666,7 +698,7 @@ function startPairs(){
     $("pairsFb").textContent=`"${first.a}" = ${VOWELS[iA].color} (${iA})`;speak(first.a);};
   $("expB").onclick=()=>{$("pairsFb").className="feedback ok";
     $("pairsFb").textContent=`"${first.b}" = ${VOWELS[iB].color} (${iB})`;speak(first.b);};
-  speak(first.a);setTimeout(()=>speak(first.b),1700);
+  speak(first.a).then(()=>speak(first.b));
 }
 // IPA per le parole che servono solo alle coppie minime e non stanno nelle liste
 //(test: EXTRA_IPA e WORDS sono disgiunti)
@@ -693,6 +725,7 @@ function renderPairsItem(){
   if(pIdx>=pQueue.length)return endPairs();
   $("pairsBar").style.width=(100*pIdx/pQueue.length)+"%";
   $("pairsFb").textContent="";$("pairsFb").className="feedback";
+  $("pairsNext").style.display="none";
   const it=pQueue[pIdx];
   const whichOne=Math.random()<0.6;
   if(whichOne){
@@ -713,7 +746,7 @@ function renderPairsItem(){
       it.w1=base;it.w2=pool[Math.floor(Math.random()*pool.length)];
     }else{it.w1=it.a;it.w2=it.b;}
     $("pairsPrompt").textContent=`Stessa vocale o vocali diverse? (${pIdx+1}/${pQueue.length})`;
-    speak(it.w1);setTimeout(()=>speak(it.w2),1700);
+    speak(it.w1).then(()=>speak(it.w2));
     $("pairsBody").innerHTML=`<div class="word-display" style="cursor:pointer;font-size:1.4rem" onclick="replayPairs()">🔊 riascolta</div>
       <div class="btnrow">
         <button class="btn primary" onclick="pairsAnswer('same')">Stessa vocale</button>
@@ -721,7 +754,7 @@ function renderPairsItem(){
       </div>`;
   }
 }
-function replayPairs(){const it=pQueue[pIdx];speak(it.w1);setTimeout(()=>speak(it.w2),1700);}
+function replayPairs(){const it=pQueue[pIdx];speak(it.w1).then(()=>speak(it.w2));}
 function pairsAnswer(ans){
   const it=pQueue[pIdx];let ok;
   if(it.sub==="which"){
@@ -750,8 +783,10 @@ function pairsAnswer(ans){
   const st=S.pairs[it.key]||(S.pairs[it.key]={att:0,ok:0});st.att++;if(ok)st.ok++;
   save();
   pIdx++;
-  setTimeout(renderPairsItem,ok?1500:2900);
+  if(ok)later(renderPairsItem,1500);
+  else $("pairsNext").style.display="";// anche nelle coppie, dopo un errore si avanza leggendo
 }
+function advancePairs(){$("pairsNext").style.display="none";renderPairsItem();}
 function endPairs(){
   touchDay();
   const acc=pSess.att?Math.round(100*pSess.ok/pSess.att):0;

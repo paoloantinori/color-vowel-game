@@ -4,9 +4,9 @@ title: Frasi-ancora sbagliate e due vocali con lo stesso colore
 status: To Do
 assignee: []
 created_date: '2026-12-22T20:12:35Z'
-updated_date: '2026-12-22T20:44:54Z'
+updated_date: '2026-12-22T20:49:32Z'
 field_updated_at:
-  content: '2026-12-22T20:44:54.081Z'
+  content: '2026-12-22T20:49:32.482Z'
 labels:
   - dati
   - didattica
@@ -17,6 +17,7 @@ references:
   - https://bluecanoelearning.com/wp-content/uploads/2020/05/CVO-2020.pdf
 decisions:
   - decision-2
+  - decision-3
 priority: high
 type: bug
 ordinal: 4000
@@ -33,9 +34,8 @@ La frase-ancora deve contenere il suono, altrimenti il mnemonico insegna l'error
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Le 11 vocali con colore usano le frasi del Color Vowel Organizer 2019
-- [ ] #2 Lo schwa ha un trattamento deciso e coerente con il task sulle parole ambigue
-- [ ] #3 I 12 swatch sono tutti distinguibili tra loro e dal fondo, anche con i nomi nascosti
-- [ ] #4 Le statistiche esistenti (indicizzate per IPA) restano valide dopo il cambio nomi
-- [ ] #5 La categoria unificata /ɑ-ɔ/ ha un solo pulsante, un solo colore e una sola frase-ancora (OLIVE SOCK), con una scheda di articolazione che spiega la fusione
+- [ ] #1 Le statistiche esistenti (indicizzate per IPA) restano valide dopo il cambio nomi
+- [ ] #2 La categoria unificata /ɑ-ɔ/ ha un solo pulsante, un solo colore e una sola frase-ancora (OLIVE SOCK), con una scheda di articolazione che spiega la fusione
+- [ ] #3 Le 10 categorie usano le frasi del Color Vowel Organizer 2019; TAN BLANKET e' eliminato
+- [ ] #4 I 10 swatch sono tutti distinguibili tra loro e dal fondo, anche con i nomi nascosti
 <!-- AC:END -->

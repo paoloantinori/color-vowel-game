@@ -4,6 +4,9 @@ title: Playtest reale di Paolo
 status: To Do
 assignee: []
 created_date: '2026-12-22T20:12:44Z'
+updated_date: '2026-12-22T20:49:33Z'
+field_updated_at:
+  content: '2026-12-22T20:49:33.070Z'
 labels:
   - playtest
 milestone: m-2
@@ -36,4 +39,5 @@ Voce 1 del backlog del PRD: blocca tutto il lavoro v1.1. Paolo gioca qualche ses
 - [ ] #1 Almeno 5 sessioni su giorni diversi, dal telefono
 - [ ] #2 Riportati: lunghezza delle sessioni, parole inutili o sconosciute, chiarezza del feedback, hard mode, qualita' dell'audio
 - [ ] #3 Le osservazioni sono registrate nel task e tradotte in task nuovi
+- [ ] #4 Il playtest parte solo dopo i bug ad alta priorita' e l'audio registrato (scelta di Paolo, 2026-12-22)
 <!-- AC:END -->

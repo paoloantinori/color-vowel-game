@@ -6,9 +6,9 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-22T20:12:35Z'
-updated_date: '2026-12-22T20:44:53Z'
+updated_date: '2026-12-22T20:49:32Z'
 field_updated_at:
-  content: '2026-12-22T20:44:53.931Z'
+  content: '2026-12-22T20:49:32.269Z'
 labels:
   - dati
   - didattica
@@ -19,6 +19,7 @@ references:
   - docs/research/pronunciation-l2.md
 decisions:
   - decision-2
+  - decision-3
 priority: high
 type: bug
 ordinal: 3000
@@ -36,9 +37,9 @@ Le liste WORDS raccolgono parole che contengono il suono in qualunque sillaba. 2
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Ogni parola ha una sola vocale obiettivo, quella della sillaba accentata, e sta in una sola lista
-- [ ] #2 Le parole spostate o tolte sono rimpiazzate per tornare a 30 per vocale, senza doppioni
-- [ ] #3 Lo schwa e' per definizione non accentato: deciso e documentato come trattarlo (per esempio parola mostrata con la sillaba evidenziata, come fa Sounds American, oppure fuori dall'identificazione)
-- [ ] #4 Un test verifica che nessuna parola compaia in due liste
-- [ ] #5 I progressi salvati in cvg1 per le parole rimaste non vengono persi
-- [ ] #6 Le liste /ɑ/ e /ɔ/ sono fuse in una sola categoria con una sola lista di esempi senza doppioni
+- [ ] #2 Un test verifica che nessuna parola compaia in due liste
+- [ ] #3 I progressi salvati in cvg1 per le parole rimaste non vengono persi
+- [ ] #4 Le liste /ɑ/ e /ɔ/ sono fuse in una sola categoria con una sola lista di esempi senza doppioni
+- [ ] #5 La lista schwa non esiste piu' nell'identificazione: ogni sua parola e' riassegnata alla vocale accentata o passata all'esercizio sullo schwa
+- [ ] #6 Ognuna delle 10 categorie ha 30 parole senza doppioni
 <!-- AC:END -->

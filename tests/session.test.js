@@ -62,3 +62,40 @@ test("TASK-1 con ripassi in scadenza: tetto alle parole mai viste e precedenza a
   assert.ok(reviewsIn >= 7, `solo ${reviewsIn} ripassi in scadenza su ${items.length} item: devono avere la precedenza`);
   assert.ok(neverSeen <= 7, `${neverSeen} parole mai viste: quando ci sono ripassi il tetto e' 7`);
 });
+
+// ---- TASK-2: finale di sessione, parola duplicata e parola scartata ----
+// Stato deterministico: una sola vocale obiettivo, gia' avviata (niente blocco
+// di primo contatto), 15 parole in scadenza con conteggi visti distinti
+// (w_k vista k volte, scadenza ordine inverso) e 15 future.
+function task2State(game) {
+  game.S.settings.targets = ["i"];
+  game.S.vowels = { i: { att: 5, ok: 5, recent: [1, 1, 1, 1, 1] } };
+  game.WORDS["i"].slice(0, 15).forEach((w, k) => seen(game, w, { lv: 0, dueIn: -(k + 1) * 1000, seen: k + 1 }));
+  game.WORDS["i"].slice(15).forEach((w) => seen(game, w, { lv: 3, dueIn: DAY, seen: 1 }));
+}
+
+test("TASK-2 nessuna parola due volte alla costruzione della sessione", () => {
+  const { game } = loadGame();
+  task2State(game);
+  const items = game.buildSession();
+  const words = items.map((x) => x.word);
+  const dup = words.filter((w, i) => words.indexOf(w) !== i);
+  assert.deepEqual(dup, [], `parole duplicate: ${dup.join(",")}`);
+});
+
+test("TASK-2 la parola piu' praticata finisce ultima, spostata e non copiata", () => {
+  const { game } = loadGame();
+  task2State(game);
+  const items = game.buildSession();
+  const mostPracticed = game.WORDS["i"][14]; // vista 15 volte: il massimo
+  assert.equal(items[items.length - 1].word, mostPracticed, "la piu' praticata deve chiudere la sessione");
+  const occurrences = items.filter((x) => x.word === mostPracticed).length;
+  assert.equal(occurrences, 1, `"${mostPracticed}" compare ${occurrences} volte: spostata, non copiata`);
+});
+
+test("TASK-2 la lunghezza resta SESSION_LEN quando le parole bastano", () => {
+  const { game } = loadGame();
+  task2State(game);
+  const items = game.buildSession();
+  assert.equal(items.length, game.SESSION_LEN);
+});

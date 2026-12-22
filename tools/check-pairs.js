@@ -13,13 +13,14 @@ const { loadGame } = require("../tests/harness.js");
 const MAP = { IY: "i", IH: "ɪ", EY: "eɪ", EH: "ɛ", AE: "æ", AH: "ʌ", UW: "u", UH: "ʊ", OW: "oʊ", AA: "ɑ", AO: "ɑ" };
 const strip = (p) => p.replace(/[0-9]/g, "");
 const cat = (w) => {
-  const v = pron[w];
+  const v = pron[w.toLowerCase()]; // le chiavi di pron.json sono minuscole
   if (!v) return "MISSING";
   const s = v[0].find((p) => /1$/.test(p)) || v[0].find((p) => /2$/.test(p));
   return s ? MAP[strip(s)] || "OUT:" + strip(s) : null;
 };
 function strict(a, b) {
-  const pa = pron[a] && pron[a][0], pb = pron[b] && pron[b][0];
+  const pa = pron[a.toLowerCase()] && pron[a.toLowerCase()][0];
+  const pb = pron[b.toLowerCase()] && pron[b.toLowerCase()][0];
   if (!pa || !pb) return "MISSING " + a + "/" + b;
   if (pa.length !== pb.length) return `len ${a}=[${pa.join(" ")}] vs ${b}=[${pb.join(" ")}]`;
   const d = [];

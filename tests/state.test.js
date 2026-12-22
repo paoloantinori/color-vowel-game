@@ -103,6 +103,13 @@ test("TASK-10 una voce SRS malformata viene buttata, non fa crashare srsAnswer",
   assert.equal(game.srsGet("rotta").seen, 1);
 });
 
+test("TASK-10 una statistica vocalica malformata viene buttata, non crasha la vista suoni", () => {
+  const { game } = loadGame({ cvg1: '{"srs":{},"vowels":{"i":5,"ɛ":{"att":3,"ok":1,"recent":[1,0]}},"v":2}' });
+  assert.equal(game.S.vowels["i"], undefined, "la voce rotta non sopravvive");
+  assert.equal(game.S.vowels["ɛ"].att, 3, "le statistiche sane restano");
+  assert.equal(game.vowelAccuracy("i"), null); // non deve lanciare
+});
+
 test("TASK-10 uno stato v1.0 viene migrato e PERSISTITO gia' al caricamento", () => {
   const fx = v1Fixture();
   const probe = loadGame();

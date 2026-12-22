@@ -155,7 +155,7 @@ a{color:var(--accent)}
 
   <!-- SOUNDS -->
   <div class="view" id="v-sounds">
-    <h2>I 10 suoni — schede di articolazione</h2>
+    <h2>I 10 suoni: schede di articolazione</h2>
     <p style="font-size:.85rem;color:var(--muted);line-height:1.5">Clicca una scheda per le istruzioni di articolazione, la parola-àncora e — quando sbloccato (≥80% di riconoscimento su quel suono) — registrazione e confronto con il modello. Obiettivo: inglese chiaro e comprensibile, mai un punteggio di "accento nativo".</p>
     <div class="sgrid" id="soundsGrid"></div>
     <div class="btnrow"><button class="btn" onclick="goHome()">Home</button></div>
@@ -264,6 +264,10 @@ function load(){
     if(!s.srs[k]||typeof s.srs[k]!=="object")delete s.srs[k];
   }
   if(!s.vowels||typeof s.vowels!=="object")s.vowels={};
+  // idem per le statistiche vocaliche: una voce rotta crasherebbe la vista suoni
+  for(const k of Object.keys(s.vowels)){
+    if(!s.vowels[k]||typeof s.vowels[k]!=="object")delete s.vowels[k];
+  }
   if(!s.pairs||typeof s.pairs!=="object")s.pairs={};
   if(!s.week||typeof s.week!=="object")s.week={num:0,sessions:0,days:[]};
   s.settings=Object.assign({},DEFAULTS,s.settings||{});
@@ -485,7 +489,7 @@ function firstContactBlock(due,f){
 function buildSession(){
   const targets=S.settings.targets;
   const all=[];
-  const known=new Set();// difende dai doppioni dentro le liste (eɪ ha "late" due volte): vince la prima occorrenza, come vOf
+  const known=new Set();// difende dai doppioni dentro le liste: vince la prima occorrenza, come vOf
   for(const ipa of targets)for(const w of WORDS[ipa]){const k=w.toLowerCase();if(known.has(k))continue;known.add(k);all.push({word:w,ipa});}
   const due=all.filter(x=>isDue(x.word));
   const later=shuffle(all.filter(x=>!isDue(x.word)));

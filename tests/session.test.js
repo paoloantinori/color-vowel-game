@@ -152,6 +152,53 @@ test("TASK-6 later esegue e si ripulisce", () => {
   });
 });
 
+// ---- TASK-9: il ripasso nella stessa sessione non promuove, la barra non torna ----
+
+function task9State(game) {
+  game.S.settings.targets = ["i"];
+  game.S.vowels = { i: { att: 9, ok: 9, recent: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1] } };
+  seen(game, "we", { lv: 2, dueIn: -1000, seen: 5, ok: 3 });
+  game.WORDS["i"].forEach((w) => { if (w !== "we") seen(game, w, { lv: 3, dueIn: DAY, seen: 2, ok: 2 }); });
+}
+
+test("TASK-9 la ripetizione nella stessa sessione non alza il livello SRS ne' conta due volte", () => {
+  const { game } = loadGame();
+  task9State(game);
+  game.startTraining();
+  const first = game.queue[0];
+  assert.equal(first.word, "we", "lo stato mette 'we' come primo ripasso");
+  game.answer(first, "æ"); // sbagliata: rientra in coda
+  const afterWrong = { ...game.S.srs.we };
+  assert.equal(afterWrong.lv, 0, "il primo errore abbassa (2-2)");
+  assert.equal(afterWrong.seen, 6);
+  const replay = game.queue.find((x) => x.replay && x.word === "we");
+  assert.ok(replay, "la parola rientra marcata come replay");
+  const vAtt = game.S.vowels.i.att, sessAtt = game.sess.att;
+  game.answer(replay, "i"); // azzeccata al retry
+  assert.equal(game.S.srs.we.lv, afterWrong.lv, "il retry non alza il livello");
+  assert.equal(game.S.srs.we.seen, afterWrong.seen, "il retry non conta un'altra vista");
+  assert.equal(game.S.vowels.i.att, vAtt, "le statistiche della vocale contano un tentativo solo");
+  assert.equal(game.sess.att, sessAtt, "il riepilogo sessione conta un tentativo solo");
+  game.answer(replay, "æ"); // sbagliata DI NUUOVO: non rientra una seconda volta
+  assert.equal(game.queue.filter((x) => x.word === "we").length, 1, "una parola ha un solo retry per sessione");
+});
+
+test("TASK-9 la barra di avanzamento non torna indietro quando la coda si allunga", () => {
+  const { sandbox, game } = loadGame();
+  task9State(game);
+  game.startTraining();
+  const bar = () => parseFloat(sandbox.document.getElementById("trainBar").style.width);
+  const widths = [bar()];
+  for (let i = 0; i < 3; i++) {
+    game.answer(game.queue[game.qIdx], "æ"); // tutte sbagliate: la coda cresce
+    game.advanceTrain();
+    widths.push(bar());
+  }
+  for (let i = 1; i < widths.length; i++) {
+    assert.ok(widths[i] >= widths[i - 1], `la barra torna indietro: ${widths.join(" -> ")}`);
+  }
+});
+
 test("TASK-2 regressione: un doppione dentro una lista non entra due volte in sessione", () => {
   // difesa in profondita' del pool di buildSession: anche se una lista
   // contenesse di nuovo la stessa parola due volte (succedeva con "late"

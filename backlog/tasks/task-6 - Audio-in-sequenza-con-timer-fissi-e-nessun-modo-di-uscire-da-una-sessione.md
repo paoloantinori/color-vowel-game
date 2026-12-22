@@ -1,12 +1,13 @@
 ---
 id: TASK-6
 title: Audio in sequenza con timer fissi e nessun modo di uscire da una sessione
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-22T20:12:36Z'
-updated_date: '2026-12-22T20:58:40Z'
+updated_date: '2026-12-22T23:11:34Z'
 field_updated_at:
-  content: '2026-12-22T20:58:40.705Z'
+  status: '2026-12-22T22:26:58.376Z'
+  content: '2026-12-22T23:11:34.629Z'
 labels:
   - audio
   - ux
@@ -20,6 +21,11 @@ ordinal: 6000
 workflow_history:
   - at: '2026-12-22T20:12:36Z'
     status: To Do
+  - at: '2026-12-22T22:26:58Z'
+    from: To Do
+    status: In Progress
+  - at: '2026-12-22T23:11:34Z'
+    checked: {ac: [1, 2, 3, 4], dod: [1]}
 ---
 
 ## Description
@@ -30,13 +36,19 @@ Le sequenze di due parole usano setTimeout a 1700 ms (index.html:519, 559, 567) 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Le sequenze di parole sono concatenate sulla fine reale dell'audio precedente
-- [ ] #2 Uscire da una vista annulla audio e timer pendenti
-- [ ] #3 Allenamento e coppie hanno un'uscita verso Home che non conta la sessione come completata
-- [ ] #4 Dopo un errore si avanza con un tocco, non dopo 2,6 secondi: il testo di articolazione deve potersi leggere
+- [x] #1 Le sequenze di parole sono concatenate sulla fine reale dell'audio precedente
+- [x] #2 Uscire da una vista annulla audio e timer pendenti
+- [x] #3 Allenamento e coppie hanno un'uscita verso Home che non conta la sessione come completata
+- [x] #4 Dopo un errore si avanza con un tocco, non dopo 2,6 secondi: il testo di articolazione deve potersi leggere
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 /code-review high sulla diff finale
+- [x] #1 /code-review high sulla diff finale
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Eseguito da cvg-glm su fix/session-flow (6b53feb, rifinito fino a c6fd5ef). Sequenze concatenate sulla promise di speak (zero timer fissi: verificato nel browser con pronuncia finta da 1800ms che il test discriminerebbe contro la vecchia implementazione a 1700ms); later()/stopAll() unici gestori dei timer, con epoca audio che uccide le catene abbandonate E quelle cancellate da un riascolto rapido (due bug trovati in revisione, corretti con test rossi); Esci in entrambe le viste senza contare la sessione (proof browser: giorni immutati); Avanti dopo l'errore, avanzamento automatico dopo il giusto; pulsanti Avanti nascosti all'uscita e all'avvio esposizione.
+<!-- SECTION:NOTES:END -->

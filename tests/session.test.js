@@ -48,6 +48,7 @@ test("TASK-1 blocco iniziale di una vocale nuova: al massimo 5 parole, poi un'al
   let leading = 0;
   while (leading < items.length && items[leading].ipa === fresh) leading++;
   assert.ok(leading <= game.FIRST_CONTACT_MAX, `il blocco iniziale di ${fresh} e' lungo ${leading}, non al massimo ${game.FIRST_CONTACT_MAX}`);
+  assert.equal(leading, game.FIRST_CONTACT_MAX, "con abbastanza parole disponibili il blocco di primo contatto resta pieno");
   assert.ok(items.length <= game.FIRST_CONTACT_MAX || items[game.FIRST_CONTACT_MAX].ipa !== fresh, `subito dopo il blocco arriva un'altra vocale, non ancora ${fresh}`);
 });
 

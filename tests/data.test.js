@@ -32,8 +32,9 @@ test("WORDS: ogni lista ha parole e ogni parola e' risolvibile a una vocale", ()
 test("WORDS: nessuna parola ripetuta dentro la stessa lista", { todo: 'violato oggi: "late" compare due volte nella lista eɪ; il fix tocca le liste di parole, fuori dal perimetro di TASK-7' }, () => {
   const { game } = loadGame();
   for (const ipa of Object.keys(game.WORDS)) {
-    const dup = game.WORDS[ipa].filter((w, i) => game.WORDS[ipa].indexOf(w) !== i);
-    assert.deepEqual(dup, [], `duplicati in ${ipa}`);
+    const words = game.WORDS[ipa].map((w) => w.toLowerCase()); // l'SRS keys in minuscolo: i doppioni vanno cercati cosi'
+    const dup = words.filter((w, i) => words.indexOf(w) !== i);
+    assert.deepEqual([...dup], [], `duplicati in ${ipa}`);
   }
 });
 

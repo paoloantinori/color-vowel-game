@@ -352,13 +352,14 @@ const NEW_WORDS_CAP=7;// parole mai viste per sessione quando il resto basta a c
 const FIRST_CONTACT_MAX=5;// parole della vocale nuova che aprono la sessione
 function srsSeen(w){const e=srsGet(w);return e?e.seen:0;}
 function countNeverSeen(items){return items.filter(x=>!srsGet(x.word)).length;}
-// aggiunge a items fino a n pezzi saltando le parole gia' prese
+// aggiunge a items fino a n pezzi saltando le parole gia' prese (chiavi minuscole, come l'SRS)
 function addItems(items,taken,src,n){
   let added=0;
   for(const x of src){
     if(added>=n)break;
-    if(taken.has(x.word))continue;
-    items.push(x);taken.add(x.word);added++;
+    const key=x.word.toLowerCase();
+    if(taken.has(key))continue;
+    items.push(x);taken.add(key);added++;
   }
 }
 // ripassi prima: livello basso, poi scadenza piu' vecchia; i pari merito arrivano gia' rimescolati
@@ -391,14 +392,14 @@ function buildSession(){
   const targets=S.settings.targets;
   const all=[];
   const known=new Set();// difende dai doppioni dentro le liste (eɪ ha "late" due volte): vince la prima occorrenza, come vOf
-  for(const ipa of targets)for(const w of WORDS[ipa]){if(known.has(w))continue;known.add(w);all.push({word:w,ipa});}
+  for(const ipa of targets)for(const w of WORDS[ipa]){const k=w.toLowerCase();if(known.has(k))continue;known.add(k);all.push({word:w,ipa});}
   const due=all.filter(x=>isDue(x.word));
   const later=shuffle(all.filter(x=>!isDue(x.word)));
   const reviews=dueSort(shuffle(due.filter(x=>srsGet(x.word))));
   const neverSeen=shuffle(due.filter(x=>!srsGet(x.word)));
   const f=firstFreshVowel();
   const block=firstContactBlock(due,f);
-  const taken=new Set(block.map(x=>x.word));
+  const taken=new Set(block.map(x=>x.word.toLowerCase()));
   const rest=[];
   const room=()=>SESSION_LEN-block.length-rest.length;
   addItems(rest,taken,reviews,room());
@@ -411,10 +412,12 @@ function buildSession(){
   let items=block.concat(interleaveByVowel(rest,f));
   return endOnAWin(items);
 }
-// chiusura piacevole: la parola piu' praticata viene SPOSTATA in fondo, non copiata
+// chiusura piacevole: la parola piu' praticata viene SPOSTATA in fondo, non copiata;
+// se nessuna parola e' mai stata vista non c'e' "vittoria" da mettere in fondo
 function endOnAWin(items){
   if(items.length<2)return items;
   const winner=items.slice().sort((a,b)=>srsSeen(b.word)-srsSeen(a.word))[0];
+  if(!srsSeen(winner.word))return items;
   return [...items.filter(x=>x!==winner),winner];
 }
 function startTraining(){

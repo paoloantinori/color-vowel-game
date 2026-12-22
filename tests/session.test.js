@@ -125,6 +125,33 @@ test("endOnAWin sceglie la parola saputa meglio (livello SRS, poi ok/seen), non 
   assert.equal(items[items.length - 1].word, "me", "chiude con la parola a livello SRS piu' alto, non con la piu' vista");
 });
 
+// ---- TASK-6: un solo posto per audio e timer pendenti ----
+
+test("TASK-6 uscire annulla i timer pendenti (stopAll)", () => {
+  const { game } = loadGame();
+  let ran = false;
+  game.later(() => { ran = true; }, 50);
+  game.stopAll();
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      assert.equal(ran, false, "il timer annullato non deve scattare");
+      resolve();
+    }, 90);
+  });
+});
+
+test("TASK-6 later esegue e si ripulisce", () => {
+  const { game } = loadGame();
+  let ran = false;
+  game.later(() => { ran = true; }, 10);
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      assert.equal(ran, true);
+      resolve();
+    }, 40);
+  });
+});
+
 test("TASK-2 regressione: un doppione dentro una lista non entra due volte in sessione", () => {
   // difesa in profondita' del pool di buildSession: anche se una lista
   // contenesse di nuovo la stessa parola due volte (succedeva con "late"

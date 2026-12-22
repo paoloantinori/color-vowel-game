@@ -76,6 +76,12 @@ function loadGame(seed) {
   // riferimento esportato deve seguirlo
   get S(){return S;},
   srsGet, srsAnswer, isDue, buildSession, shuffle, vOf, weekNum, vowelAccuracy,
+  later: typeof later !== "undefined" ? later : undefined,
+  stopAll: typeof stopAll !== "undefined" ? stopAll : undefined,
+  touchDay: typeof touchDay !== "undefined" ? touchDay : undefined,
+  todayStr: typeof todayStr !== "undefined" ? todayStr : undefined,
+  // binding riassegnati: esposti come getter
+  get queue(){return queue;}, get qIdx(){return qIdx;}, get sess(){return sess;},
   parseImportState: typeof parseImportState !== "undefined" ? parseImportState : undefined,
   applyState: typeof applyState !== "undefined" ? applyState : undefined,
 };`;

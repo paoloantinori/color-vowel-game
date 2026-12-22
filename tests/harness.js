@@ -70,7 +70,10 @@ function loadGame(seed) {
   NEW_WORDS_CAP: typeof NEW_WORDS_CAP !== "undefined" ? NEW_WORDS_CAP : undefined,
   FIRST_CONTACT_MAX: typeof FIRST_CONTACT_MAX !== "undefined" ? FIRST_CONTACT_MAX : undefined,
   SCHEMA: typeof SCHEMA !== "undefined" ? SCHEMA : undefined,
-  S, srsGet, srsAnswer, isDue, buildSession, shuffle, vOf,
+  // S come getter: applyState/resetState riassegnano il binding e il
+  // riferimento esportato deve seguirlo
+  get S(){return S;},
+  srsGet, srsAnswer, isDue, buildSession, shuffle, vOf, weekNum,
   parseImportState: typeof parseImportState !== "undefined" ? parseImportState : undefined,
   applyState: typeof applyState !== "undefined" ? applyState : undefined,
 };`;

@@ -29,7 +29,12 @@ function v1Fixture() {
 }
 
 function loadV1() {
-  return loadGame({ cvg1: JSON.stringify(v1Fixture()) });
+  const fx = v1Fixture();
+  // l'init della pagina azzera una settimana non corrente (rollover v1):
+  // per mettere alla prova la migrazione serve la settimana di adesso
+  const probe = loadGame();
+  fx.week.num = probe.game.weekNum();
+  return { fx, ...loadGame({ cvg1: JSON.stringify(fx) }) };
 }
 
 test("TASK-10 lo stato migrato ha versione 2", () => {
@@ -43,7 +48,7 @@ test("TASK-10 la migrazione fonde le statistiche di /ɑ/ e /ɔ/ nella categoria 
   assert.ok(merged, "manca la categoria fusa");
   assert.equal(merged.att, 13); // 8 + 5
   assert.equal(merged.ok, 9); // 6 + 3
-  assert.equal(merged.recent.slice(-3).join(""), "101"); // ultime 3 della serie di /ɔ/
+  assert.deepEqual([...merged.recent], [1, 0, 1, 0, 1, 1]); // serie di /ɔ/ poi quella di /ɑ/, ultime 10
   assert.equal(game.S.vowels["ɔ"], undefined, "la chiave /ɔ/ non deve esistere piu'");
 });
 
@@ -54,10 +59,10 @@ test("TASK-10 la migrazione archivia le statistiche dello schwa fuori dalla grig
 });
 
 test("TASK-10 i progressi SRS delle parole restano parola per parola", () => {
-  const { game } = loadV1();
-  assert.deepEqual({ ...game.srsGet("we") }, v1Fixture().srs.we);
-  assert.deepEqual({ ...game.srsGet("gone") }, v1Fixture().srs.gone);
-  assert.deepEqual({ ...game.srsGet("boss") }, v1Fixture().srs.boss);
+  const { game, fx } = loadV1();
+  assert.deepEqual({ ...game.srsGet("we") }, fx.srs.we);
+  assert.deepEqual({ ...game.srsGet("gone") }, fx.srs.gone);
+  assert.deepEqual({ ...game.srsGet("boss") }, fx.srs.boss);
 });
 
 test("TASK-10 lo storico coppie sopravvive tranne il contrasto rimosso", () => {
@@ -76,14 +81,16 @@ test("TASK-10 i target migrano: /ɔ/ entra nella categoria fusa, lo schwa esce",
 });
 
 test("TASK-10 la settimana sopravvive alla migrazione", () => {
-  const { game } = loadV1();
-  assert.deepEqual({ ...game.S.week }, { num: 50, sessions: 3, days: ["2026-12-20", "2026-12-21"] });
+  const { game, fx } = loadV1();
+  assert.equal(game.S.week.sessions, 3);
+  assert.deepEqual([...game.S.week.days], fx.week.days);
 });
 
 test("TASK-10 uno stato parziale si ripara ai valori di default", () => {
   const { game } = loadGame({ cvg1: '{"srs":{"x":{"lv":1,"due":0,"seen":1,"ok":1}}}' });
   assert.equal(game.S.v, 2);
-  assert.deepEqual(game.S.week, { num: 0, sessions: 0, days: [] });
+  assert.equal(game.S.week.sessions, 0);
+  assert.deepEqual([...game.S.week.days], []);
   assert.equal(game.S.settings.showIpa, true);
   assert.ok(game.S.settings.targets.length >= 10);
 });

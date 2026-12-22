@@ -112,6 +112,12 @@ a{color:var(--accent)}
       <span class="chip" id="tHard" onclick="toggleSetting('hardMode',this)">hard mode (nasconde i nomi)</span>
       <span class="chip" id="tProd" onclick="toggleSetting('prodEnabled',this)">registrazione e confronto</span>
     </div>
+    <div class="label">Progressi</div>
+    <div class="chips">
+      <span class="chip" id="tImport" onclick="importStateFile()">importa (file JSON)</span>
+      <span class="chip" onclick="exportState()">esporta</span>
+      <span class="chip" id="tReset" onclick="resetState()">azzera</span>
+    </div>
     <p style="font-size:.75rem;color:var(--muted);margin-top:1rem;line-height:1.5">
       Liste di parole da Sounds American. Progressi salvati sul dispositivo, tutto offline.
       Le recensioni tornano a intervalli crescenti: le parole sbagliate prima, quelle giuste dopo giorni.
@@ -211,14 +217,46 @@ const SRS_DAYS=[0,1,3,7,14,30];
 const SESSION_LEN=14;
 
 // ================= STATE =================
-const DEFAULTS={showIpa:true,hardMode:false,prodEnabled:true,targets:Object.keys(VOWELS)};
+const SCHEMA=2;// versione dello stato; gli stati piu' vecchi passano da migrateV1
+const GRID_KEYS=["i","ɪ","eɪ","ɛ","æ","ʌ","ɑ","u","ʊ","oʊ"];// griglia v2: ɑ fonde /ɑ/-/ɔ/, lo schwa esce
+const DEFAULTS={showIpa:true,hardMode:false,prodEnabled:true,targets:GRID_KEYS.slice()};
 let S=load();
+function freshState(){
+  return {v:SCHEMA,srs:{},vowels:{},pairs:{},settings:Object.assign({},DEFAULTS),week:{num:0,sessions:0,days:[]}};
+}
+// porta lo stato v1.0 (niente campo v) allo schema 2: /ɑ/ e /ɔ/ fusi in ɑ,
+// statistiche dello schwa archiviate fuori griglia, storico del contrasto
+// rimosso eliminato. L'SRS e' per parola: le voci delle parole che restano
+// sopravvivono intatte anche cambiando lista.
+function migrateV1(s){
+  const m=Object.assign({},s,{v:SCHEMA});
+  const vw={};
+  for(const ipa of Object.keys(s.vowels||{})){
+    if(ipa==="ə"){m.archived=Object.assign({},m.archived,{schwaVowels:s.vowels[ipa]});continue;}
+    const dest=ipa==="ɔ"?"ɑ":ipa;
+    if(!GRID_KEYS.includes(dest))continue;
+    const src=s.vowels[ipa],cur=vw[dest]||(vw[dest]={att:0,ok:0,recent:[]});
+    cur.att+=src.att||0;cur.ok+=src.ok||0;
+    cur.recent=cur.recent.concat(src.recent||[]).slice(-10);
+  }
+  m.vowels=vw;
+  const pairs=Object.assign({},s.pairs);
+  delete pairs["ɑ|ɔ"];
+  m.pairs=pairs;
+  return m;
+}
 function load(){
-  try{
-    const s=JSON.parse(localStorage.getItem("cvg1")||"null");
-    if(s&&s.srs){s.settings=Object.assign({},DEFAULTS,s.settings||{});return s;}
-  }catch(e){}
-  return {srs:{},vowels:{},pairs:{},settings:Object.assign({},DEFAULTS),week:{num:0,sessions:0,days:[]}};
+  let s=null;
+  try{const raw=localStorage.getItem("cvg1");if(raw)s=JSON.parse(raw);}catch(e){}
+  if(!s||typeof s!=="object"||!s.srs||typeof s.srs!=="object")return freshState();
+  if(!s.vowels||typeof s.vowels!=="object")s.vowels={};
+  if(!s.pairs||typeof s.pairs!=="object")s.pairs={};
+  if(!s.week||typeof s.week!=="object")s.week={num:0,sessions:0,days:[]};
+  s.settings=Object.assign({},DEFAULTS,s.settings||{});
+  const t=(s.settings.targets||[]).map(x=>x==="ɔ"?"ɑ":x).filter(x=>GRID_KEYS.includes(x));
+  s.settings.targets=[...new Set(t.length?t:GRID_KEYS)];
+  if(!s.v||s.v<SCHEMA)s=migrateV1(s);
+  return s;
 }
 function save(){localStorage.setItem("cvg1",JSON.stringify(S));}
 function weekNum(d=new Date()){
@@ -343,6 +381,43 @@ function initSettings(){
   $("tIpa").classList.toggle("on",S.settings.showIpa);
   $("tHard").classList.toggle("on",S.settings.hardMode);
   $("tProd").classList.toggle("on",S.settings.prodEnabled);
+}
+// progressi: esporta file JSON, importa, azzera con conferma
+function exportState(){
+  const blob=new Blob([JSON.stringify(S)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="color-vowel-"+todayStr()+".json";
+  document.body.appendChild(a);a.click();a.remove();
+}
+function parseImportState(text){
+  let s=null;
+  try{s=JSON.parse(text);}catch(e){return null;}
+  return s&&typeof s==="object"&&s.srs&&typeof s.srs==="object"?s:null;
+}
+function applyState(s){
+  localStorage.setItem("cvg1",JSON.stringify(s));
+  S=load();goHome();
+}
+function importStateFile(){
+  const inp=document.createElement("input");inp.type="file";inp.accept="application/json,.json";
+  inp.onchange=()=>{
+    const f=inp.files&&inp.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=()=>{
+      const s=parseImportState(r.result);
+      if(s)applyState(s);
+      else{
+        $("tImport").textContent="file non valido";
+        setTimeout(()=>$("tImport").textContent="importa (file JSON)",2000);
+      }
+    };
+    r.readAsText(f);
+  };
+  inp.click();
+}
+function resetState(){
+  if(!confirm("Azzero tutti i progressi? Non si puo' annullare."))return;
+  localStorage.removeItem("cvg1");S=load();goHome();
 }
 function goHome(){renderChips();renderLadder();renderWeekChip();showView("v-home");}
 

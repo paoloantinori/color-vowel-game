@@ -6,10 +6,10 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-22T20:12:36Z'
-updated_date: '2026-12-22T21:38:38Z'
+updated_date: '2026-12-22T22:22:33Z'
 field_updated_at:
-  content: '2026-12-22T20:58:40.502Z'
   status: '2026-12-22T21:38:38.448Z'
+  content: '2026-12-22T22:22:33.031Z'
 labels:
   - coppie
   - dati
@@ -29,6 +29,8 @@ workflow_history:
   - at: '2026-12-22T21:38:38Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-22T22:22:33Z'
+    checked: {ac: [1, 2, 3, 4, 5, 6, 7], dod: [1]}
 ---
 
 ## Description
@@ -39,16 +41,22 @@ Nel contrasto /ʌ/-/ɑ/ le coppie gun/gone e bus/boss sono in realta' /ʌ/-/ɔ/ 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Ogni coppia di un contrasto contiene esattamente le due vocali del contrasto e differisce solo per la vocale
-- [ ] #2 Il numero di prove mostrato coincide con quello reale
-- [ ] #3 Una parola senza IPA nota fa fallire un test invece di diventare schwa
-- [ ] #4 Il caso 'stessa vocale' usa due parole diverse con la stessa vocale, o due campioni diversi
-- [ ] #5 Il contrasto /ɑ/-/ɔ/ e' rimosso e sostituito da /æ/-/ʌ/ (cat/cut) con almeno 10 coppie
-- [ ] #6 gun/gone e bus/boss restano valide come /ʌ/ contro la categoria unificata /ɑ-ɔ/
-- [ ] #7 Lo storico salvato del contrasto rimosso non rompe la schermata delle coppie
+- [x] #1 Ogni coppia di un contrasto contiene esattamente le due vocali del contrasto e differisce solo per la vocale
+- [x] #2 Il numero di prove mostrato coincide con quello reale
+- [x] #3 Una parola senza IPA nota fa fallire un test invece di diventare schwa
+- [x] #4 Il caso 'stessa vocale' usa due parole diverse con la stessa vocale, o due campioni diversi
+- [x] #5 Il contrasto /ɑ/-/ɔ/ e' rimosso e sostituito da /æ/-/ʌ/ (cat/cut) con almeno 10 coppie
+- [x] #6 gun/gone e bus/boss restano valide come /ʌ/ contro la categoria unificata /ɑ-ɔ/
+- [x] #7 Lo storico salvato del contrasto rimosso non rompe la schermata delle coppie
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 /code-review high sulla diff finale
+- [x] #1 /code-review high sulla diff finale
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Coppie verificate sulle sequenze ARPAbet intere (stessa lunghezza, una sola differenza, ed e' la vocale accentata): boot/book e food/foot NON erano coppie minime. ɑ|ɔ via, æ|ʌ con 12 coppie; gun/gone e bus/boss valide contro la fusa. Prove reali: min(10, coppie), u|ʊ mostra 8. 'Stessa vocale' con due parole diverse della categoria. vOf strict senza fallback schwa (rompe i test). Storico del contrasto rimosso ripulito dalla migrazione. DoD: code-review high (falso BAD su Luke corretto).
+<!-- SECTION:NOTES:END -->

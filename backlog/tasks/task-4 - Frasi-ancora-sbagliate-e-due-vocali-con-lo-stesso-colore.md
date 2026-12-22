@@ -4,10 +4,10 @@ title: Frasi-ancora sbagliate e due vocali con lo stesso colore
 status: In Progress
 assignee: []
 created_date: '2026-12-22T20:12:35Z'
-updated_date: '2026-12-22T21:38:37Z'
+updated_date: '2026-12-22T22:22:32Z'
 field_updated_at:
-  content: '2026-12-22T20:58:40.253Z'
   status: '2026-12-22T21:38:37.958Z'
+  content: '2026-12-22T22:22:32.362Z'
 labels:
   - dati
   - didattica
@@ -28,6 +28,8 @@ workflow_history:
   - at: '2026-12-22T21:38:37Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-22T22:22:32Z'
+    checked: {ac: [1, 2, 3, 4], dod: [1]}
 ---
 
 ## Description
@@ -38,13 +40,19 @@ La frase-ancora deve contenere il suono, altrimenti il mnemonico insegna l'error
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Le statistiche esistenti (indicizzate per IPA) restano valide dopo il cambio nomi
-- [ ] #2 La categoria unificata /ɑ-ɔ/ ha un solo pulsante, un solo colore e una sola frase-ancora (OLIVE SOCK), con una scheda di articolazione che spiega la fusione
-- [ ] #3 Le 10 categorie usano le frasi del Color Vowel Organizer 2019; TAN BLANKET e' eliminato
-- [ ] #4 I 10 swatch sono tutti distinguibili tra loro e dal fondo, anche con i nomi nascosti
+- [x] #1 Le statistiche esistenti (indicizzate per IPA) restano valide dopo il cambio nomi
+- [x] #2 La categoria unificata /ɑ-ɔ/ ha un solo pulsante, un solo colore e una sola frase-ancora (OLIVE SOCK), con una scheda di articolazione che spiega la fusione
+- [x] #3 Le 10 categorie usano le frasi del Color Vowel Organizer 2019; TAN BLANKET e' eliminato
+- [x] #4 I 10 swatch sono tutti distinguibili tra loro e dal fondo, anche con i nomi nascosti
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 /code-review high sulla diff finale
+- [x] #1 /code-review high sulla diff finale
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Frasi dell'organizer 2019 (verificate su fonte pubblica + indicazioni del task): MUSTARD CUP, ROSE BOAT, OLIVE SOCK per la fusa (scheda che spiega cot=caught); SILVER/GRAY/BLACK swatch risolti (GRAY era azzurro chiaro, BLACK #262626 + bordo, SILVER argento vero); niente piu' doppioni di swatch. Chiavi IPA invariate per le 9 restanti: statistiche valide (migration test). Ancore verificate contro cmudict in pron.test.
+<!-- SECTION:NOTES:END -->

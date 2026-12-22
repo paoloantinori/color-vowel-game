@@ -560,7 +560,9 @@ function startTraining(){
 }
 function nextItem(){
   if(qIdx>=queue.length)return endTraining();
-  $("trainBar").style.width=(100*qIdx/queue.length)+"%";
+  // denominatore congelato all'inizio sessione: i retry aggiunti non fanno
+  // tornare indietro la barra
+  $("trainBar").style.width=Math.min(100,100*qIdx/(sess&&sess.len||queue.length))+"%";
   $("trainFb").textContent="";$("trainFb").className="feedback";
   $("trainNext").style.display="none";
   const it=queue[qIdx];
@@ -585,9 +587,11 @@ function renderItem(it){
   for(const ipa of Object.keys(VOWELS)){
     const b=document.createElement("button");b.className="vbtn";b.dataset.ipa=ipa;
     const hidden=S.settings.hardMode;
+    // hard mode nasconde nomi E trascrizione: resta solo il colore
+    const showIpa=S.settings.showIpa&&!S.settings.hardMode;
     b.innerHTML=`<div class="sw" style="background:${VOWELS[ipa].sw}"></div>
       <div class="cn">${hidden?"?":VOWELS[ipa].color}</div>
-      ${S.settings.showIpa?`<div class="ipa">${ipa}</div>`:""}`;
+      ${showIpa?`<div class="ipa">${ipa}</div>`:""}`;
     b.onclick=()=>answer(it,ipa);
     grid.appendChild(b);
   }
@@ -600,18 +604,25 @@ function answer(it,chosen){
     else if(b.dataset.ipa===chosen)b.classList.add("wrong");
   });
   const fb=$("trainFb");
-  sess.att++;sess.perVowel[it.ipa]=sess.perVowel[it.ipa]||{att:0,ok:0};sess.perVowel[it.ipa].att++;
-  if(ok){
-    sess.ok++;sess.perVowel[it.ipa].ok++;
-    fb.className="feedback ok";
-    fb.textContent=`✓ "${it.word}" è ${VOWELS[it.ipa].color} (${it.ipa})`;
+  // il retry nella stessa sessione non promuove la parola ne' gonfia le
+  // statistiche: SRS, vocale e riepilogo contano il primo tentativo solo
+  if(!it.replay){
+    sess.att++;sess.perVowel[it.ipa]=sess.perVowel[it.ipa]||{att:0,ok:0};sess.perVowel[it.ipa].att++;
+    if(ok){
+      sess.ok++;sess.perVowel[it.ipa].ok++;
+      fb.className="feedback ok";
+      fb.textContent=`✓ "${it.word}" è ${VOWELS[it.ipa].color} (${it.ipa})`;
+    }else{
+      fb.className="feedback no";
+      fb.textContent=`✗ "${it.word}" era ${VOWELS[it.ipa].color} (${it.ipa}). ${VOWELS[it.ipa].cue}`;
+      speak(it.word);
+      queue.splice(Math.min(queue.length,qIdx+4),0,{word:it.word,ipa:it.ipa,replay:true});
+    }
+    srsAnswer(it.word,ok);recordAnswer(it.ipa,ok);
   }else{
-    fb.className="feedback no";
-    fb.textContent=`✗ "${it.word}" era ${VOWELS[it.ipa].color} (${it.ipa}). ${VOWELS[it.ipa].cue}`;
-    speak(it.word);
-    queue.splice(Math.min(queue.length,qIdx+4),0,{word:it.word,ipa:it.ipa});
+    fb.className="feedback "+(ok?"ok":"no");
+    fb.textContent=ok?`✓ "${it.word}" è ${VOWELS[it.ipa].color} (${it.ipa})`:`✗ "${it.word}" era ${VOWELS[it.ipa].color} (${it.ipa}). ${VOWELS[it.ipa].cue}`;
   }
-  srsAnswer(it.word,ok);recordAnswer(it.ipa,ok);
   qIdx++;
   if(ok)later(nextItem,900);
   else $("trainNext").style.display="";// dopo un errore si avanza col tocco: il testo di articolazione va potuto leggere

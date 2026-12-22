@@ -180,7 +180,7 @@ test("TASK-9 la ripetizione nella stessa sessione non alza il livello SRS ne' co
   assert.equal(game.S.vowels.i.att, vAtt, "le statistiche della vocale contano un tentativo solo");
   assert.equal(game.sess.att, sessAtt, "il riepilogo sessione conta un tentativo solo");
   game.answer(replay, "æ"); // sbagliata DI NUUOVO: non rientra una seconda volta
-  assert.equal(game.queue.filter((x) => x.word === "we").length, 1, "una parola ha un solo retry per sessione");
+  assert.equal(game.queue.filter((x) => x.replay && x.word === "we").length, 1, "una parola ha un solo retry per sessione");
 });
 
 test("TASK-9 la barra di avanzamento non torna indietro quando la coda si allunga", () => {

@@ -4,9 +4,9 @@ title: Frasi-ancora sbagliate e due vocali con lo stesso colore
 status: To Do
 assignee: []
 created_date: '2026-12-22T20:12:35Z'
-updated_date: '2026-12-22T20:49:32Z'
+updated_date: '2026-12-22T20:58:40Z'
 field_updated_at:
-  content: '2026-12-22T20:49:32.482Z'
+  content: '2026-12-22T20:58:40.253Z'
 labels:
   - dati
   - didattica
@@ -39,3 +39,8 @@ La frase-ancora deve contenere il suono, altrimenti il mnemonico insegna l'error
 - [ ] #3 Le 10 categorie usano le frasi del Color Vowel Organizer 2019; TAN BLANKET e' eliminato
 - [ ] #4 I 10 swatch sono tutti distinguibili tra loro e dal fondo, anche con i nomi nascosti
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 /code-review high sulla diff finale
+<!-- DOD:END -->

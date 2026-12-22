@@ -4,9 +4,9 @@ title: 'Stato salvato: versione dello schema, esporta, importa, azzera'
 status: To Do
 assignee: []
 created_date: '2026-12-22T20:12:36Z'
-updated_date: '2026-12-22T20:49:32Z'
+updated_date: '2026-12-22T20:58:41Z'
 field_updated_at:
-  content: '2026-12-22T20:49:32.655Z'
+  content: '2026-12-22T20:58:41.553Z'
 labels:
   - stato
 milestone: m-0
@@ -36,3 +36,8 @@ cvg1 non ha un numero di versione e load() non ripara uno stato parziale. Correg
 - [ ] #4 La migrazione fonde le statistiche e l'SRS di /ɑ/ e /ɔ/ nella categoria unificata
 - [ ] #5 La migrazione archivia le statistiche dello schwa senza farle entrare nella griglia
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 /code-review high sulla diff finale
+<!-- DOD:END -->

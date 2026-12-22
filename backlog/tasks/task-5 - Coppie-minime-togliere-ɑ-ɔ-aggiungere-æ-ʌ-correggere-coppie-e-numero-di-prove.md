@@ -6,9 +6,9 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-22T20:12:36Z'
-updated_date: '2026-12-22T20:44:53Z'
+updated_date: '2026-12-22T20:58:40Z'
 field_updated_at:
-  content: '2026-12-22T20:44:53.728Z'
+  content: '2026-12-22T20:58:40.502Z'
 labels:
   - coppie
   - dati
@@ -43,3 +43,8 @@ Nel contrasto /ʌ/-/ɑ/ le coppie gun/gone e bus/boss sono in realta' /ʌ/-/ɔ/ 
 - [ ] #6 gun/gone e bus/boss restano valide come /ʌ/ contro la categoria unificata /ɑ-ɔ/
 - [ ] #7 Lo storico salvato del contrasto rimosso non rompe la schermata delle coppie
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 /code-review high sulla diff finale
+<!-- DOD:END -->

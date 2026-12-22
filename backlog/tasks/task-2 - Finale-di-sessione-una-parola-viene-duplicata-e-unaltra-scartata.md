@@ -4,6 +4,9 @@ title: 'Finale di sessione: una parola viene duplicata e un''altra scartata'
 status: To Do
 assignee: []
 created_date: '2026-12-22T20:12:35Z'
+updated_date: '2026-12-22T20:58:39Z'
+field_updated_at:
+  content: '2026-12-22T20:58:39.300Z'
 labels:
   - sessione
 milestone: m-0
@@ -30,3 +33,8 @@ In buildSession (index.html:373-377) lo splice/push e' un no-op e poi items[ulti
 - [ ] #2 Nessuna sessione contiene la stessa parola due volte alla costruzione
 - [ ] #3 La lunghezza della sessione resta SESSION_LEN quando ci sono abbastanza parole
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 /code-review high sulla diff finale
+<!-- DOD:END -->

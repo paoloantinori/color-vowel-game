@@ -4,6 +4,9 @@ title: Audio in sequenza con timer fissi e nessun modo di uscire da una sessione
 status: To Do
 assignee: []
 created_date: '2026-12-22T20:12:36Z'
+updated_date: '2026-12-22T20:58:40Z'
+field_updated_at:
+  content: '2026-12-22T20:58:40.705Z'
 labels:
   - audio
   - ux
@@ -32,3 +35,8 @@ Le sequenze di due parole usano setTimeout a 1700 ms (index.html:519, 559, 567) 
 - [ ] #3 Allenamento e coppie hanno un'uscita verso Home che non conta la sessione come completata
 - [ ] #4 Dopo un errore si avanza con un tocco, non dopo 2,6 secondi: il testo di articolazione deve potersi leggere
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 /code-review high sulla diff finale
+<!-- DOD:END -->

@@ -6,9 +6,9 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-22T20:12:35Z'
-updated_date: '2026-12-22T20:49:32Z'
+updated_date: '2026-12-22T20:58:39Z'
 field_updated_at:
-  content: '2026-12-22T20:49:32.269Z'
+  content: '2026-12-22T20:58:39.595Z'
 labels:
   - dati
   - didattica
@@ -43,3 +43,8 @@ Le liste WORDS raccolgono parole che contengono il suono in qualunque sillaba. 2
 - [ ] #5 La lista schwa non esiste piu' nell'identificazione: ogni sua parola e' riassegnata alla vocale accentata o passata all'esercizio sullo schwa
 - [ ] #6 Ognuna delle 10 categorie ha 30 parole senza doppioni
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 /code-review high sulla diff finale
+<!-- DOD:END -->

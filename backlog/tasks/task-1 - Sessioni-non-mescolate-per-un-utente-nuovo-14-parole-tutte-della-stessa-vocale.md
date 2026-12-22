@@ -6,6 +6,9 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-22T20:12:35Z'
+updated_date: '2026-12-22T20:58:39Z'
+field_updated_at:
+  content: '2026-12-22T20:58:39.169Z'
 labels:
   - sessione
   - didattica
@@ -34,3 +37,8 @@ In buildSession (index.html:351) le parole in scadenza sono ordinate per livello
 - [ ] #3 C'e' un tetto di parole mai viste per sessione, il resto sono ripassi quando esistono
 - [ ] #4 Un test automatico copre stato vuoto, stato con ripassi in scadenza e stato senza nulla in scadenza
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 /code-review high sulla diff finale
+<!-- DOD:END -->

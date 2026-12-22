@@ -4,6 +4,9 @@ title: Companion stampabile da frigo
 status: To Do
 assignee: []
 created_date: '2026-12-22T20:12:45Z'
+updated_date: '2026-12-22T20:58:42Z'
+field_updated_at:
+  content: '2026-12-22T20:58:42.969Z'
 labels:
   - companion
 milestone: m-3
@@ -33,3 +36,8 @@ Voce 2 del backlog del PRD: mazzo cartaceo per la colazione coi bambini. Schemi 
 - [ ] #2 Un supporto visibile per i giorni fatti, senza punizione per i giorni saltati
 - [ ] #3 Si stampa da un file del repo senza strumenti aggiuntivi
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 /code-review high sulla diff finale
+<!-- DOD:END -->

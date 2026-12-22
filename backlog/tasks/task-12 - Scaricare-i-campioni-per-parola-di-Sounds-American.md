@@ -4,9 +4,9 @@ title: Scaricare i campioni per-parola di Sounds American
 status: To Do
 assignee: []
 created_date: '2026-12-22T20:12:37Z'
-updated_date: '2026-12-22T20:44:54Z'
+updated_date: '2026-12-22T20:58:41Z'
 field_updated_at:
-  content: '2026-12-22T20:44:54.375Z'
+  content: '2026-12-22T20:58:41.874Z'
 labels:
   - audio
   - dati
@@ -41,3 +41,8 @@ Le 12 pagine vowel_sound_* di Sounds American (per esempio /article/vowel_sound_
 - [ ] #6 Gli mp3 di Sounds American sono committati nel repo e pubblicati su GitHub Pages, non modificati e con attribuzione
 - [ ] #7 Le parole di /ɑ/ e /ɔ/ sono mappate entrambe sulla categoria unificata nel manifest
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 /code-review high sulla diff finale
+<!-- DOD:END -->

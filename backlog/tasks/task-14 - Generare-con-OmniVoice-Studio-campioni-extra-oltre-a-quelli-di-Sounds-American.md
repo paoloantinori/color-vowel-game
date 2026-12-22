@@ -4,9 +4,9 @@ title: Generare con OmniVoice Studio campioni extra oltre a quelli di Sounds Ame
 status: To Do
 assignee: []
 created_date: '2026-12-22T20:12:37Z'
-updated_date: '2026-12-22T20:44:54Z'
+updated_date: '2026-12-22T20:58:42Z'
 field_updated_at:
-  content: '2026-12-22T20:44:54.525Z'
+  content: '2026-12-22T20:58:42.165Z'
 labels:
   - audio
   - dati
@@ -36,3 +36,8 @@ OmniVoice Studio gira in locale (comando omnivoice, porta 3900) ed espone un'API
 - [ ] #3 Ogni coppia minima generata e' verificata come davvero distinta, a orecchio o con una misura delle formanti
 - [ ] #4 Nessun file di Sounds American viene usato come riferimento per clonare la voce: la licenza vieta opere derivate
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 /code-review high sulla diff finale
+<!-- DOD:END -->

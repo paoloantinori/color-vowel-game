@@ -4,6 +4,9 @@ title: Matrice di confusione e suggerimento del contrasto da allenare
 status: To Do
 assignee: []
 created_date: '2026-12-22T20:12:44Z'
+updated_date: '2026-12-22T20:58:42Z'
+field_updated_at:
+  content: '2026-12-22T20:58:42.811Z'
 labels:
   - didattica
   - coppie
@@ -30,3 +33,8 @@ Oggi si salva solo giusto o sbagliato per vocale. Non si sa con quale vocale vie
 - [ ] #2 La Home propone il contrasto di coppie minime corrispondente alla confusione piu' frequente
 - [ ] #3 Nessun punteggio di accento o di nativita' viene mostrato
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 /code-review high sulla diff finale
+<!-- DOD:END -->

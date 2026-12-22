@@ -4,6 +4,9 @@ title: Piu' parlanti per vocale
 status: To Do
 assignee: []
 created_date: '2026-12-22T20:12:45Z'
+updated_date: '2026-12-22T20:58:43Z'
+field_updated_at:
+  content: '2026-12-22T20:58:43.244Z'
 labels:
   - audio
   - didattica
@@ -32,3 +35,8 @@ Idea non prioritaria del PRD. Altre voci generate con OmniVoice Studio per dare 
 - [ ] #1 Una vocale passa a piu' voci solo dopo aver superato una soglia di riconoscimento con la voce singola
 - [ ] #2 Il primo contatto con un suono o un contrasto nuovo resta a voce singola
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 /code-review high sulla diff finale
+<!-- DOD:END -->

@@ -4,6 +4,9 @@ title: Giorno e settimana calcolati in UTC, obiettivo settimanale incoerente
 status: To Do
 assignee: []
 created_date: '2026-12-22T20:12:36Z'
+updated_date: '2026-12-22T20:58:41Z'
+field_updated_at:
+  content: '2026-12-22T20:58:41.124Z'
 labels:
   - abitudine
 milestone: m-0
@@ -30,3 +33,8 @@ todayStr() usa toISOString (UTC) mentre weekNum() usa la data locale: una sessio
 - [ ] #2 Il chip mostra un solo obiettivo, 5 giorni attivi su 7, come da PRD
 - [ ] #3 Una sessione di coppie minime conta come attivita' del giorno
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 /code-review high sulla diff finale
+<!-- DOD:END -->

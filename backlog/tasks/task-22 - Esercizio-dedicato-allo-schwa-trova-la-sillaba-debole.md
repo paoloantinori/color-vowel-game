@@ -4,6 +4,9 @@ title: 'Esercizio dedicato allo schwa: trova la sillaba debole'
 status: To Do
 assignee: []
 created_date: '2026-12-22T20:49:32Z'
+updated_date: '2026-12-22T20:58:43Z'
+field_updated_at:
+  content: '2026-12-22T20:58:43.395Z'
 labels:
   - didattica
   - schwa
@@ -37,3 +40,8 @@ Nuova modalita' al posto dello schwa nella griglia. Per un italofono la riduzion
 - [ ] #4 I risultati hanno statistiche proprie e rientrano nella ripetizione dilazionata
 - [ ] #5 La Home la presenta come quarta modalita'
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 /code-review high sulla diff finale
+<!-- DOD:END -->

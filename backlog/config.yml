@@ -17,3 +17,5 @@ auto_assign_document_ids: true
 check_active_branches: true
 active_branch_days: 0
 task_prefix: "task"
+definition_of_done:
+  - "/code-review high sulla diff finale"

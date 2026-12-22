@@ -6,6 +6,9 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-22T20:12:36Z'
+updated_date: '2026-12-22T20:58:41Z'
+field_updated_at:
+  content: '2026-12-22T20:58:41.320Z'
 labels:
   - sessione
   - ux
@@ -33,3 +36,8 @@ Con hard mode attivo i nomi diventano "?" ma l'IPA resta visibile se "mostra IPA
 - [ ] #2 La ripetizione nella stessa sessione non alza il livello SRS
 - [ ] #3 La barra di avanzamento non torna mai indietro
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 /code-review high sulla diff finale
+<!-- DOD:END -->

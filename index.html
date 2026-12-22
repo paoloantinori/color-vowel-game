@@ -97,7 +97,7 @@ a{color:var(--accent)}
     <div class="mode-row">
       <button class="mode-btn" onclick="startTraining()">Allenamento adattivo</button>
       <button class="mode-btn" onclick="openPairs()">Coppie minime</button>
-      <button class="mode-btn" onclick="renderSounds();showView('v-sounds')">I 12 suoni</button>
+      <button class="mode-btn" onclick="renderSounds();showView('v-sounds')">I 10 suoni</button>
     </div>
 
     <div class="label">Vocali obiettivo (scegli cosa allenare — puoi cambiare quando vuoi)</div>
@@ -111,6 +111,12 @@ a{color:var(--accent)}
       <span class="chip" id="tIpa" onclick="toggleSetting('showIpa',this)">mostra IPA</span>
       <span class="chip" id="tHard" onclick="toggleSetting('hardMode',this)">hard mode (nasconde i nomi)</span>
       <span class="chip" id="tProd" onclick="toggleSetting('prodEnabled',this)">registrazione e confronto</span>
+    </div>
+    <div class="label">Progressi</div>
+    <div class="chips">
+      <span class="chip" id="tImport" onclick="importStateFile()">importa (file JSON)</span>
+      <span class="chip" onclick="exportState()">esporta</span>
+      <span class="chip" id="tReset" onclick="resetState()">azzera</span>
     </div>
     <p style="font-size:.75rem;color:var(--muted);margin-top:1rem;line-height:1.5">
       Liste di parole da Sounds American. Progressi salvati sul dispositivo, tutto offline.
@@ -131,7 +137,7 @@ a{color:var(--accent)}
   <!-- PAIRS SETUP -->
   <div class="view" id="v-pairs-setup">
     <h2>Coppie minime — le difficoltà specifiche italiano → inglese</h2>
-    <p style="font-size:.85rem;color:var(--muted);line-height:1.5">Scegli un contrasto. All'inizio ascolti entrambe le parole etichettate, poi fai 10 prove: quale parola hai sentito, o stessa vocale / vocali diverse.</p>
+    <p style="font-size:.85rem;color:var(--muted);line-height:1.5">Scegli un contrasto. All'inizio ascolti entrambe le parole etichettate, poi fai le prove: quale parola hai sentito, o stessa vocale / vocali diverse.</p>
     <div class="chips" id="contrastChips" style="margin:.8rem 0"></div>
     <button class="btn primary" id="pairsStart" onclick="startPairs()" disabled>Inizia (10 prove)</button>
     <div class="label">Storia per contrasto</div>
@@ -149,7 +155,7 @@ a{color:var(--accent)}
 
   <!-- SOUNDS -->
   <div class="view" id="v-sounds">
-    <h2>I 12 suoni — schede di articolazione</h2>
+    <h2>I 10 suoni: schede di articolazione</h2>
     <p style="font-size:.85rem;color:var(--muted);line-height:1.5">Clicca una scheda per le istruzioni di articolazione, la parola-àncora e — quando sbloccato (≥80% di riconoscimento su quel suono) — registrazione e confronto con il modello. Obiettivo: inglese chiaro e comprensibile, mai un punteggio di "accento nativo".</p>
     <div class="sgrid" id="soundsGrid"></div>
     <div class="btnrow"><button class="btn" onclick="goHome()">Home</button></div>
@@ -172,53 +178,103 @@ a{color:var(--accent)}
 <script>
 "use strict";
 // ================= DATA =================
+// Frasi-ancora del Color Vowel Organizer 2019 (Taylor & Thompson).
+// 10 categorie: /ɑ/ fonde /ɑ/ e /ɔ/ (decision-2), lo schwa non ha colore (decision-3).
+const BLACK_SW="#262626";// il nero della BLACK CAT deve restare visibile sul fondo #0d0d0d
 const VOWELS={
-  "i": {color:"GREEN TEA",   sw:"#4ec9b0", anchor:"be",   cue:"Alta, TESA. Labbra strette in un sorriso ampio, lingua in alto davanti. Tienilo teso."},
-  "ɪ": {color:"SILVER PIN",  sw:"#b0b0b0", anchor:"it",   cue:"Quasi-alta, RILASSATA. Lingua davanti ma più bassa e morbida della GREEN TEA. Mascella poco più aperta. Più corta."},
-  "eɪ":{color:"GRAY DAY",    sw:"#9cdcfe", anchor:"make", cue:"Un glide: parti da /e/ e scivola verso /ɪ/. Tesa e in movimento, mai piatta."},
-  "ɛ": {color:"RED PEPPER",  sw:"#f14c4c", anchor:"bed",  cue:"Bassa-media, rilassata. Lingua avanti, mascella mediamente aperta."},
-  "æ": {color:"BLACK CAT",   sw:"#000000", anchor:"cat",  cue:"Quasi-bassa, rilassata. Mascella che cade, lingua piatta avanti. Più aperta della RED PEPPER."},
-  "ə": {color:"TAN BLANKET", sw:"#d4c47a", anchor:"ago",  cue:"Media, rilassatissima, neutra. Tutto morbido: la vocale del riposo. Mai enfatizzarla."},
-  "ʌ": {color:"MUSTARD BIRD",sw:"#d4a843", anchor:"us",   cue:"Bassa-media, rilassata, centrale. Come la Tan Blanket ma con stress: bocca ben aperta."},
-  "ɑ": {color:"OLIVE SOCK",  sw:"#8f9b3a", anchor:"got",  cue:"Bassa, tesa, centrale. Mascella ben aperta, lingua piatta."},
-  "u": {color:"BLUE MOON",   sw:"#569cd6", anchor:"blue", cue:"Alta, TESA, posteriore. Labbra in un cerchio stretto, lingua tirata molto indietro. Lunga."},
-  "ʊ": {color:"WOODEN HOOK", sw:"#c49a6c", anchor:"put",  cue:"Quasi-alta, RILASSATA, posteriore. Labbra poco arrotondate, lingua indietro ma più bassa e morbida della BLUE MOON. Corta."},
-  "oʊ":{color:"ROSE BOWL",   sw:"#d78dff", anchor:"go",   cue:"Un glide: parti da /o/ e scivola verso /ʊ/. Labbra arrotondate e in movimento."},
-  "ɔ": {color:"AQUA PAJAMAS",sw:"#4ec9b0", anchor:"on",   cue:"Quasi-bassa, tesa, posteriore. Labbra arrotondate, mascella aperta. Più chiusa della OLIVE SOCK."},
+  "i": {color:"GREEN TEA",   sw:"#4ec9b0", anchor:"tea",   cue:"Alta, TESA. Labbra strette in un sorriso ampio, lingua in alto davanti. Tienilo teso."},
+  "ɪ": {color:"SILVER PIN",  sw:"#d8d8d8", anchor:"pin",   cue:"Quasi-alta, RILASSATA. Lingua davanti ma più bassa e morbida della GREEN TEA. Mascella poco più aperta. Più corta."},
+  "eɪ":{color:"GRAY DAY",    sw:"#6e7b8b", anchor:"day",   cue:"Un glide: parti da /e/ e scivola verso /ɪ/. Tesa e in movimento, mai piatta."},
+  "ɛ": {color:"RED PEPPER",  sw:"#f14c4c", anchor:"pepper",cue:"Bassa-media, rilassata. Lingua avanti, mascella mediamente aperta."},
+  "æ": {color:"BLACK CAT",   sw:BLACK_SW,  anchor:"cat",   cue:"Quasi-bassa, rilassata. Mascella che cade, lingua piatta avanti. Più aperta della RED PEPPER."},
+  "ʌ": {color:"MUSTARD CUP", sw:"#d4a843", anchor:"cup",   cue:"Bassa-media, rilassata, centrale. Come lo schwa ma con lo stress: bocca ben aperta, colpo corto."},
+  "ɑ": {color:"OLIVE SOCK",  sw:"#8f9b3a", anchor:"sock",  cue:"Bassa, aperta. Mascella ben caduta, lingua piatta. /ɑ/ e /ɔ/ sono una categoria sola: molti americani pronunciano cot e caught uguali, quindi qui sotto senti sia OLIVE SOCK sia parole che nei dizionari stanno sotto AUBURN DOG."},
+  "u": {color:"BLUE MOON",   sw:"#569cd6", anchor:"moon",  cue:"Alta, TESA, posteriore. Labbra in un cerchio stretto, lingua tirata molto indietro. Lunga."},
+  "ʊ": {color:"WOODEN HOOK", sw:"#c49a6c", anchor:"hook",  cue:"Quasi-alta, RILASSATA, posteriore. Labbra poco arrotondate, lingua indietro ma più bassa e morbida della BLUE MOON. Corta."},
+  "oʊ":{color:"ROSE BOAT",   sw:"#d78dff", anchor:"boat",  cue:"Un glide: parti da /o/ e scivola verso /ʊ/. Labbra arrotondate e in movimento."},
 };
+// Una parola, una categoria: quella della vocale della sillaba accentata.
+// Verificate contro cmudict (tests/fixtures/pron.json, vedi tools/gen-pron.js).
 const WORDS={
-  "i":["we","me","he","be","she","see","need","really","mean","very","people","only","please","even","sorry","any","these","feel","leave","keep","money","believe","every","three","meet","family","many","worry","baby","idea"],
-  "ɪ":["it","is","in","this","with","if","him","think","will","did","his","been","thing","give","little","into","kill","still","live","big","kid","listen","which","miss","enough","minute","morning","bring","sit","bit"],
-  "eɪ":["they","say","take","okay","make","way","day","wait","great","maybe","away","name","always","place","stay","play","made","late","came","today","same","change","face","case","lady","pay","save","crazy","game","late","rain"],
-  "ɛ":["get","well","let","yes","when","tell","them","then","never","said","help","again","friend","better","everything","ever","hello","remember","left","head","else","next","went","dead","many","end","best","together","already","ready"],
-  "æ":["that","have","can","at","as","back","had","man","thank","happen","ask","after","than","last","hand","dad","bad","family","matter","actually","happy","laugh","stand","plan","exactly","chance","answer","pass","dance","fact"],
-  "ə":["the","about","even","happen","again","away","around","listen","today","another","woman","open","idea","problem","tomorrow","tonight","second","alone","ago","suppose","police","person","moment","reason","afraid","against","husband","children","pencil","banana"],
-  "ʌ":["some","love","because","much","other","nothing","must","won","money","done","run","mother","enough","son","brother","once","such","until","young","month","stuff","under","shut","cut","gun","numb","fun","trust","just","come"],
-  "ɑ":["not","want","got","stop","god","lot","father","job","watch","mom","problem","doctor","probably","body","promise","follow","shot","drop","hot","top","possible","cop","hospital","honor","knock","rock","lock","calm","box","shop"],
-  "u":["you","to","do","who","too","two","use","new","move","through","room","knew","school","soon","few","true","lose","shoot","cool","truth","stupid","food","movie","rule","fool","dude","absolutely","group","blue","juice"],
-  "ʊ":["look","good","would","could","should","put","woman","took","book","pull","full","push","cook","foot","wood","bullet","hook","sugar","wolf","stood","bull","cookie","fulfill","fully","childhood","bush","footstep","bully","hood","crook"],
-  "oʊ":["go","no","know","so","okay","only","over","home","those","told","old","show","hello","own","hold","open","close","hope","most","both","also","whole","phone","alone","suppose","moment","follow","slow","road","coat"],
-  "ɔ":["on","all","talk","call","off","long","thought","always","wrong","saw","already","also","walk","gone","lost","water","daughter","dog","cause","almost","office","brought","fall","along","small","boss","alright","song","strong","offer"],
+  "i":["we","me","he","be","she","see","need","mean","people","please","even","these","feel","leave","keep","believe","three","meet","idea","police","reason","week","eat","sea","easy","dream","team","street","green","deep"],
+  "ɪ":["it","is","this","with","if","him","think","will","did","his","been","thing","give","little","into","kill","still","big","kid","listen","which","miss","minute","bring","sit","bit","really","children","fish","rich"],
+  "eɪ":["they","say","take","okay","make","way","day","wait","great","maybe","away","name","place","stay","play","made","late","came","today","same","change","face","case","lady","pay","save","crazy","game","rain","baby"],
+  "ɛ":["get","well","let","yes","when","tell","never","said","help","again","friend","better","everything","ever","remember","left","head","dead","many","end","best","together","already","ready","very","any","every","second","pencil","against"],
+  "æ":["that","have","back","had","man","thank","happen","ask","after","last","hand","dad","bad","family","matter","actually","happy","laugh","stand","plan","exactly","chance","answer","pass","dance","fact","banana","map","hat","sad"],
+  "ʌ":["love","much","other","nothing","must","won","money","done","run","mother","enough","son","brother","once","such","young","month","stuff","under","shut","cut","gun","numb","fun","trust","just","come","another","husband","sun"],
+  "ɑ":["want","got","stop","lot","father","job","watch","mom","doctor","probably","body","promise","follow","shot","drop","hot","top","possible","hospital","honor","rock","box","shop","god","problem","talk","call","water","daughter","dog"],
+  "u":["you","do","who","too","two","use","new","move","through","room","knew","school","soon","few","true","lose","shoot","cool","truth","stupid","food","movie","rule","fool","dude","absolutely","group","blue","juice","fruit"],
+  "ʊ":["look","good","would","could","should","put","woman","took","book","pull","full","push","cook","foot","wood","bullet","hook","sugar","wolf","stood","bull","cookie","fully","bush","footstep","bully","hood","crook","wool","pudding"],
+  "oʊ":["go","no","know","so","only","over","home","those","told","old","show","hello","own","hold","open","close","hope","most","both","whole","phone","alone","suppose","moment","slow","road","coat","ago","snow","cold"],
 };
+// Parole con sillaba debole vera, per il futuro esercizio sullo schwa (TASK-22):
+// NON alimentano la griglia, che della vocale accentata vive.
+const SCHWA_WORDS=["about","around","banana","tomorrow","police","suppose","again","against","woman","children","moment","second","problem","offer","camera","family"];
+// Coppie minime vere: la stessa sequenza ARPAbet tranne la vocale accentata
+// (verificate contro cmudict, vedi tools/check-pairs.js e tests/pron.test.js).
+// /ɑ/-/ɔ/ non esiste piu' come contrasto (decision-2); /æ/-/ʌ/ e' nuovo.
+const PAIRS_TRIALS=10;
 const PAIRS={
-  "i|ɪ":{name:"GREEN TEA vs SILVER PIN (/i/ vs /ɪ/)",pairs:[["beat","bit"],["sheep","ship"],["leave","live"],["seat","sit"],["feet","fit"],["deep","dip"],["cheek","chick"],["seek","sick"],["peak","pick"],["eat","it"]]},
-  "u|ʊ":{name:"BLUE MOON vs WOODEN HOOK (/u/ vs /ʊ/)",pairs:[["boot","book"],["food","foot"],["pool","pull"],["fool","full"],["Luke","look"],["stool","stood"],["shoot","shook"],["cooed","could"]]},
-  "ɛ|æ":{name:"RED PEPPER vs BLACK CAT (/ɛ/ vs /æ/)",pairs:[["bet","bat"],["bed","bad"],["set","sat"],["send","sand"],["met","mat"],["said","sad"],["beg","bag"],["pen","pan"]]},
-  "ʌ|ɑ":{name:"MUSTARD BIRD vs OLIVE SOCK (/ʌ/ vs /ɑ/)",pairs:[["cut","cot"],["luck","lock"],["duck","dock"],["cup","cop"],["gun","gone"],["bus","boss"],["mum","mom"],["hut","hot"]]},
-  "ɑ|ɔ":{name:"OLIVE SOCK vs AQUA PAJAMAS (/ɑ/ vs /ɔ/)",pairs:[["cot","caught"],["collar","caller"],["don","dawn"],["stock","stalk"],["not","naught"],["nod","gnawed"],["pod","pawed"],["shot","bought"]]},
+  "i|ɪ":{name:"GREEN TEA vs SILVER PIN (/i/ vs /ɪ/)",pairs:[["beat","bit"],["sheep","ship"],["seat","sit"],["feet","fit"],["deep","dip"],["cheek","chick"],["seek","sick"],["peak","pick"],["eat","it"],["heat","hit"]]},
+  "u|ʊ":{name:"BLUE MOON vs WOODEN HOOK (/u/ vs /ʊ/)",pairs:[["pool","pull"],["fool","full"],["Luke","look"],["cooed","could"],["wooed","wood"],["suit","soot"],["who'd","hood"],["nuke","nook"]]},
+  "ɛ|æ":{name:"RED PEPPER vs BLACK CAT (/ɛ/ vs /æ/)",pairs:[["bet","bat"],["bed","bad"],["set","sat"],["send","sand"],["met","mat"],["said","sad"],["beg","bag"],["pen","pan"],["ten","tan"],["head","had"],["dead","dad"]]},
+  "ʌ|ɑ":{name:"MUSTARD CUP vs OLIVE SOCK (/ʌ/ vs /ɑ/-/ɔ/)",pairs:[["cut","cot"],["luck","lock"],["duck","dock"],["cup","cop"],["gun","gone"],["bus","boss"],["mum","mom"],["hut","hot"],["done","don"],["shut","shot"]]},
+  "æ|ʌ":{name:"BLACK CAT vs MUSTARD CUP (/æ/ vs /ʌ/)",pairs:[["cat","cut"],["hat","hut"],["bat","but"],["cap","cup"],["back","buck"],["pack","puck"],["mad","mud"],["rag","rug"],["bad","bud"],["fan","fun"],["ham","hum"],["match","much"]]},
 };
 const SRS_DAYS=[0,1,3,7,14,30];
 const SESSION_LEN=14;
 
 // ================= STATE =================
-const DEFAULTS={showIpa:true,hardMode:false,prodEnabled:true,targets:Object.keys(VOWELS)};
+const SCHEMA=2;// versione dello stato; gli stati piu' vecchi passano da migrateV1
+const GRID_KEYS=Object.keys(VOWELS);// griglia v2: ɑ fonde /ɑ/-/ɔ/, lo schwa esce
+const DEFAULTS={showIpa:true,hardMode:false,prodEnabled:true,targets:GRID_KEYS.slice()};
+let MIGRATED=false;// load() lo alza quando ha convertito uno stato vecchio
 let S=load();
+function freshState(){
+  return {v:SCHEMA,srs:{},vowels:{},pairs:{},settings:Object.assign({},DEFAULTS,{targets:GRID_KEYS.slice()}),week:{num:0,sessions:0,days:[]}};
+}
+// porta lo stato v1.0 (niente campo v) allo schema 2: /ɑ/ e /ɔ/ fusi in ɑ,
+// statistiche dello schwa archiviate fuori griglia, storico del contrasto
+// rimosso eliminato. L'SRS e' per parola: le voci delle parole che restano
+// sopravvivono intatte anche cambiando lista.
+function migrateV1(s){
+  const m=Object.assign({},s,{v:SCHEMA});
+  const vw={};
+  for(const ipa of Object.keys(s.vowels||{})){
+    if(ipa==="ə"){m.archived=Object.assign({},m.archived,{schwaVowels:s.vowels[ipa]});continue;}
+    const dest=ipa==="ɔ"?"ɑ":ipa;
+    if(!GRID_KEYS.includes(dest))continue;
+    const src=s.vowels[ipa],cur=vw[dest]||(vw[dest]={att:0,ok:0,recent:[]});
+    cur.att+=src.att||0;cur.ok+=src.ok||0;
+    cur.recent=cur.recent.concat(src.recent||[]).slice(-10);
+  }
+  m.vowels=vw;
+  const pairs=Object.assign({},s.pairs);
+  delete pairs["ɑ|ɔ"];
+  m.pairs=pairs;
+  return m;
+}
 function load(){
-  try{
-    const s=JSON.parse(localStorage.getItem("cvg1")||"null");
-    if(s&&s.srs){s.settings=Object.assign({},DEFAULTS,s.settings||{});return s;}
-  }catch(e){}
-  return {srs:{},vowels:{},pairs:{},settings:Object.assign({},DEFAULTS),week:{num:0,sessions:0,days:[]}};
+  let s=null;
+  try{const raw=localStorage.getItem("cvg1");if(raw)s=JSON.parse(raw);}catch(e){}
+  if(!s||typeof s!=="object"||!s.srs||typeof s.srs!=="object")return freshState();
+  // una voce SRS malformata (import a mano, corruzione) bloccherebbe srsAnswer:
+  // via quella voce, non tutto lo stato
+  for(const k of Object.keys(s.srs)){
+    if(!s.srs[k]||typeof s.srs[k]!=="object")delete s.srs[k];
+  }
+  if(!s.vowels||typeof s.vowels!=="object")s.vowels={};
+  // idem per le statistiche vocaliche: una voce rotta crasherebbe la vista suoni
+  for(const k of Object.keys(s.vowels)){
+    if(!s.vowels[k]||typeof s.vowels[k]!=="object")delete s.vowels[k];
+  }
+  if(!s.pairs||typeof s.pairs!=="object")s.pairs={};
+  if(!s.week||typeof s.week!=="object")s.week={num:0,sessions:0,days:[]};
+  s.settings=Object.assign({},DEFAULTS,s.settings||{});
+  const t=(s.settings.targets||[]).map(x=>x==="ɔ"?"ɑ":x).filter(x=>GRID_KEYS.includes(x));
+  s.settings.targets=[...new Set(t.length?t:GRID_KEYS)];
+  if(!s.v||s.v<SCHEMA){s=migrateV1(s);MIGRATED=true;}
+  return s;
 }
 function save(){localStorage.setItem("cvg1",JSON.stringify(S));}
 function weekNum(d=new Date()){
@@ -328,7 +384,7 @@ function renderLadder(){
   for(const ipa of Object.keys(VOWELS)){
     const m=vowelMastery(ipa);
     const row=document.createElement("div");row.className="ladder-row";
-    row.innerHTML=`<span class="nm" style="color:${VOWELS[ipa].sw==="#000000"?"#ddd":VOWELS[ipa].sw}">${VOWELS[ipa].color}</span>
+    row.innerHTML=`<span class="nm" style="color:${VOWELS[ipa].sw===BLACK_SW?"#ddd":VOWELS[ipa].sw}">${VOWELS[ipa].color}</span>
       <span class="info"> ${VOWELS[ipa].anchor} · ${m}%</span>
       <div class="bar"><i style="width:${m}%"></i></div>`;
     box.appendChild(row);
@@ -344,13 +400,55 @@ function initSettings(){
   $("tHard").classList.toggle("on",S.settings.hardMode);
   $("tProd").classList.toggle("on",S.settings.prodEnabled);
 }
+// progressi: esporta file JSON, importa, azzera con conferma
+function exportState(){
+  const blob=new Blob([JSON.stringify(S)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="color-vowel-"+todayStr()+".json";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function parseImportState(text){
+  let s=null;
+  try{s=JSON.parse(text);}catch(e){return null;}
+  if(!s||typeof s!=="object"||!s.srs||typeof s.srs!=="object")return null;
+  if(s.v&&s.v>SCHEMA)return null;// schema del futuro: non si puo' capire, rifiuta
+  return s;
+}
+function applyState(s){
+  localStorage.setItem("cvg1",JSON.stringify(s));
+  S=load();
+  if(MIGRATED)save();// come all'init: lo stato migrato va persistuto subito
+  goHome();
+}
+function importStateFile(){
+  const inp=document.createElement("input");inp.type="file";inp.accept="application/json,.json";
+  inp.onchange=()=>{
+    const f=inp.files&&inp.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=()=>{
+      const s=parseImportState(r.result);
+      if(s)applyState(s);
+      else{
+        $("tImport").textContent="file non valido";
+        setTimeout(()=>$("tImport").textContent="importa (file JSON)",2000);
+      }
+    };
+    r.readAsText(f);
+  };
+  inp.click();
+}
+function resetState(){
+  if(!confirm("Azzero tutti i progressi? Non si puo' annullare."))return;
+  localStorage.removeItem("cvg1");S=load();goHome();
+}
 function goHome(){renderChips();renderLadder();renderWeekChip();showView("v-home");}
 
 // ================= TRAINING =================
 let queue=[],qIdx=0,sess=null;
 const NEW_WORDS_CAP=7;// parole mai viste per sessione quando il resto basta a chiuderla
 const FIRST_CONTACT_MAX=5;// parole della vocale nuova che aprono la sessione
-function srsSeen(w){const e=srsGet(w);return e?e.seen:0;}
 function countNeverSeen(items){return items.filter(x=>!srsGet(x.word)).length;}
 // aggiunge a items fino a n pezzi saltando le parole gia' prese (chiavi minuscole, come l'SRS)
 function addItems(items,taken,src,n){
@@ -391,7 +489,7 @@ function firstContactBlock(due,f){
 function buildSession(){
   const targets=S.settings.targets;
   const all=[];
-  const known=new Set();// difende dai doppioni dentro le liste (eɪ ha "late" due volte): vince la prima occorrenza, come vOf
+  const known=new Set();// difende dai doppioni dentro le liste: vince la prima occorrenza, come vOf
   for(const ipa of targets)for(const w of WORDS[ipa]){const k=w.toLowerCase();if(known.has(k))continue;known.add(k);all.push({word:w,ipa});}
   const due=all.filter(x=>isDue(x.word));
   const later=shuffle(all.filter(x=>!isDue(x.word)));
@@ -412,12 +510,16 @@ function buildSession(){
   let items=block.concat(interleaveByVowel(rest,f));
   return endOnAWin(items);
 }
-// chiusura piacevole: la parola piu' praticata viene SPOSTATA in fondo, non copiata;
-// se nessuna parola e' mai stata vista non c'e' "vittoria" da mettere in fondo
+// chiusura piacevole: finisce la parola che l'utente SA meglio, non la piu' vista
+// (una parola vista tanto e spesso sbagliata ha seen alto ma livello basso):
+// livello SRS piu' alto, a parita' il rapporto ok/seen. Se nessuna parola e'
+// mai salita di livello non c'e' "vittoria" da mettere in fondo: sessione cosi'.
 function endOnAWin(items){
   if(items.length<2)return items;
-  const winner=items.slice().sort((a,b)=>srsSeen(b.word)-srsSeen(a.word))[0];
-  if(!srsSeen(winner.word))return items;
+  const known=w=>{const e=srsGet(w);return e?e.lv:-1;};
+  const ratio=w=>{const e=srsGet(w);return e&&e.seen?e.ok/e.seen:0;};
+  const winner=items.slice().sort((a,b)=>known(b.word)-known(a.word)||ratio(b.word)-ratio(a.word))[0];
+  if(known(winner.word)<1)return items;
   return [...items.filter(x=>x!==winner),winner];
 }
 function startTraining(){
@@ -503,7 +605,7 @@ function showCueModal(ipa,then){
   const v=VOWELS[ipa];
   window._cb=then;
   $("modalBox").innerHTML=`
-    <h3 style="color:${v.sw==="#000000"?"#ddd":v.sw}">${v.color} <span style="font-family:monospace;font-weight:400">${ipa}</span></h3>
+    <h3 style="color:${v.sw===BLACK_SW?"#ddd":v.sw}">${v.color} <span style="font-family:monospace;font-weight:400">${ipa}</span></h3>
     <div class="cue">${v.cue}</div>
     <div class="anchor" onclick="speak('${v.anchor}')">🔊 ${v.anchor}</div>
     <div class="locked">prima prova a imitarla, poi rispondi alle domande</div>
@@ -532,6 +634,7 @@ function renderPairsSetup(){
     box.appendChild(el);
   }
   $("pairsStart").disabled=!selContrast;
+  $("pairsStart").textContent=selContrast?`Inizia (${Math.min(PAIRS_TRIALS,PAIRS[selContrast].pairs.length)} prove)`:"Inizia";
   const lad=$("pairsLadder");lad.innerHTML="";
   for(const key of Object.keys(PAIRS)){
     const st=S.pairs[key]||{att:0,ok:0};
@@ -543,7 +646,7 @@ function renderPairsSetup(){
 function startPairs(){
   if(!selContrast)return;
   const conf=PAIRS[selContrast];
-  pQueue=shuffle(conf.pairs.slice()).slice(0,10).map(p=>({a:p[0],b:p[1],key:selContrast}));
+  pQueue=shuffle(conf.pairs.slice()).slice(0,PAIRS_TRIALS).map(p=>({a:p[0],b:p[1],key:selContrast}));
   pIdx=0;pSess={att:0,ok:0};
   showView("v-pairs");
   // exposure: hear both words labeled before testing (ladder: exposure -> discrimination)
@@ -562,25 +665,26 @@ function startPairs(){
     $("pairsFb").textContent=`"${first.b}" = ${VOWELS[iB].color} (${iB})`;speak(first.b);};
   speak(first.a);setTimeout(()=>speak(first.b),1700);
 }
-// IPA for pair-only words absent from the main WORDS lists
+// IPA per le parole che servono solo alle coppie minime e non stanno nelle liste
+//(test: EXTRA_IPA e WORDS sono disgiunti)
 const EXTRA_IPA={
-  "beat":"i","bit":"ɪ","sheep":"i","ship":"ɪ","leave":"i","live":"ɪ","seat":"i","sit":"ɪ","feet":"i","fit":"ɪ",
-  "deep":"i","dip":"ɪ","cheek":"i","chick":"ɪ","seek":"i","sick":"ɪ","peak":"i","pick":"ɪ","eat":"i","it":"ɪ",
-  "boot":"u","book":"ʊ","food":"u","foot":"ʊ","pool":"u","pull":"ʊ","fool":"u","full":"ʊ","Luke":"u","look":"ʊ",
-  "stool":"u","stood":"ʊ","shoot":"u","shook":"ʊ","cooed":"u","could":"ʊ",
-  "bet":"ɛ","bat":"æ","bed":"ɛ","bad":"æ","set":"ɛ","sat":"æ","send":"ɛ","sand":"æ","met":"ɛ","mat":"æ",
-  "said":"ɛ","sad":"æ","beg":"ɛ","bag":"æ","pen":"ɛ","pan":"æ",
-  "cut":"ʌ","cot":"ɑ","luck":"ʌ","lock":"ɑ","duck":"ʌ","dock":"ɑ","cup":"ʌ","cop":"ɑ","gun":"ʌ","gone":"ɔ",
-  "bus":"ʌ","boss":"ɔ","mum":"ʌ","mom":"ɑ","hut":"ʌ","hot":"ɑ",
-  "collar":"ɑ","caller":"ɔ","don":"ɑ","dawn":"ɔ","stock":"ɑ","stalk":"ɔ","not":"ɑ","naught":"ɔ",
-  "nod":"ɑ","gnawed":"ɔ","pod":"ɑ","pawed":"ɔ","caught":"ɔ","bought":"ɔ"
+  "beat":"i","sheep":"i","ship":"ɪ","seat":"i","feet":"i","fit":"ɪ",
+  "dip":"ɪ","cheek":"i","chick":"ɪ","seek":"i","sick":"ɪ","peak":"i","pick":"ɪ","heat":"i","hit":"ɪ",
+  "pool":"u","Luke":"u","cooed":"u",
+  "wooed":"u","suit":"u","soot":"ʊ","who'd":"u","nuke":"u","nook":"ʊ",
+  "bet":"ɛ","bat":"æ","bed":"ɛ","set":"ɛ","sat":"æ","send":"ɛ","sand":"æ","met":"ɛ","mat":"æ",
+  "beg":"ɛ","bag":"æ","pen":"ɛ","pan":"æ","ten":"ɛ","tan":"æ",
+  "duck":"ʌ","dock":"ɑ","cop":"ɑ","gone":"ɑ","bus":"ʌ","boss":"ɑ","mum":"ʌ","don":"ɑ",
+  "cot":"ɑ","luck":"ʌ","lock":"ɑ","cup":"ʌ","cap":"æ",
+  "cat":"æ","hut":"ʌ","but":"ʌ","buck":"ʌ","pack":"æ","puck":"ʌ","mad":"æ","mud":"ʌ",
+  "rag":"æ","rug":"ʌ","bud":"ʌ","fan":"æ","ham":"æ","hum":"ʌ","match":"æ"
 };
+//_categoria di una parola: lista WORDS o EXTRA_IPA, niente fallback silenzioso
+//(una parola sconosciuta deve rompere i test, non diventare schwa)
 function vOf(word){
   const w=word.toLowerCase();
   for(const ipa of Object.keys(WORDS))if(WORDS[ipa].some(x=>x.toLowerCase()===w))return ipa;
-  if(EXTRA_IPA[word])return EXTRA_IPA[word];
-  if(EXTRA_IPA[w])return EXTRA_IPA[w];
-  return "ə";
+  return EXTRA_IPA[word]||EXTRA_IPA[w]||null;
 }
 function renderPairsItem(){
   if(pIdx>=pQueue.length)return endPairs();
@@ -598,7 +702,13 @@ function renderPairsItem(){
     bws[0].onclick=()=>pairsAnswer("a");bws[1].onclick=()=>pairsAnswer("b");
   }else{
     it.sub="same";it.same=Math.random()<0.5;
-    it.w1=it.a;it.w2=it.same?it.a:it.b;
+    // "stessa vocale" con due parole DIVERSE della stessa categoria:
+    // lo stesso identico audio si risolve per uguaglianza acustica, non di categoria
+    if(it.same){
+      const base=Math.random()<0.5?it.a:it.b;
+      const pool=WORDS[vOf(base)].filter(w=>w!==base);
+      it.w1=base;it.w2=pool[Math.floor(Math.random()*pool.length)];
+    }else{it.w1=it.a;it.w2=it.b;}
     $("pairsPrompt").textContent=`Stessa vocale o vocali diverse? (${pIdx+1}/${pQueue.length})`;
     speak(it.w1);setTimeout(()=>speak(it.w2),1700);
     $("pairsBody").innerHTML=`<div class="word-display" style="cursor:pointer;font-size:1.4rem" onclick="replayPairs()">🔊 riascolta</div>
@@ -666,7 +776,7 @@ function renderSounds(){
 function showSoundModal(ipa){
   const v=VOWELS[ipa];const unlocked=prodUnlocked(ipa)&&S.settings.prodEnabled;
   $("modalBox").innerHTML=`
-    <h3 style="color:${v.sw==="#000000"?"#ddd":v.sw}">${v.color} <span style="font-family:monospace;font-weight:400">${ipa}</span></h3>
+    <h3 style="color:${v.sw===BLACK_SW?"#ddd":v.sw}">${v.color} <span style="font-family:monospace;font-weight:400">${ipa}</span></h3>
     <div class="cue">${v.cue}</div>
     <div class="anchor" onclick="speak('${v.anchor}')">🔊 ${v.anchor}</div>
     ${unlocked?`
@@ -703,6 +813,7 @@ async function toggleRec(){
 function playRec(){if(recAudio)new Audio(recAudio).play();}
 
 // ================= INIT =================
+if(MIGRATED)save();// lo stato migrato va persistuto subito: il salvataggio e l'esportazione vedono lo schema 2
 initSettings();renderChips();renderLadder();renderWeekChip();
 </script>
 </body>

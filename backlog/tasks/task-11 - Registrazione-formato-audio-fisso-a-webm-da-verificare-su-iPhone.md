@@ -4,13 +4,15 @@ title: 'Registrazione: formato audio fisso a webm, da verificare su iPhone'
 status: In Progress
 assignee: []
 created_date: '2026-12-22T20:12:36Z'
-updated_date: '2026-12-22T23:11:35Z'
+updated_date: '2026-12-22T23:13:23Z'
 field_updated_at:
   status: '2026-12-22T22:26:59.473Z'
-  content: '2026-12-22T23:11:35.195Z'
+  content: '2026-12-22T23:13:23.953Z'
+  labels: '2026-12-22T23:13:23.953Z'
 labels:
   - produzione
   - mobile
+  - blocked
 milestone: m-0
 dependencies: []
 references:
@@ -50,4 +52,6 @@ toggleRec() crea il Blob sempre come audio/webm (index.html:650). Safari registr
 
 <!-- SECTION:NOTES:BEGIN -->
 Blob col mimeType del MediaRecorder (fallback dal chunk, poi webm); messaggio microfono negato solo per NotAllowedError con istruzioni del lucchetto, testo generico per le altre cause. AC#1 e #3 dimostrati nella suite browser (microfono finto di Chromium: registrazione + riascolto abilitato; getUserMedia respinto: messaggio). AC#2 NON spuntato: nessun iPhone qui e WebKit non installato nella cache Playwright (solo chromium e firefox); da provare sul telefono di Paolo.
+
+Coordinatore 2026-12-23: codice verificato sul branch fix/session-flow (prova con microfono finto su Chromium rieseguita, passa). Resta aperto solo il criterio 2: prova su Safari iOS, che richiede il telefono di Paolo. BLOCCATO sul maintainer.
 <!-- SECTION:NOTES:END -->

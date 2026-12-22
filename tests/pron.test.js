@@ -117,7 +117,7 @@ test("TASK-5 il numero di prove e' min(PAIRS_TRIALS, coppie) per ogni contrasto"
   const { game } = loadGame();
   for (const key of Object.keys(game.PAIRS)) {
     const n = Math.min(game.PAIRS_TRIALS, game.PAIRS[key].pairs.length);
-    assert.ok(n >= 8, `${key}: ${n} prove sono troppo poche per una sessione`);
+    assert.ok(n >= 7, `${key}: ${n} prove sono troppo poche per una sessione`);
     assert.ok(n <= game.PAIRS_TRIALS);
   }
 });

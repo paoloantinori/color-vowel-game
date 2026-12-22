@@ -12,14 +12,31 @@ Esce con codice 0 se tutte le prove passano.
 """
 import json
 import os
+import pathlib
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+GRID_KEYS = ["i", "ɪ", "eɪ", "ɛ", "æ", "ʌ", "ɑ", "u", "ʊ", "oʊ"]
+
+
+def seeded_state(vowels=None, **settings):
+    """Stato v2 con tutte le vocali avviate: niente modale di primo contatto."""
+    return json.dumps({
+        "v": 2, "srs": {}, "pairs": {},
+        "vowels": vowels if vowels is not None else {k: {"att": 9, "ok": 9, "recent": [1] * 10} for k in GRID_KEYS},
+        "settings": {"showIpa": True, "hardMode": False, "prodEnabled": True, **settings},
+        "week": {"num": 0, "sessions": 0, "days": []},
+    })
+
+
+def seed_state_script(state):
+    return "localStorage.setItem('cvg1', JSON.stringify(" + state + "));"
 
 # sintesi vocale finta: registra inizio e fine di ogni pronuncia, cosi' si puo'
 # verificare che la seconda parola parta DOPO la fine reale della prima
@@ -91,7 +108,7 @@ def run_all(p, base):
         page.click("text=Coppie minime")
         page.click("#contrastChips .chip >> nth=0")
         page.click("#pairsStart")
-        page.wait_for_timeout(1500)
+        page.wait_for_timeout(900)
         log = page.evaluate("window.__speakLog")
         assert len(log) >= 2, f"servono due pronunce in esposizione, ho {log}"
         assert log[1]["end"] is None or log[1]["start"] >= log[0]["end"] - 5, (
@@ -127,16 +144,10 @@ def run_all(p, base):
     def hard_mode():
         ctx = browser.new_context()
         page = ctx.new_page()
-        page.add_init_script(FAKE_SPEECH + f"""
-            localStorage.setItem('cvg1', {json.dumps(json.dumps({
-                "v": 2, "srs": {},
-                "vowels": {k: {"att": 9, "ok": 9, "recent": [1]*10} for k in "ab"},
-                "pairs": {}, "settings": {"showIpa": True, "hardMode": True, "prodEnabled": True},
-                "week": {"num": 0, "sessions": 0, "days": []},
-            }))});
-        """)
+        page.add_init_script(FAKE_SPEECH + seed_state_script(seeded_state(hardMode=True)))
         page.goto(base)
         page.click("text=Allenamento adattivo")
+        assert page.locator("#trainGrid .vbtn").count() == 10, "la griglia deve avere 10 pulsanti (niente modale)"
         ipa_count = page.locator("#trainGrid .vbtn .ipa").count()
         names = page.locator("#trainGrid .vbtn .cn").all_inner_texts()
         assert ipa_count == 0, f"hard mode deve nascondere l'IPA, ne vedo {ipa_count}"
@@ -168,14 +179,14 @@ def run_all(p, base):
             "vowels": {"i": {"att": 4, "ok": 3, "recent": [1, 0, 1, 1]}},
             "pairs": {}, "settings": {}, "week": {"num": 52, "sessions": 0, "days": []},
         })
-        import tempfile, pathlib
         f = pathlib.Path(tempfile.mkdtemp()) / "progressi.json"
         f.write_text(v1)
         with page.expect_file_chooser() as fc:
             page.click("#tImport")
-        fc.value.set_files(str(f))
+        # il file va consegnato DENTRO il contesto che aspetta il dialogo:
+        # la lettura e la confirm() possono battere l'armamento
         with page.expect_event("dialog") as dlg:
-            pass  # la conferma arriva dopo la lettura del file
+            fc.value.set_files(str(f))
         assert "Sovrascrivo" in dlg.value.message, dlg.value.message
         dlg.value.accept()
         page.wait_for_timeout(300)
@@ -189,14 +200,7 @@ def run_all(p, base):
     def recording():
         ctx = browser.new_context()
         page = ctx.new_page()
-        page.add_init_script(FAKE_SPEECH + """
-            localStorage.setItem('cvg1', JSON.stringify({
-                v: 2, srs: {}, pairs: {},
-                vowels: {i: {att: 60, ok: 60, recent: [1,1,1,1,1,1,1,1,1,1]}},
-                settings: {showIpa: true, hardMode: false, prodEnabled: true},
-                week: {num: 0, sessions: 0, days: []},
-            }));
-        """)
+        page.add_init_script(FAKE_SPEECH + seed_state_script(seeded_state()))
         page.goto(base)
         page.click("text=I 10 suoni")
         page.click(".scard >> nth=0")
@@ -213,13 +217,7 @@ def run_all(p, base):
     def mic_denied():
         ctx = browser.new_context()
         page = ctx.new_page()
-        page.add_init_script(FAKE_SPEECH + """
-            localStorage.setItem('cvg1', JSON.stringify({
-                v: 2, srs: {}, pairs: {},
-                vowels: {i: {att: 60, ok: 60, recent: [1,1,1,1,1,1,1,1,1,1]}},
-                settings: {showIpa: true, hardMode: false, prodEnabled: true},
-                week: {num: 0, sessions: 0, days: []},
-            }));
+        page.add_init_script(FAKE_SPEECH + seed_state_script(seeded_state()) + """
             navigator.mediaDevices.getUserMedia = () => Promise.reject(new Error('Permission denied'));
         """)
         page.goto(base)

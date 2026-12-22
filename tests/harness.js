@@ -59,6 +59,7 @@ function loadGame(seed) {
     },
     SpeechSynthesisUtterance: function SpeechSynthesisUtterance(text) { this.text = text; },
     navigator: { language: "en-US" },
+    confirm: () => true,
     window: { scrollTo() {}, _cb: null },
   };
   sandbox.window.document = sandbox.document;
@@ -80,7 +81,7 @@ function loadGame(seed) {
   stopAll: typeof stopAll !== "undefined" ? stopAll : undefined,
   touchDay: typeof touchDay !== "undefined" ? touchDay : undefined,
   todayStr: typeof todayStr !== "undefined" ? todayStr : undefined,
-  startTraining, answer, closeModal, endPairs, renderWeekChip,
+  startTraining, answer, endPairs, renderWeekChip, speak, resetState,
   advanceTrain: typeof advanceTrain !== "undefined" ? advanceTrain : undefined,
   // binding riassegnati: esposti come getter
   get queue(){return queue;}, get qIdx(){return qIdx;}, get sess(){return sess;},

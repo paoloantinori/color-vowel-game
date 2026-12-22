@@ -152,6 +152,30 @@ test("TASK-6 later esegue e si ripulisce", () => {
   });
 });
 
+test("TASK-6 uscire durante una catena di audio non fa partire la seconda parola", () => {
+  const { game, sandbox } = loadGame();
+  const spoken = [];
+  sandbox.speechSynthesis.speak = (u) => { spoken.push(u.text); setTimeout(() => u.onend && u.onend(), 5); };
+  game.speak("prima").then(() => game.speak("seconda"));
+  game.stopAll(); // esci proprio mentre la prima sta suonando
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      assert.ok(!spoken.includes("seconda"), `la seconda parola e' partita dopo l'uscita: ${spoken.join(",")}`);
+      resolve();
+    }, 50);
+  });
+});
+
+test("TASK-10 azzera: dopo la conferma lo stato e' nuovo e la pagina viva", () => {
+  const { game, sandbox } = loadGame();
+  game.srsAnswer("we", true);
+  sandbox.confirm = () => true;
+  game.resetState();
+  assert.equal(game.S.v, 2, "S deve restare uno stato, non il wrapper di load()");
+  assert.deepEqual({ ...game.S.srs }, {}, "azzerato");
+  assert.equal(sandbox.document.getElementById("weekChip").innerHTML.includes("attivi"), true, "la home deve ridisegnarsi");
+});
+
 // ---- TASK-9: il ripasso nella stessa sessione non promuove, la barra non torna ----
 
 function task9State(game) {
@@ -181,6 +205,7 @@ test("TASK-9 la ripetizione nella stessa sessione non alza il livello SRS ne' co
   assert.equal(game.sess.att, sessAtt, "il riepilogo sessione conta un tentativo solo");
   game.answer(replay, "æ"); // sbagliata DI NUUOVO: non rientra una seconda volta
   assert.equal(game.queue.filter((x) => x.replay && x.word === "we").length, 1, "una parola ha un solo retry per sessione");
+  game.stopAll(); // butta il later(900) pendente: la suite non aspetta un secondo per niente
 });
 
 test("TASK-9 la barra di avanzamento non torna indietro quando la coda si allunga", () => {

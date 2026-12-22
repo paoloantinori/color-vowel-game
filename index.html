@@ -224,7 +224,7 @@ const SCHWA_WORDS=["about","around","banana","tomorrow","police","suppose","agai
 const PAIRS_TRIALS=10;
 const PAIRS={
   "i|ɪ":{name:"GREEN TEA vs SILVER PIN (/i/ vs /ɪ/)",pairs:[["beat","bit"],["sheep","ship"],["seat","sit"],["feet","fit"],["deep","dip"],["cheek","chick"],["seek","sick"],["peak","pick"],["eat","it"],["heat","hit"]]},
-  "u|ʊ":{name:"BLUE MOON vs WOODEN HOOK (/u/ vs /ʊ/)",pairs:[["pool","pull"],["fool","full"],["Luke","look"],["cooed","could"],["wooed","wood"],["suit","soot"],["who'd","hood"],["nuke","nook"]]},
+  "u|ʊ":{name:"BLUE MOON vs WOODEN HOOK (/u/ vs /ʊ/)",pairs:[["pool","pull"],["fool","full"],["Luke","look"],["cooed","could"],["wooed","wood"],["suit","soot"],["nuke","nook"]]},
   "ɛ|æ":{name:"RED PEPPER vs BLACK CAT (/ɛ/ vs /æ/)",pairs:[["bet","bat"],["bed","bad"],["set","sat"],["send","sand"],["met","mat"],["said","sad"],["beg","bag"],["pen","pan"],["ten","tan"],["head","had"],["dead","dad"]]},
   "ʌ|ɑ":{name:"CUP of MUSTARD vs OLIVE SOCK (/ʌ/ vs /ɑ/-/ɔ/)",pairs:[["cut","cot"],["luck","lock"],["duck","dock"],["cup","cop"],["gun","gone"],["bus","boss"],["mum","mom"],["hut","hot"],["done","don"],["shut","shot"]]},
   "æ|ʌ":{name:"BLACK CAT vs CUP of MUSTARD (/æ/ vs /ʌ/)",pairs:[["cat","cut"],["hat","hut"],["bat","but"],["cap","cup"],["back","buck"],["pack","puck"],["mad","mud"],["rag","rug"],["bad","bud"],["fan","fun"],["ham","hum"],["match","much"]]},
@@ -324,11 +324,17 @@ speechSynthesis.onvoiceschanged=ensureVoice;ensureVoice();
 // speak(text) -> Promise che si risolve a fine audio: chi chiama non sa (e non
 // deve sapere) se la voce arriva dalla sintesi o, in futuro, da un file
 // registrato (TASK-13): bastera' cambiare l'implementazione, non i chiamanti.
+// L'epoca: se stopAll() arriva mentre la parola suona, la sua promise NON si
+// risolve: la catena .then(()=>speak(...)) di una vista abbandonata muore
+// li' invece di far suonare la seconda parola sulla schermata successiva.
+let audioEpoch=0;
 function speak(text,rate){
+  const epoch=audioEpoch;
   return new Promise(res=>{
+    const done=()=>{if(epoch===audioEpoch)res();};
     const u=new SpeechSynthesisUtterance(text);
     u.lang="en-US";u.rate=rate||0.85;if(voice)u.voice=voice;
-    u.onend=res;u.onerror=res;
+    u.onend=done;u.onerror=done;
     speechSynthesis.cancel();speechSynthesis.speak(u);
   });
 }
@@ -343,6 +349,7 @@ function later(fn,ms){
   return id;
 }
 function stopAll(){
+  audioEpoch++;// le catene di pronuncia pendenti muoiono qui
   pendingTimers.forEach(clearTimeout);pendingTimers=[];
   try{speechSynthesis.cancel();}catch(e){}
 }
@@ -475,7 +482,7 @@ function importStateFile(){
 }
 function resetState(){
   if(!confirm("Azzero tutti i progressi? Non si puo' annullare."))return;
-  localStorage.removeItem("cvg1");S=load();goHome();
+  localStorage.removeItem("cvg1");S=load().state;goHome();
 }
 function goHome(){stopAll();renderChips();renderLadder();renderWeekChip();showView("v-home");}
 // uscire da una vista: ferma audio e timer, butta le code, NON conta la sessione
@@ -528,7 +535,7 @@ function buildSession(){
   const known=new Set();// difende dai doppioni dentro le liste: vince la prima occorrenza, come vOf
   for(const ipa of targets)for(const w of WORDS[ipa]){const k=w.toLowerCase();if(known.has(k))continue;known.add(k);all.push({word:w,ipa});}
   const due=all.filter(x=>isDue(x.word));
-  const later=shuffle(all.filter(x=>!isDue(x.word)));
+  const notDue=shuffle(all.filter(x=>!isDue(x.word)));
   const reviews=dueSort(shuffle(due.filter(x=>srsGet(x.word))));
   const neverSeen=shuffle(due.filter(x=>!srsGet(x.word)));
   const f=firstFreshVowel();
@@ -539,10 +546,10 @@ function buildSession(){
   addItems(rest,taken,reviews,room());
   // tetto alle mai viste quando ripassi e materiale non dovuto bastano a chiudere la sessione;
   // se non bastano, la sessione piena prevale sul tetto
-  const canClose=rest.length+later.length>=SESSION_LEN-block.length;
+  const canClose=rest.length+notDue.length>=SESSION_LEN-block.length;
   const quota=canClose?Math.max(0,NEW_WORDS_CAP-countNeverSeen(block)):SESSION_LEN;
   addItems(rest,taken,neverSeen,Math.min(room(),quota));
-  addItems(rest,taken,later,room());
+  addItems(rest,taken,notDue,room());
   let items=block.concat(interleaveByVowel(rest,f));
   return endOnAWin(items);
 }
@@ -610,24 +617,21 @@ function answer(it,chosen){
     else if(b.dataset.ipa===chosen)b.classList.add("wrong");
   });
   const fb=$("trainFb");
+  fb.className="feedback "+(ok?"ok":"no");
+  fb.textContent=ok
+    ?`✓ "${it.word}" è ${VOWELS[it.ipa].color} (${it.ipa})`
+    :`✗ "${it.word}" era ${VOWELS[it.ipa].color} (${it.ipa}). ${VOWELS[it.ipa].cue}`;
   // il retry nella stessa sessione non promuove la parola ne' gonfia le
   // statistiche: SRS, vocale e riepilogo contano il primo tentativo solo
+  //(e la parola e' appena stata risentita: non la si ri-sente)
   if(!it.replay){
     sess.att++;sess.perVowel[it.ipa]=sess.perVowel[it.ipa]||{att:0,ok:0};sess.perVowel[it.ipa].att++;
-    if(ok){
-      sess.ok++;sess.perVowel[it.ipa].ok++;
-      fb.className="feedback ok";
-      fb.textContent=`✓ "${it.word}" è ${VOWELS[it.ipa].color} (${it.ipa})`;
-    }else{
-      fb.className="feedback no";
-      fb.textContent=`✗ "${it.word}" era ${VOWELS[it.ipa].color} (${it.ipa}). ${VOWELS[it.ipa].cue}`;
+    if(ok){sess.ok++;sess.perVowel[it.ipa].ok++;}
+    else{
       speak(it.word);
       queue.splice(Math.min(queue.length,qIdx+4),0,{word:it.word,ipa:it.ipa,replay:true});
     }
     srsAnswer(it.word,ok);recordAnswer(it.ipa,ok);
-  }else{
-    fb.className="feedback "+(ok?"ok":"no");
-    fb.textContent=ok?`✓ "${it.word}" è ${VOWELS[it.ipa].color} (${it.ipa})`:`✗ "${it.word}" era ${VOWELS[it.ipa].color} (${it.ipa}). ${VOWELS[it.ipa].cue}`;
   }
   qIdx++;
   if(ok)later(nextItem,900);
@@ -635,7 +639,7 @@ function answer(it,chosen){
 }
 function advanceTrain(){$("trainNext").style.display="none";nextItem();}
 function endTraining(){
-  touchDay();S.week.sessions=(S.week.sessions||0)+1;save();renderWeekChip();
+  touchDay();save();renderWeekChip();
   const acc=sess.att?Math.round(100*sess.ok/sess.att):0;
   const details=Object.entries(sess.perVowel).map(([ipa,d])=>{
     return `<div style="font-size:.85rem;margin:.2rem 0">${VOWELS[ipa].color}: ${d.ok}/${d.att} · padronanza ${vowelMastery(ipa)}%${prodUnlocked(ipa)?" · 🎙 registrazione sbloccata":""}</div>`;
@@ -723,7 +727,7 @@ const EXTRA_IPA={
   "beat":"i","sheep":"i","ship":"ɪ","seat":"i","feet":"i","fit":"ɪ",
   "dip":"ɪ","cheek":"i","chick":"ɪ","seek":"i","sick":"ɪ","peak":"i","pick":"ɪ","heat":"i","hit":"ɪ",
   "pool":"u","Luke":"u","cooed":"u",
-  "wooed":"u","suit":"u","soot":"ʊ","who'd":"u","nuke":"u","nook":"ʊ",
+  "wooed":"u","suit":"u","soot":"ʊ","nuke":"u","nook":"ʊ",
   "bet":"ɛ","bat":"æ","bed":"ɛ","set":"ɛ","sat":"æ","send":"ɛ","sand":"æ","met":"ɛ","mat":"æ",
   "beg":"ɛ","bag":"æ","pen":"ɛ","pan":"æ","ten":"ɛ","tan":"æ",
   "duck":"ʌ","dock":"ɑ","cop":"ɑ","gone":"ɑ","bus":"ʌ","boss":"ɑ","mum":"ʌ","don":"ɑ",

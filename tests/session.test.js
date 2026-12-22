@@ -227,6 +227,7 @@ test("TASK-8 il chip mostra un solo obiettivo: giorni attivi su 7", () => {
 test("TASK-8 una sessione di coppie minime conta come attivita' del giorno", () => {
   const { game } = loadGame();
   game.S.pairs["i|ɪ"] = { att: 10, ok: 7 };
+  game.pSess = { att: 10, ok: 7 };
   game.endPairs();
   assert.equal(game.S.week.days.length, 1, "endPairs deve segnare il giorno");
 });

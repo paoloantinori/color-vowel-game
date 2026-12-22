@@ -293,18 +293,24 @@ function weekNum(d=new Date()){
   const y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));
   return Math.ceil((((t-y0)/86400000)+1)/7);
 }
-function todayStr(d=new Date()){return d.toISOString().slice(0,10);}
-function touchDay(){
-  const w=weekNum(),today=todayStr();
+// giorno e settimana in ora LOCALE: una mezzanotte italiana non deve finire
+// nel giorno precedente (com'era con toISOString, che e' UTC)
+function todayStr(d=new Date()){
+  const p=n=>String(n).padStart(2,"0");
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+}
+function touchDay(d=new Date()){
+  const w=weekNum(d),today=todayStr(d);
   if(S.week.num!==w)S.week={num:w,sessions:0,days:[]};
   if(!S.week.days.includes(today))S.week.days.push(today);
   save();
 }
+// un solo obiettivo, quello del PRD: 5 giorni attivi su 7
 function renderWeekChip(){
   const w=weekNum();
   if(S.week.num!==w)S.week={num:w,sessions:0,days:[]};
   document.getElementById("weekChip").innerHTML=
-    `settimana: <strong>${S.week.sessions||0}</strong>/5 sessioni · attivi <strong>${(S.week.days||[]).length}</strong>/7 giorni`;
+    `attivi <strong>${(S.week.days||[]).length}</strong>/7 giorni`;
 }
 
 // ================= SPEECH =================

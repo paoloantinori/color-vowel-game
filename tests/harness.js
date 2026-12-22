@@ -83,6 +83,8 @@ function loadGame(seed) {
   startTraining, answer, advanceTrain, closeModal, endPairs, renderWeekChip,
   // binding riassegnati: esposti come getter
   get queue(){return queue;}, get qIdx(){return qIdx;}, get sess(){return sess;},
+  get pSess(){return pSess;}, set pSess(v){pSess=v;},
+  get selContrast(){return selContrast;}, set selContrast(v){selContrast=v;},
   parseImportState: typeof parseImportState !== "undefined" ? parseImportState : undefined,
   applyState: typeof applyState !== "undefined" ? applyState : undefined,
 };`;

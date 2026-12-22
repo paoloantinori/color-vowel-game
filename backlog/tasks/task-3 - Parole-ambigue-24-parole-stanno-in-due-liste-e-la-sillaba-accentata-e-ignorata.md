@@ -3,13 +3,13 @@ id: TASK-3
 title: >-
   Parole ambigue: 24 parole stanno in due liste e la sillaba accentata e'
   ignorata
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-22T20:12:35Z'
-updated_date: '2026-12-22T22:22:32Z'
+updated_date: '2026-12-22T22:24:29Z'
 field_updated_at:
-  status: '2026-12-22T21:38:38.208Z'
-  content: '2026-12-22T22:22:32.697Z'
+  status: '2026-12-22T22:24:28.515Z'
+  content: '2026-12-22T22:24:29.881Z'
 labels:
   - dati
   - didattica
@@ -32,6 +32,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-22T22:22:32Z'
     checked: {ac: [1, 2, 3, 4, 5, 6], dod: [1]}
+  - at: '2026-12-22T22:24:28Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -60,3 +63,21 @@ Le liste WORDS raccolgono parole che contengono il suono in qualunque sillaba. 2
 <!-- SECTION:NOTES:BEGIN -->
 Liste 10x30 ricostruite con tools/gen-pron.js (cmudict BSD in cache gitignored, fixture 12KB committata con licenza) e test pron.test: categoria = vocale a stress primario della prima pronuncia. Una parola una lista; grammaticali deboli fuori; SCHWA_WORDS per TASK-22 (sovrapposizione con WORDS voluta: dubbio 6 del rapporto per Paolo). SRS per parola: progressi conservati anche delle parole rimosse. Tabella tolte/aggiunte in report-2.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-22T22:24:29Z
+
+---
+
+Coordinatore: oltre la regola cmudict, tolte in un secondo giro 'really' (pronuncia variabile, Sounds American la registra sotto /i/) e 'thank' (/æ/ davanti a /ŋ/ suona vicino a /eɪ/).
+
+---
+<!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Verificato dal coordinatore il 2026-12-22: suite rieseguita (46 pass, 0 fail, 30 run stabili); ogni parola delle 10 liste e ogni coppia minima ricontrollata con uno script indipendente direttamente su cmudict (0 errori, 0 doppioni, 51 coppie valide); diff di index.html letto. La prova di migrazione nel browser e' riportata dall'esecutore e non rieseguita dal coordinatore.
+<!-- SECTION:FINAL_SUMMARY:END -->

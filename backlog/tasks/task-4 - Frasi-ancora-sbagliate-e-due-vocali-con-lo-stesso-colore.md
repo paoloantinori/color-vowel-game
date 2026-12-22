@@ -4,10 +4,10 @@ title: Frasi-ancora sbagliate e due vocali con lo stesso colore
 status: In Progress
 assignee: []
 created_date: '2026-12-22T20:12:35Z'
-updated_date: '2026-12-22T22:22:32Z'
+updated_date: '2026-12-22T22:24:29Z'
 field_updated_at:
   status: '2026-12-22T21:38:37.958Z'
-  content: '2026-12-22T22:22:32.362Z'
+  content: '2026-12-22T22:24:29.391Z'
 labels:
   - dati
   - didattica
@@ -55,4 +55,6 @@ La frase-ancora deve contenere il suono, altrimenti il mnemonico insegna l'error
 
 <!-- SECTION:NOTES:BEGIN -->
 Frasi dell'organizer 2019 (verificate su fonte pubblica + indicazioni del task): MUSTARD CUP, ROSE BOAT, OLIVE SOCK per la fusa (scheda che spiega cot=caught); SILVER/GRAY/BLACK swatch risolti (GRAY era azzurro chiaro, BLACK #262626 + bordo, SILVER argento vero); niente piu' doppioni di swatch. Chiavi IPA invariate per le 9 restanti: statistiche valide (migration test). Ancore verificate contro cmudict in pron.test.
+
+Revisione coordinatore 2026-12-22: resta aperto. La frase per /ʌ/ e' MUSTARD CUP, ma l'Organizer 2019 dice 'a CUP of MUSTARD'. Il resto dei criteri e' verificato.
 <!-- SECTION:NOTES:END -->

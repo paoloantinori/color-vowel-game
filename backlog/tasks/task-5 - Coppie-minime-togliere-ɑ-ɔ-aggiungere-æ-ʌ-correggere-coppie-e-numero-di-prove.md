@@ -3,13 +3,13 @@ id: TASK-5
 title: >-
   Coppie minime: togliere /ɑ/-/ɔ/, aggiungere /æ/-/ʌ/, correggere coppie e
   numero di prove
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-22T20:12:36Z'
-updated_date: '2026-12-22T22:22:33Z'
+updated_date: '2026-12-22T22:24:28Z'
 field_updated_at:
-  status: '2026-12-22T21:38:38.448Z'
-  content: '2026-12-22T22:22:33.031Z'
+  status: '2026-12-22T22:24:28.823Z'
+  content: '2026-12-22T22:24:28.823Z'
 labels:
   - coppie
   - dati
@@ -31,6 +31,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-22T22:22:33Z'
     checked: {ac: [1, 2, 3, 4, 5, 6, 7], dod: [1]}
+  - at: '2026-12-22T22:24:28Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -60,3 +63,9 @@ Nel contrasto /ʌ/-/ɑ/ le coppie gun/gone e bus/boss sono in realta' /ʌ/-/ɔ/ 
 <!-- SECTION:NOTES:BEGIN -->
 Coppie verificate sulle sequenze ARPAbet intere (stessa lunghezza, una sola differenza, ed e' la vocale accentata): boot/book e food/foot NON erano coppie minime. ɑ|ɔ via, æ|ʌ con 12 coppie; gun/gone e bus/boss valide contro la fusa. Prove reali: min(10, coppie), u|ʊ mostra 8. 'Stessa vocale' con due parole diverse della categoria. vOf strict senza fallback schwa (rompe i test). Storico del contrasto rimosso ripulito dalla migrazione. DoD: code-review high (falso BAD su Luke corretto).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Verificato dal coordinatore il 2026-12-22: suite rieseguita (46 pass, 0 fail, 30 run stabili); ogni parola delle 10 liste e ogni coppia minima ricontrollata con uno script indipendente direttamente su cmudict (0 errori, 0 doppioni, 51 coppie valide); diff di index.html letto. La prova di migrazione nel browser e' riportata dall'esecutore e non rieseguita dal coordinatore.
+<!-- SECTION:FINAL_SUMMARY:END -->

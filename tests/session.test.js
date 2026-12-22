@@ -199,6 +199,38 @@ test("TASK-9 la barra di avanzamento non torna indietro quando la coda si allung
   }
 });
 
+// ---- TASK-8: giorno e settimana in ora locale, un solo obiettivo ----
+
+test("TASK-8 il giorno e' locale: mezzanotte in Italia non e' ieri", () => {
+  const { game } = loadGame();
+  const notteItaliana = new Date(2026, 11, 22, 0, 30); // 22 dicembre, 00:30 ora locale
+  assert.equal(game.todayStr(notteItaliana), "2026-12-22");
+  const seraItaliana = new Date(2026, 11, 22, 23, 30); // 23:30 locale: ancora il 22
+  assert.equal(game.todayStr(seraItaliana), "2026-12-22");
+});
+
+test("TASK-8 touchDay alla mezzanotte locale segna il giorno giusto", () => {
+  const { game } = loadGame();
+  const notte = new Date(2026, 11, 22, 0, 30);
+  game.touchDay(notte);
+  assert.ok(game.S.week.days.includes("2026-12-22"), `giorni segnati: ${game.S.week.days.join(",")}`);
+});
+
+test("TASK-8 il chip mostra un solo obiettivo: giorni attivi su 7", () => {
+  const { sandbox, game } = loadGame();
+  game.renderWeekChip();
+  const html = sandbox.document.getElementById("weekChip").innerHTML;
+  assert.ok(/attivi/.test(html), `il chip deve puntare ai giorni attivi: "${html}"`);
+  assert.ok(!/sessioni/.test(html), `niente doppio obiettivo nel chip: "${html}"`);
+});
+
+test("TASK-8 una sessione di coppie minime conta come attivita' del giorno", () => {
+  const { game } = loadGame();
+  game.S.pairs["i|ɪ"] = { att: 10, ok: 7 };
+  game.endPairs();
+  assert.equal(game.S.week.days.length, 1, "endPairs deve segnare il giorno");
+});
+
 test("TASK-2 regressione: un doppione dentro una lista non entra due volte in sessione", () => {
   // difesa in profondita' del pool di buildSession: anche se una lista
   // contenesse di nuovo la stessa parola due volte (succedeva con "late"

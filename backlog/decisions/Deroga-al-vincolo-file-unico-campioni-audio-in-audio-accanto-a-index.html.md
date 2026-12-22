@@ -1,8 +1,9 @@
 ---
+updated_date: '2026-12-22T20:44:53Z'
 id: decision-1
 title: 'Deroga al vincolo file unico: campioni audio in audio/ accanto a index.html'
 date: '2026-12-22T20:12:35Z'
-status: proposed
+status: accepted
 ---
 ## Context
 

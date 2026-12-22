@@ -6,6 +6,9 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-22T20:12:35Z'
+updated_date: '2026-12-22T20:44:53Z'
+field_updated_at:
+  content: '2026-12-22T20:44:53.931Z'
 labels:
   - dati
   - didattica
@@ -14,6 +17,8 @@ dependencies: []
 references:
   - index.html
   - docs/research/pronunciation-l2.md
+decisions:
+  - decision-2
 priority: high
 type: bug
 ordinal: 3000
@@ -35,4 +40,5 @@ Le liste WORDS raccolgono parole che contengono il suono in qualunque sillaba. 2
 - [ ] #3 Lo schwa e' per definizione non accentato: deciso e documentato come trattarlo (per esempio parola mostrata con la sillaba evidenziata, come fa Sounds American, oppure fuori dall'identificazione)
 - [ ] #4 Un test verifica che nessuna parola compaia in due liste
 - [ ] #5 I progressi salvati in cvg1 per le parole rimaste non vengono persi
+- [ ] #6 Le liste /ɑ/ e /ɔ/ sono fuse in una sola categoria con una sola lista di esempi senza doppioni
 <!-- AC:END -->

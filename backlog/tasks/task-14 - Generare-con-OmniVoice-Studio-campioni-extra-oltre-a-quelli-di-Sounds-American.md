@@ -1,9 +1,12 @@
 ---
 id: TASK-14
-title: Generare con OmniVoice Studio i campioni che Sounds American non copre
+title: Generare con OmniVoice Studio campioni extra oltre a quelli di Sounds American
 status: To Do
 assignee: []
 created_date: '2026-12-22T20:12:37Z'
+updated_date: '2026-12-22T20:44:54Z'
+field_updated_at:
+  content: '2026-12-22T20:44:54.525Z'
 labels:
   - audio
   - dati
@@ -12,7 +15,7 @@ dependencies:
   - TASK-12
   - TASK-3
   - TASK-5
-priority: medium
+priority: low
 type: task
 ordinal: 14000
 workflow_history:

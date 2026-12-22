@@ -4,6 +4,9 @@ title: Frasi-ancora sbagliate e due vocali con lo stesso colore
 status: To Do
 assignee: []
 created_date: '2026-12-22T20:12:35Z'
+updated_date: '2026-12-22T20:44:54Z'
+field_updated_at:
+  content: '2026-12-22T20:44:54.081Z'
 labels:
   - dati
   - didattica
@@ -12,6 +15,8 @@ dependencies: []
 references:
   - index.html
   - https://bluecanoelearning.com/wp-content/uploads/2020/05/CVO-2020.pdf
+decisions:
+  - decision-2
 priority: high
 type: bug
 ordinal: 4000
@@ -32,4 +37,5 @@ La frase-ancora deve contenere il suono, altrimenti il mnemonico insegna l'error
 - [ ] #2 Lo schwa ha un trattamento deciso e coerente con il task sulle parole ambigue
 - [ ] #3 I 12 swatch sono tutti distinguibili tra loro e dal fondo, anche con i nomi nascosti
 - [ ] #4 Le statistiche esistenti (indicizzate per IPA) restano valide dopo il cambio nomi
+- [ ] #5 La categoria unificata /ɑ-ɔ/ ha un solo pulsante, un solo colore e una sola frase-ancora (OLIVE SOCK), con una scheda di articolazione che spiega la fusione
 <!-- AC:END -->

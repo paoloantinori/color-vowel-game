@@ -1,9 +1,14 @@
 ---
 id: TASK-5
-title: 'Coppie minime: coppie non coerenti col contrasto, 8 prove annunciate come 10'
+title: >-
+  Coppie minime: togliere /ɑ/-/ɔ/, aggiungere /æ/-/ʌ/, correggere coppie e
+  numero di prove
 status: To Do
 assignee: []
 created_date: '2026-12-22T20:12:36Z'
+updated_date: '2026-12-22T20:44:53Z'
+field_updated_at:
+  content: '2026-12-22T20:44:53.728Z'
 labels:
   - coppie
   - dati
@@ -12,6 +17,8 @@ dependencies: []
 references:
   - index.html
   - docs/research/pronunciation-l2.md
+decisions:
+  - decision-2
 priority: high
 type: bug
 ordinal: 5000
@@ -31,6 +38,8 @@ Nel contrasto /ʌ/-/ɑ/ le coppie gun/gone e bus/boss sono in realta' /ʌ/-/ɔ/ 
 - [ ] #1 Ogni coppia di un contrasto contiene esattamente le due vocali del contrasto e differisce solo per la vocale
 - [ ] #2 Il numero di prove mostrato coincide con quello reale
 - [ ] #3 Una parola senza IPA nota fa fallire un test invece di diventare schwa
-- [ ] #4 Valutata l'aggiunta di /æ/-/ʌ/ (cat/cut) e l'utilita' reale di /ɑ/-/ɔ/, che molti parlanti americani non distinguono
-- [ ] #5 Il caso 'stessa vocale' usa due parole diverse con la stessa vocale, o due campioni diversi
+- [ ] #4 Il caso 'stessa vocale' usa due parole diverse con la stessa vocale, o due campioni diversi
+- [ ] #5 Il contrasto /ɑ/-/ɔ/ e' rimosso e sostituito da /æ/-/ʌ/ (cat/cut) con almeno 10 coppie
+- [ ] #6 gun/gone e bus/boss restano valide come /ʌ/ contro la categoria unificata /ɑ-ɔ/
+- [ ] #7 Lo storico salvato del contrasto rimosso non rompe la schermata delle coppie
 <!-- AC:END -->

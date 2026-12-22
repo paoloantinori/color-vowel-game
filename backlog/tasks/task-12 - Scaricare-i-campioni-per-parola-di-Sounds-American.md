@@ -4,9 +4,9 @@ title: Scaricare i campioni per-parola di Sounds American
 status: To Do
 assignee: []
 created_date: '2026-12-22T20:12:37Z'
-updated_date: '2026-12-22T20:12:52Z'
+updated_date: '2026-12-22T20:44:54Z'
 field_updated_at:
-  content: '2026-12-22T20:12:52.175Z'
+  content: '2026-12-22T20:44:54.375Z'
 labels:
   - audio
   - dati
@@ -38,4 +38,6 @@ Le 12 pagine vowel_sound_* di Sounds American (per esempio /article/vowel_sound_
 - [ ] #3 Un report dice quante delle parole di WORDS e delle coppie minime hanno un campione e quali mancano
 - [ ] #4 audio/ contiene una nota di licenza e attribuzione a Sounds American, distinta dalla MIT del codice
 - [ ] #5 Lo script rallenta le richieste e si puo' rilanciare senza riscaricare
+- [ ] #6 Gli mp3 di Sounds American sono committati nel repo e pubblicati su GitHub Pages, non modificati e con attribuzione
+- [ ] #7 Le parole di /ɑ/ e /ɔ/ sono mappate entrambe sulla categoria unificata nel manifest
 <!-- AC:END -->

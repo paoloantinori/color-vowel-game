@@ -4,10 +4,15 @@ title: 'Stato salvato: versione dello schema, esporta, importa, azzera'
 status: To Do
 assignee: []
 created_date: '2026-12-22T20:12:36Z'
+updated_date: '2026-12-22T20:44:54Z'
+field_updated_at:
+  content: '2026-12-22T20:44:54.228Z'
 labels:
   - stato
 milestone: m-0
 dependencies: []
+decisions:
+  - decision-2
 priority: medium
 type: enhancement
 ordinal: 10000
@@ -27,4 +32,5 @@ cvg1 non ha un numero di versione e load() non ripara uno stato parziale. Correg
 - [ ] #1 Lo stato ha un campo versione e una migrazione dallo stato v1.0 attuale
 - [ ] #2 Dalle impostazioni si puo' esportare e importare lo stato come file JSON
 - [ ] #3 Azzera chiede conferma prima di cancellare
+- [ ] #4 La migrazione fonde le statistiche e l'SRS di /ɑ/ e /ɔ/ nella categoria unificata
 <!-- AC:END -->

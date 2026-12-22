@@ -856,14 +856,14 @@ async function toggleRec(){
     mediaRec.ondataavailable=e=>recChunks.push(e.data);
     mediaRec.onstop=()=>{
       stream.getTracks().forEach(t=>t.stop());
-      const blob=new Blob(recChunks,{type:"audio/webm"});
+      const blob=new Blob(recChunks,{type:mediaRec.mimeType||"audio/webm"});// Safari registra in mp4: il formato lo dice il registratore
       if(recAudio)URL.revokeObjectURL(recAudio);
       recAudio=URL.createObjectURL(blob);
       $("playRecBtn").disabled=false;
       btn.textContent="🎙 Registra di nuovo";
     };
     mediaRec.start();btn.textContent="⏹ Ferma";
-  }catch(e){btn.textContent="🎙 mic non disponibile";}
+  }catch(e){btn.textContent="🎙 microfono negato: riabilitalo dall'icona del lucchetto nella barra dell'indirizzo e riprova";}
 }
 function playRec(){if(recAudio)new Audio(recAudio).play();}
 

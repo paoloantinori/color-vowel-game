@@ -61,7 +61,7 @@ def cmudict_categories():
         phones = variants[0]
         s = next((p for p in phones if p.endswith("1")),
                  next((p for p in phones if p.endswith("2")), None))
-        out[w] = VOWEL_MAP[s[:-1]] if s else None
+        out[w] = VOWEL_MAP.get(s[:-1]) if s else None
     return out
 
 
@@ -128,7 +128,7 @@ def build_manifest(harvest, cmu):
 
 def download(browser, manifest):
     os.makedirs(SA, exist_ok=True)
-    hashes = sorted({v["hash"] for e in manifest["words"].values() for v in e["variants"]})
+    hashes = sorted({os.path.basename(v["file"])[:-4] for e in manifest["words"].values() for v in e["variants"]})
     todo = [h for h in hashes if not os.path.exists(os.path.join(SA, h + ".mp3"))]
     total = sum(os.path.getsize(os.path.join(SA, f)) for f in os.listdir(SA))
     print(f"file da scaricare: {len(todo)} (gia' presenti: {len(hashes) - len(todo)})")

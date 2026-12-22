@@ -412,12 +412,16 @@ function buildSession(){
   let items=block.concat(interleaveByVowel(rest,f));
   return endOnAWin(items);
 }
-// chiusura piacevole: la parola piu' praticata viene SPOSTATA in fondo, non copiata;
-// se nessuna parola e' mai stata vista non c'e' "vittoria" da mettere in fondo
+// chiusura piacevole: finisce la parola che l'utente SA meglio, non la piu' vista
+// (una parola vista tanto e spesso sbagliata ha seen alto ma livello basso):
+// livello SRS piu' alto, a parita' il rapporto ok/seen. Nessuna parola mai
+// vista: niente "vittoria" da mettere in fondo.
 function endOnAWin(items){
   if(items.length<2)return items;
-  const winner=items.slice().sort((a,b)=>srsSeen(b.word)-srsSeen(a.word))[0];
-  if(!srsSeen(winner.word))return items;
+  const known=w=>{const e=srsGet(w);return e?e.lv:-1;};
+  const ratio=w=>{const e=srsGet(w);return e&&e.seen?e.ok/e.seen:0;};
+  const winner=items.slice().sort((a,b)=>known(b.word)-known(a.word)||ratio(b.word)-ratio(a.word))[0];
+  if(known(winner.word)<1)return items;
   return [...items.filter(x=>x!==winner),winner];
 }
 function startTraining(){

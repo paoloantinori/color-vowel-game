@@ -66,12 +66,15 @@ test("TASK-1 con ripassi in scadenza: tetto alle parole mai viste e precedenza a
 
 // ---- TASK-2: finale di sessione, parola duplicata e parola scartata ----
 // Stato deterministico: una sola vocale obiettivo, gia' avviata (niente blocco
-// di primo contatto), 15 parole in scadenza con conteggi visti distinti
-// (w_k vista k volte, scadenza ordine inverso) e 15 future.
+// di primo contatto). In scadenza: 13 parole a lv 2 con conteggi visti
+// crescenti e "sorry" (lv 5, vista 15 volte): e' la piu' vista E la piu'
+// saputa, quindi il finale la vuole comunque ultima.
 function task2State(game) {
   game.S.settings.targets = ["i"];
   game.S.vowels = { i: { att: 5, ok: 5, recent: [1, 1, 1, 1, 1] } };
-  game.WORDS["i"].slice(0, 15).forEach((w, k) => seen(game, w, { lv: 0, dueIn: -(k + 1) * 1000, seen: k + 1 }));
+  game.WORDS["i"].slice(0, 13).forEach((w, k) => seen(game, w, { lv: 2, dueIn: -(k + 1) * 1000, seen: k + 1, ok: k }));
+  seen(game, game.WORDS["i"][14], { lv: 5, dueIn: -500, seen: 15, ok: 14 }); // "sorry"
+  game.WORDS["i"].slice(13, 14).forEach((w) => seen(game, w, { lv: 3, dueIn: DAY, seen: 1 }));
   game.WORDS["i"].slice(15).forEach((w) => seen(game, w, { lv: 3, dueIn: DAY, seen: 1 }));
 }
 
@@ -100,6 +103,26 @@ test("TASK-2 la lunghezza resta SESSION_LEN quando le parole bastano", () => {
   task2State(game);
   const items = game.buildSession();
   assert.equal(items.length, game.SESSION_LEN);
+});
+
+// ---- fine sessione: chiudere con la parola che l'utente SA meglio ----
+// non quella che ha visto di piu': una parola vista tante volte e spesso
+// sbagliata ha seen alto ma livello SRS basso
+test("endOnAWin sceglie la parola saputa meglio (livello SRS, poi ok/seen), non la piu' vista", () => {
+  const { game } = loadGame();
+  game.S.settings.targets = ["i"];
+  game.S.vowels = { i: { att: 5, ok: 5, recent: [1, 1, 1, 1, 1] } };
+  // "we": vista 12 volte, quasi sempre sbagliata -> lv 0
+  seen(game, "we", { lv: 0, dueIn: -1000, seen: 12, ok: 2 });
+  // "me": vista 4 volte, tutte giuste -> lv 4
+  seen(game, "me", { lv: 4, dueIn: -2000, seen: 4, ok: 4 });
+  // 12 riempitivi a lv 2: we e me devono entrambe restare in sessione
+  game.WORDS["i"].slice(2, 14).forEach((w, k) => seen(game, w, { lv: 2, dueIn: -(3000 + k), seen: 5, ok: 3 }));
+  game.WORDS["i"].slice(14).forEach((w) => seen(game, w, { lv: 3, dueIn: DAY, seen: 1, ok: 1 }));
+  const items = game.buildSession();
+  const words = [...items.map((x) => x.word)];
+  assert.ok(words.includes("we") && words.includes("me"), "lo stato deve mettere in sessione sia we che me");
+  assert.equal(items[items.length - 1].word, "me", "chiude con la parola a livello SRS piu' alto, non con la piu' vista");
 });
 
 test("TASK-2 regressione: un doppione dentro una lista non entra due volte in sessione", () => {

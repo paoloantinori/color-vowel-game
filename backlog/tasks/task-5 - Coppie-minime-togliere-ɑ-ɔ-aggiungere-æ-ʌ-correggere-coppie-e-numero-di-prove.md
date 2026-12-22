@@ -3,12 +3,13 @@ id: TASK-5
 title: >-
   Coppie minime: togliere /ɑ/-/ɔ/, aggiungere /æ/-/ʌ/, correggere coppie e
   numero di prove
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-22T20:12:36Z'
-updated_date: '2026-12-22T20:58:40Z'
+updated_date: '2026-12-22T21:38:38Z'
 field_updated_at:
   content: '2026-12-22T20:58:40.502Z'
+  status: '2026-12-22T21:38:38.448Z'
 labels:
   - coppie
   - dati
@@ -25,6 +26,9 @@ ordinal: 5000
 workflow_history:
   - at: '2026-12-22T20:12:36Z'
     status: To Do
+  - at: '2026-12-22T21:38:38Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description

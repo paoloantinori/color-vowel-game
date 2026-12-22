@@ -3,12 +3,13 @@ id: TASK-3
 title: >-
   Parole ambigue: 24 parole stanno in due liste e la sillaba accentata e'
   ignorata
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-22T20:12:35Z'
-updated_date: '2026-12-22T20:58:39Z'
+updated_date: '2026-12-22T21:38:38Z'
 field_updated_at:
   content: '2026-12-22T20:58:39.595Z'
+  status: '2026-12-22T21:38:38.208Z'
 labels:
   - dati
   - didattica
@@ -26,6 +27,9 @@ ordinal: 3000
 workflow_history:
   - at: '2026-12-22T20:12:35Z'
     status: To Do
+  - at: '2026-12-22T21:38:38Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description

@@ -1,12 +1,13 @@
 ---
 id: TASK-4
 title: Frasi-ancora sbagliate e due vocali con lo stesso colore
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-22T20:12:35Z'
-updated_date: '2026-12-22T20:58:40Z'
+updated_date: '2026-12-22T21:38:37Z'
 field_updated_at:
   content: '2026-12-22T20:58:40.253Z'
+  status: '2026-12-22T21:38:37.958Z'
 labels:
   - dati
   - didattica
@@ -24,6 +25,9 @@ ordinal: 4000
 workflow_history:
   - at: '2026-12-22T20:12:36Z'
     status: To Do
+  - at: '2026-12-22T21:38:37Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description

@@ -1,12 +1,13 @@
 ---
 id: TASK-10
 title: 'Stato salvato: versione dello schema, esporta, importa, azzera'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-22T20:12:36Z'
-updated_date: '2026-12-22T20:58:41Z'
+updated_date: '2026-12-22T21:38:37Z'
 field_updated_at:
   content: '2026-12-22T20:58:41.553Z'
+  status: '2026-12-22T21:38:37.800Z'
 labels:
   - stato
 milestone: m-0
@@ -20,6 +21,9 @@ ordinal: 10000
 workflow_history:
   - at: '2026-12-22T20:12:36Z'
     status: To Do
+  - at: '2026-12-22T21:38:37Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description

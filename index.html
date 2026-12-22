@@ -193,20 +193,23 @@ const VOWELS={
   "ʊ": {color:"WOODEN HOOK", sw:"#c49a6c", anchor:"hook",  cue:"Quasi-alta, RILASSATA, posteriore. Labbra poco arrotondate, lingua indietro ma più bassa e morbida della BLUE MOON. Corta."},
   "oʊ":{color:"ROSE BOAT",   sw:"#d78dff", anchor:"boat",  cue:"Un glide: parti da /o/ e scivola verso /ʊ/. Labbra arrotondate e in movimento."},
 };
+// Una parola, una categoria: quella della vocale della sillaba accentata.
+// Verificate contro cmudict (tests/fixtures/pron.json, vedi tools/gen-pron.js).
 const WORDS={
-  "i":["we","me","he","be","she","see","need","really","mean","very","people","only","please","even","sorry","any","these","feel","leave","keep","money","believe","every","three","meet","family","many","worry","baby","idea"],
-  "ɪ":["it","is","in","this","with","if","him","think","will","did","his","been","thing","give","little","into","kill","still","live","big","kid","listen","which","miss","enough","minute","morning","bring","sit","bit"],
-  "eɪ":["they","say","take","okay","make","way","day","wait","great","maybe","away","name","always","place","stay","play","made","late","came","today","same","change","face","case","lady","pay","save","crazy","game","late","rain"],
-  "ɛ":["get","well","let","yes","when","tell","them","then","never","said","help","again","friend","better","everything","ever","hello","remember","left","head","else","next","went","dead","many","end","best","together","already","ready"],
-  "æ":["that","have","can","at","as","back","had","man","thank","happen","ask","after","than","last","hand","dad","bad","family","matter","actually","happy","laugh","stand","plan","exactly","chance","answer","pass","dance","fact"],
-  "ə":["the","about","even","happen","again","away","around","listen","today","another","woman","open","idea","problem","tomorrow","tonight","second","alone","ago","suppose","police","person","moment","reason","afraid","against","husband","children","pencil","banana"],
-  "ʌ":["some","love","because","much","other","nothing","must","won","money","done","run","mother","enough","son","brother","once","such","until","young","month","stuff","under","shut","cut","gun","numb","fun","trust","just","come"],
-  "ɑ":["not","want","got","stop","god","lot","father","job","watch","mom","problem","doctor","probably","body","promise","follow","shot","drop","hot","top","possible","cop","hospital","honor","knock","rock","lock","calm","box","shop"],
-  "u":["you","to","do","who","too","two","use","new","move","through","room","knew","school","soon","few","true","lose","shoot","cool","truth","stupid","food","movie","rule","fool","dude","absolutely","group","blue","juice"],
-  "ʊ":["look","good","would","could","should","put","woman","took","book","pull","full","push","cook","foot","wood","bullet","hook","sugar","wolf","stood","bull","cookie","fulfill","fully","childhood","bush","footstep","bully","hood","crook"],
-  "oʊ":["go","no","know","so","okay","only","over","home","those","told","old","show","hello","own","hold","open","close","hope","most","both","also","whole","phone","alone","suppose","moment","follow","slow","road","coat"],
-  "ɔ":["on","all","talk","call","off","long","thought","always","wrong","saw","already","also","walk","gone","lost","water","daughter","dog","cause","almost","office","brought","fall","along","small","boss","alright","song","strong","offer"],
+  "i":["we","me","he","be","she","see","need","mean","people","please","even","these","feel","leave","keep","believe","three","meet","idea","police","reason","week","eat","sea","easy","dream","team","street","green","deep"],
+  "ɪ":["it","is","this","with","if","him","think","will","did","his","been","thing","give","little","into","kill","still","big","kid","listen","which","miss","minute","bring","sit","bit","really","children","fish","rich"],
+  "eɪ":["they","say","take","okay","make","way","day","wait","great","maybe","away","name","place","stay","play","made","late","came","today","same","change","face","case","lady","pay","save","crazy","game","rain","baby"],
+  "ɛ":["get","well","let","yes","when","tell","never","said","help","again","friend","better","everything","ever","remember","left","head","dead","many","end","best","together","already","ready","very","any","every","second","pencil","against"],
+  "æ":["that","have","back","had","man","thank","happen","ask","after","last","hand","dad","bad","family","matter","actually","happy","laugh","stand","plan","exactly","chance","answer","pass","dance","fact","banana","map","hat","sad"],
+  "ʌ":["love","much","other","nothing","must","won","money","done","run","mother","enough","son","brother","once","such","young","month","stuff","under","shut","cut","gun","numb","fun","trust","just","come","another","husband","sun"],
+  "ɑ":["want","got","stop","lot","father","job","watch","mom","doctor","probably","body","promise","follow","shot","drop","hot","top","possible","hospital","honor","rock","box","shop","god","problem","talk","call","water","daughter","dog"],
+  "u":["you","do","who","too","two","use","new","move","through","room","knew","school","soon","few","true","lose","shoot","cool","truth","stupid","food","movie","rule","fool","dude","absolutely","group","blue","juice","fruit"],
+  "ʊ":["look","good","would","could","should","put","woman","took","book","pull","full","push","cook","foot","wood","bullet","hook","sugar","wolf","stood","bull","cookie","fully","bush","footstep","bully","hood","crook","wool","pudding"],
+  "oʊ":["go","no","know","so","only","over","home","those","told","old","show","hello","own","hold","open","close","hope","most","both","whole","phone","alone","suppose","moment","slow","road","coat","ago","snow","cold"],
 };
+// Parole con sillaba debole vera, per il futuro esercizio sullo schwa (TASK-22):
+// NON alimentano la griglia, che della vocale accentata vive.
+const SCHWA_WORDS=["about","around","banana","tomorrow","police","suppose","again","against","woman","children","moment","second","problem","offer","camera","family"];
 const PAIRS={
   "i|ɪ":{name:"GREEN TEA vs SILVER PIN (/i/ vs /ɪ/)",pairs:[["beat","bit"],["sheep","ship"],["leave","live"],["seat","sit"],["feet","fit"],["deep","dip"],["cheek","chick"],["seek","sick"],["peak","pick"],["eat","it"]]},
   "u|ʊ":{name:"BLUE MOON vs WOODEN HOOK (/u/ vs /ʊ/)",pairs:[["boot","book"],["food","foot"],["pool","pull"],["fool","full"],["Luke","look"],["stool","stood"],["shoot","shook"],["cooed","could"]]},

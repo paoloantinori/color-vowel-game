@@ -29,16 +29,16 @@ test("WORDS: ogni lista ha parole e ogni parola e' risolvibile a una vocale", ()
   }
 });
 
-test("WORDS: nessuna parola ripetuta dentro la stessa lista", { todo: 'violato oggi: "late" compare due volte nella lista eɪ; il fix tocca le liste di parole, fuori dal perimetro di TASK-7' }, () => {
+test("WORDS: nessuna parola ripetuta dentro la stessa lista", () => {
   const { game } = loadGame();
   for (const ipa of Object.keys(game.WORDS)) {
-    const words = game.WORDS[ipa].map((w) => w.toLowerCase()); // l'SRS keys in minuscolo: i doppioni vanno cercati cosi'
+    const words = game.WORDS[ipa].map((w) => w.toLowerCase()); // l'SRS usa chiavi in minuscolo: i doppioni vanno cercati cosi'
     const dup = words.filter((w, i) => words.indexOf(w) !== i);
     assert.deepEqual([...dup], [], `duplicati in ${ipa}`);
   }
 });
 
-test("WORDS: ogni parola sta in una sola lista (la sillaba accentata decide)", { todo: "violato oggi da 24 parole presenti in due liste: e' TASK-3, che riassegna le parole ambigue" }, () => {
+test("WORDS: ogni parola sta in una sola lista (la sillaba accentata decide)", () => {
   const { game } = loadGame();
   const seen = new Map();
   for (const ipa of Object.keys(game.WORDS)) {

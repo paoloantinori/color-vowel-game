@@ -66,7 +66,7 @@ function loadGame(seed) {
   const ctx = vm.createContext(sandbox);
   const exportHook = `
 ;globalThis.__cvg = {
-  VOWELS, WORDS, PAIRS, EXTRA_IPA, SRS_DAYS, SESSION_LEN,
+  VOWELS, WORDS, PAIRS, EXTRA_IPA, SRS_DAYS, SESSION_LEN, NEW_WORDS_CAP, FIRST_CONTACT_MAX,
   S, srsGet, srsAnswer, isDue, buildSession, shuffle, vOf,
 };`;
   vm.runInContext(m[1] + exportHook, ctx, { filename: "index.html#script" });

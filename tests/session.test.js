@@ -47,8 +47,8 @@ test("TASK-1 blocco iniziale di una vocale nuova: al massimo 5 parole, poi un'al
   const fresh = game.S.settings.targets[0]; // con stato vuoto la prima vocale obiettivo e' nuova
   let leading = 0;
   while (leading < items.length && items[leading].ipa === fresh) leading++;
-  assert.ok(leading <= 5, `il blocco iniziale di ${fresh} e' lungo ${leading}, non al massimo 5`);
-  assert.ok(items.length < 6 || items[5].ipa !== fresh, `subito dopo il blocco arriva un'altra vocale, non ancora ${fresh}`);
+  assert.ok(leading <= game.FIRST_CONTACT_MAX, `il blocco iniziale di ${fresh} e' lungo ${leading}, non al massimo ${game.FIRST_CONTACT_MAX}`);
+  assert.ok(items.length <= game.FIRST_CONTACT_MAX || items[game.FIRST_CONTACT_MAX].ipa !== fresh, `subito dopo il blocco arriva un'altra vocale, non ancora ${fresh}`);
 });
 
 test("TASK-1 con ripassi in scadenza: tetto alle parole mai viste e precedenza ai ripassi", () => {
@@ -60,7 +60,7 @@ test("TASK-1 con ripassi in scadenza: tetto alle parole mai viste e precedenza a
   const reviewsIn = reviews.filter((w) => inSession.has(w.toLowerCase())).length;
   const neverSeen = items.filter((x) => !game.srsGet(x.word)).length;
   assert.ok(reviewsIn >= 7, `solo ${reviewsIn} ripassi in scadenza su ${items.length} item: devono avere la precedenza`);
-  assert.ok(neverSeen <= 7, `${neverSeen} parole mai viste: quando ci sono ripassi il tetto e' 7`);
+  assert.ok(neverSeen <= game.NEW_WORDS_CAP, `${neverSeen} parole mai viste: quando ci sono ripassi il tetto e' ${game.NEW_WORDS_CAP}`);
 });
 
 // ---- TASK-2: finale di sessione, parola duplicata e parola scartata ----
@@ -99,4 +99,19 @@ test("TASK-2 la lunghezza resta SESSION_LEN quando le parole bastano", () => {
   task2State(game);
   const items = game.buildSession();
   assert.equal(items.length, game.SESSION_LEN);
+});
+
+test("TASK-2 regressione: un doppione dentro una lista non entra due volte in sessione", () => {
+  // la lista eɪ contiene "late" due volte (difetto noto, fuori perimetro):
+  // se sono le uniche in scadenza, il blocco di primo contatto le prenderebbe
+  // entrambe. Il pool della sessione deduplica per parola.
+  const { game } = loadGame();
+  game.S.settings.targets = ["eɪ"];
+  for (const w of game.WORDS["eɪ"]) {
+    if (w !== "late") seen(game, w, { lv: 2, dueIn: DAY, seen: 3 });
+  }
+  const items = game.buildSession();
+  const words = [...items.map((x) => x.word)];
+  assert.equal(words.filter((w) => w === "late").length, 1, '"late" entra una volta sola');
+  assert.deepEqual(words.filter((w, i) => words.indexOf(w) !== i), [], "nessun doppione");
 });

@@ -6,6 +6,9 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { loadGame } = require("./harness.js");
 
+// Copia di vOf (index.html) senza il fallback silenzioso su "ə": qui serve
+// distinguere "risolta" da "sconosciuta". Tienila allineata a vOf: il test
+// "nota a vOf" le incrocia per accorgersi se divergono.
 function wordToVowel(game, word) {
   const w = word.toLowerCase();
   for (const ipa of Object.keys(game.WORDS)) {
@@ -65,7 +68,9 @@ test("PAIRS: ogni parola di ogni coppia e' nota a vOf (liste o EXTRA_IPA)", () =
   for (const key of Object.keys(game.PAIRS)) {
     for (const p of game.PAIRS[key].pairs) {
       for (const w of p) {
-        assert.ok(wordToVowel(game, w), `"${w}" del contrasto ${key} non risolve a nessuna vocale`);
+        const v = wordToVowel(game, w);
+        assert.ok(v, `"${w}" del contrasto ${key} non risolve a nessuna vocale`);
+        assert.equal(game.vOf(w), v, `vOf e wordToVowel divergono su "${w}": allineare la copia in data.test.js`);
       }
     }
   }

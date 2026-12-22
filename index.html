@@ -348,7 +348,8 @@ function goHome(){renderChips();renderLadder();renderWeekChip();showView("v-home
 
 // ================= TRAINING =================
 let queue=[],qIdx=0,sess=null;
-const NEW_WORDS_CAP=7;// parole mai viste per sessione quando esistono ripassi con cui riempirla
+const NEW_WORDS_CAP=7;// parole mai viste per sessione quando il resto basta a chiuderla
+const FIRST_CONTACT_MAX=5;// parole della vocale nuova che aprono la sessione
 function srsSeen(w){const e=srsGet(w);return e?e.seen:0;}
 function countNeverSeen(items){return items.filter(x=>!srsGet(x.word)).length;}
 // aggiunge a items fino a n pezzi saltando le parole gia' prese
@@ -361,6 +362,7 @@ function addItems(items,taken,src,n){
   }
 }
 // ripassi prima: livello basso, poi scadenza piu' vecchia; i pari merito arrivano gia' rimescolati
+// (precondizione: ogni parola ha gia' una voce SRS, il chiamante filtra prima)
 function dueSort(items){
   return items.sort((a,b)=>{
     const ea=srsGet(a.word),eb=srsGet(b.word);
@@ -381,30 +383,31 @@ function interleaveByVowel(items,deferIpa){
 function firstFreshVowel(){
   return S.settings.targets.find(ipa=>!S.vowels[ipa]||S.vowels[ipa].att<3)||null;
 }
-// primo contatto con una vocale nuova: massimo 5 parole sue aprono la sessione
-function firstContactBlock(due){
-  const f=firstFreshVowel();
-  return f?shuffle(due.filter(x=>x.ipa===f)).slice(0,5):[];
+// primo contatto con una vocale nuova: massimo FIRST_CONTACT_MAX parole sue aprono la sessione
+function firstContactBlock(due,f){
+  return f?shuffle(due.filter(x=>x.ipa===f)).slice(0,FIRST_CONTACT_MAX):[];
 }
 function buildSession(){
   const targets=S.settings.targets;
   const all=[];
-  for(const ipa of targets)for(const w of WORDS[ipa])all.push({word:w,ipa});
+  const known=new Set();// difende dai doppioni dentro le liste (eɪ ha "late" due volte): vince la prima occorrenza, come vOf
+  for(const ipa of targets)for(const w of WORDS[ipa]){if(known.has(w))continue;known.add(w);all.push({word:w,ipa});}
   const due=all.filter(x=>isDue(x.word));
   const later=shuffle(all.filter(x=>!isDue(x.word)));
   const reviews=dueSort(shuffle(due.filter(x=>srsGet(x.word))));
   const neverSeen=shuffle(due.filter(x=>!srsGet(x.word)));
   const f=firstFreshVowel();
-  const block=firstContactBlock(due);
+  const block=firstContactBlock(due,f);
   const taken=new Set(block.map(x=>x.word));
   const rest=[];
-  addItems(rest,taken,reviews,SESSION_LEN-block.length);
-  // tetto alle mai viste solo se ripassi o materiale non dovuto possono chiudere la sessione
-  const fillers=rest.length>0||later.length>0;
-  const quota=fillers?Math.max(0,NEW_WORDS_CAP-countNeverSeen(block)):SESSION_LEN;
-  addItems(rest,taken,neverSeen,Math.min(SESSION_LEN-block.length-rest.length,quota));
-  addItems(rest,taken,later,SESSION_LEN-block.length-rest.length);
-  addItems(rest,taken,neverSeen,SESSION_LEN-block.length-rest.length);
+  const room=()=>SESSION_LEN-block.length-rest.length;
+  addItems(rest,taken,reviews,room());
+  // tetto alle mai viste quando ripassi e materiale non dovuto bastano a chiudere la sessione;
+  // se non bastano, la sessione piena prevale sul tetto
+  const canClose=rest.length+later.length>=SESSION_LEN-block.length;
+  const quota=canClose?Math.max(0,NEW_WORDS_CAP-countNeverSeen(block)):SESSION_LEN;
+  addItems(rest,taken,neverSeen,Math.min(room(),quota));
+  addItems(rest,taken,later,room());
   let items=block.concat(interleaveByVowel(rest,f));
   return endOnAWin(items);
 }

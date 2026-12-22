@@ -28,7 +28,6 @@ test("risposte corrette ripetute: il livello sale e si ferma al massimo", () => 
 test("risposta sbagliata: scende di due livelli e torna subito (livello 0 = oggi)", () => {
   const { game } = loadGame();
   for (let i = 0; i < 4; i++) game.srsAnswer("dog", true); // lv 4
-  const before = Date.now();
   game.srsAnswer("dog", false);
   const e = game.srsGet("dog");
   assert.equal(e.lv, 2);
@@ -36,7 +35,6 @@ test("risposta sbagliata: scende di due livelli e torna subito (livello 0 = oggi
   game.srsAnswer("dog", false); // scende ancora ma non sotto 0
   assert.equal(game.srsGet("dog").lv, 0);
   assert.ok(game.srsGet("dog").due <= Date.now());
-  assert.ok(before <= Date.now());
   assert.ok(game.isDue("dog")); // sbagliata: riveduta subito
 });
 

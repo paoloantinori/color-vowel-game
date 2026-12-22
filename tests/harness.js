@@ -80,7 +80,8 @@ function loadGame(seed) {
   stopAll: typeof stopAll !== "undefined" ? stopAll : undefined,
   touchDay: typeof touchDay !== "undefined" ? touchDay : undefined,
   todayStr: typeof todayStr !== "undefined" ? todayStr : undefined,
-  startTraining, answer, advanceTrain, closeModal, endPairs, renderWeekChip,
+  startTraining, answer, closeModal, endPairs, renderWeekChip,
+  advanceTrain: typeof advanceTrain !== "undefined" ? advanceTrain : undefined,
   // binding riassegnati: esposti come getter
   get queue(){return queue;}, get qIdx(){return qIdx;}, get sess(){return sess;},
   get pSess(){return pSess;}, set pSess(v){pSess=v;},

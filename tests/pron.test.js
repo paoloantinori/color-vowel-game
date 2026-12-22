@@ -50,3 +50,53 @@ test("TASK-3 le SCHWA_WORDS hanno davvero una sillaba debole", () => {
     assert.ok(entry[0].some((p) => /[A-Z]{2}0$/.test(p)), `"${w}" non ha sillabe deboli`);
   }
 });
+
+// ---- TASK-5: coppie minime verificate sulle sequenze ARPAbet ----
+
+test("TASK-5 ogni coppia differisce SOLO per la vocale accentata (cmudict)", () => {
+  const { game } = loadGame();
+  for (const key of Object.keys(game.PAIRS)) {
+    const [catA, catB] = key.split("|");
+    for (const [wa, wb] of game.PAIRS[key].pairs) {
+      const pa = PRON[wa.toLowerCase()][0], pb = PRON[wb.toLowerCase()][0];
+      assert.ok(pa && pb, `"${wa}"/"${wb}" senza pronuncia in pron.json`);
+      assert.equal(pa.length, pb.length, `"${wa}" [${pa}] e "${wb}" [${pb}] hanno lunghezze diverse`);
+      const diffs = [];
+      for (let i = 0; i < pa.length; i++) if (pa[i] !== pb[i]) diffs.push(i);
+      assert.equal(diffs.length, 1, `"${wa}" [${pa}] e "${wb}" [${pb}] differiscono in ${diffs.length} posizioni, non solo nella vocale`);
+      const i = diffs[0];
+      assert.ok(/[12]$/.test(pa[i]) && /[12]$/.test(pb[i]), `"${wa}" [${pa}] e "${wb}" [${pb}] differiscono fuori dalla vocale accentata`);
+      assert.equal(MAP[pa[i].replace(/[0-9]/g, "")], catA, `"${wa}" non e' ${catA}`);
+      assert.equal(MAP[pb[i].replace(/[0-9]/g, "")], catB, `"${wb}" non e' ${catB}`);
+    }
+  }
+});
+
+test("TASK-5 il contrasto /ɑ/-/ɔ/ non esiste, /æ/-/ʌ/ c'e' con almeno 10 coppie", () => {
+  const { game } = loadGame();
+  assert.equal(game.PAIRS["ɑ|ɔ"], undefined);
+  const ae = game.PAIRS["æ|ʌ"];
+  assert.ok(ae, "manca il contrasto /æ/-/ʌ/");
+  assert.ok(ae.pairs.length >= 10, `æ|ʌ ha solo ${ae.pairs.length} coppie`);
+});
+
+test("TASK-5 ogni parola delle coppie risolve con vOf, senza fallback schwa", () => {
+  const { game } = loadGame();
+  for (const key of Object.keys(game.PAIRS)) {
+    for (const p of game.PAIRS[key].pairs) {
+      for (const w of p) {
+        const v = game.vOf(w);
+        assert.ok(v, `"${w}" non risolve a nessuna categoria: vOf non deve avere fallback`);
+      }
+    }
+  }
+});
+
+test("TASK-5 il numero di prove e' min(PAIRS_TRIALS, coppie) per ogni contrasto", () => {
+  const { game } = loadGame();
+  for (const key of Object.keys(game.PAIRS)) {
+    const n = Math.min(game.PAIRS_TRIALS, game.PAIRS[key].pairs.length);
+    assert.ok(n >= 8, `${key}: ${n} prove sono troppo poche per una sessione`);
+    assert.ok(n <= game.PAIRS_TRIALS);
+  }
+});

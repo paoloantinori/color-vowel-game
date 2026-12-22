@@ -77,7 +77,7 @@ test("PAIRS: ogni parola di ogni coppia e' nota a vOf (liste o EXTRA_IPA)", () =
   }
 });
 
-test("PAIRS: le due parole di una coppia hanno le due vocali del contrasto", { todo: "violato oggi da gun/gone e bus/boss nel contrasto ʌ|ɑ (gone e boss sono ɔ): TASK-5 ricostruisce le coppie" }, () => {
+test("PAIRS: le due parole di una coppia hanno le due vocali del contrasto", () => {
   const { game } = loadGame();
   for (const key of Object.keys(game.PAIRS)) {
     const [a, b] = key.split("|");

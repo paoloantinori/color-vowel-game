@@ -67,6 +67,7 @@ function loadGame(seed) {
   const exportHook = `
 ;globalThis.__cvg = {
   VOWELS, WORDS, PAIRS, EXTRA_IPA, SRS_DAYS, SESSION_LEN,
+  PAIRS_TRIALS: typeof PAIRS_TRIALS !== "undefined" ? PAIRS_TRIALS : undefined,
   SCHWA_WORDS: typeof SCHWA_WORDS !== "undefined" ? SCHWA_WORDS : undefined,
   NEW_WORDS_CAP: typeof NEW_WORDS_CAP !== "undefined" ? NEW_WORDS_CAP : undefined,
   FIRST_CONTACT_MAX: typeof FIRST_CONTACT_MAX !== "undefined" ? FIRST_CONTACT_MAX : undefined,

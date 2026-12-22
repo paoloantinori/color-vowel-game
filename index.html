@@ -137,7 +137,7 @@ a{color:var(--accent)}
   <!-- PAIRS SETUP -->
   <div class="view" id="v-pairs-setup">
     <h2>Coppie minime — le difficoltà specifiche italiano → inglese</h2>
-    <p style="font-size:.85rem;color:var(--muted);line-height:1.5">Scegli un contrasto. All'inizio ascolti entrambe le parole etichettate, poi fai 10 prove: quale parola hai sentito, o stessa vocale / vocali diverse.</p>
+    <p style="font-size:.85rem;color:var(--muted);line-height:1.5">Scegli un contrasto. All'inizio ascolti entrambe le parole etichettate, poi fai le prove: quale parola hai sentito, o stessa vocale / vocali diverse.</p>
     <div class="chips" id="contrastChips" style="margin:.8rem 0"></div>
     <button class="btn primary" id="pairsStart" onclick="startPairs()" disabled>Inizia (10 prove)</button>
     <div class="label">Storia per contrasto</div>
@@ -210,12 +210,16 @@ const WORDS={
 // Parole con sillaba debole vera, per il futuro esercizio sullo schwa (TASK-22):
 // NON alimentano la griglia, che della vocale accentata vive.
 const SCHWA_WORDS=["about","around","banana","tomorrow","police","suppose","again","against","woman","children","moment","second","problem","offer","camera","family"];
+// Coppie minime vere: la stessa sequenza ARPAbet tranne la vocale accentata
+// (verificate contro cmudict, vedi tools/check-pairs.js e tests/pron.test.js).
+// /ɑ/-/ɔ/ non esiste piu' come contrasto (decision-2); /æ/-/ʌ/ e' nuovo.
+const PAIRS_TRIALS=10;
 const PAIRS={
-  "i|ɪ":{name:"GREEN TEA vs SILVER PIN (/i/ vs /ɪ/)",pairs:[["beat","bit"],["sheep","ship"],["leave","live"],["seat","sit"],["feet","fit"],["deep","dip"],["cheek","chick"],["seek","sick"],["peak","pick"],["eat","it"]]},
-  "u|ʊ":{name:"BLUE MOON vs WOODEN HOOK (/u/ vs /ʊ/)",pairs:[["boot","book"],["food","foot"],["pool","pull"],["fool","full"],["Luke","look"],["stool","stood"],["shoot","shook"],["cooed","could"]]},
-  "ɛ|æ":{name:"RED PEPPER vs BLACK CAT (/ɛ/ vs /æ/)",pairs:[["bet","bat"],["bed","bad"],["set","sat"],["send","sand"],["met","mat"],["said","sad"],["beg","bag"],["pen","pan"]]},
-  "ʌ|ɑ":{name:"MUSTARD BIRD vs OLIVE SOCK (/ʌ/ vs /ɑ/)",pairs:[["cut","cot"],["luck","lock"],["duck","dock"],["cup","cop"],["gun","gone"],["bus","boss"],["mum","mom"],["hut","hot"]]},
-  "ɑ|ɔ":{name:"OLIVE SOCK vs AQUA PAJAMAS (/ɑ/ vs /ɔ/)",pairs:[["cot","caught"],["collar","caller"],["don","dawn"],["stock","stalk"],["not","naught"],["nod","gnawed"],["pod","pawed"],["shot","bought"]]},
+  "i|ɪ":{name:"GREEN TEA vs SILVER PIN (/i/ vs /ɪ/)",pairs:[["beat","bit"],["sheep","ship"],["seat","sit"],["feet","fit"],["deep","dip"],["cheek","chick"],["seek","sick"],["peak","pick"],["eat","it"],["heat","hit"]]},
+  "u|ʊ":{name:"BLUE MOON vs WOODEN HOOK (/u/ vs /ʊ/)",pairs:[["pool","pull"],["fool","full"],["Luke","look"],["cooed","could"],["wooed","wood"],["suit","soot"],["who'd","hood"],["nuke","nook"]]},
+  "ɛ|æ":{name:"RED PEPPER vs BLACK CAT (/ɛ/ vs /æ/)",pairs:[["bet","bat"],["bed","bad"],["set","sat"],["send","sand"],["met","mat"],["said","sad"],["beg","bag"],["pen","pan"],["ten","tan"],["head","had"],["dead","dad"]]},
+  "ʌ|ɑ":{name:"MUSTARD CUP vs OLIVE SOCK (/ʌ/ vs /ɑ/-/ɔ/)",pairs:[["cut","cot"],["luck","lock"],["duck","dock"],["cup","cop"],["gun","gone"],["bus","boss"],["mum","mom"],["hut","hot"],["done","don"],["shut","shot"]]},
+  "æ|ʌ":{name:"BLACK CAT vs MUSTARD CUP (/æ/ vs /ʌ/)",pairs:[["cat","cut"],["hat","hut"],["bat","but"],["cap","cup"],["back","buck"],["pack","puck"],["mad","mud"],["rag","rug"],["bad","bud"],["fan","fun"],["ham","hum"],["match","much"]]},
 };
 const SRS_DAYS=[0,1,3,7,14,30];
 const SESSION_LEN=14;
@@ -615,6 +619,7 @@ function renderPairsSetup(){
     box.appendChild(el);
   }
   $("pairsStart").disabled=!selContrast;
+  $("pairsStart").textContent=selContrast?`Inizia (${Math.min(PAIRS_TRIALS,PAIRS[selContrast].pairs.length)} prove)`:"Inizia";
   const lad=$("pairsLadder");lad.innerHTML="";
   for(const key of Object.keys(PAIRS)){
     const st=S.pairs[key]||{att:0,ok:0};
@@ -626,7 +631,7 @@ function renderPairsSetup(){
 function startPairs(){
   if(!selContrast)return;
   const conf=PAIRS[selContrast];
-  pQueue=shuffle(conf.pairs.slice()).slice(0,10).map(p=>({a:p[0],b:p[1],key:selContrast}));
+  pQueue=shuffle(conf.pairs.slice()).slice(0,PAIRS_TRIALS).map(p=>({a:p[0],b:p[1],key:selContrast}));
   pIdx=0;pSess={att:0,ok:0};
   showView("v-pairs");
   // exposure: hear both words labeled before testing (ladder: exposure -> discrimination)
@@ -645,25 +650,25 @@ function startPairs(){
     $("pairsFb").textContent=`"${first.b}" = ${VOWELS[iB].color} (${iB})`;speak(first.b);};
   speak(first.a);setTimeout(()=>speak(first.b),1700);
 }
-// IPA for pair-only words absent from the main WORDS lists
+// IPA per le parole che servono solo alle coppie minime e non stanno nelle liste
 const EXTRA_IPA={
-  "beat":"i","bit":"ɪ","sheep":"i","ship":"ɪ","leave":"i","live":"ɪ","seat":"i","sit":"ɪ","feet":"i","fit":"ɪ",
-  "deep":"i","dip":"ɪ","cheek":"i","chick":"ɪ","seek":"i","sick":"ɪ","peak":"i","pick":"ɪ","eat":"i","it":"ɪ",
-  "boot":"u","book":"ʊ","food":"u","foot":"ʊ","pool":"u","pull":"ʊ","fool":"u","full":"ʊ","Luke":"u","look":"ʊ",
-  "stool":"u","stood":"ʊ","shoot":"u","shook":"ʊ","cooed":"u","could":"ʊ",
-  "bet":"ɛ","bat":"æ","bed":"ɛ","bad":"æ","set":"ɛ","sat":"æ","send":"ɛ","sand":"æ","met":"ɛ","mat":"æ",
-  "said":"ɛ","sad":"æ","beg":"ɛ","bag":"æ","pen":"ɛ","pan":"æ",
-  "cut":"ʌ","cot":"ɑ","luck":"ʌ","lock":"ɑ","duck":"ʌ","dock":"ɑ","cup":"ʌ","cop":"ɑ","gun":"ʌ","gone":"ɔ",
-  "bus":"ʌ","boss":"ɔ","mum":"ʌ","mom":"ɑ","hut":"ʌ","hot":"ɑ",
-  "collar":"ɑ","caller":"ɔ","don":"ɑ","dawn":"ɔ","stock":"ɑ","stalk":"ɔ","not":"ɑ","naught":"ɔ",
-  "nod":"ɑ","gnawed":"ɔ","pod":"ɑ","pawed":"ɔ","caught":"ɔ","bought":"ɔ"
+  "beat":"i","bit":"ɪ","sheep":"i","ship":"ɪ","seat":"i","sit":"ɪ","feet":"i","fit":"ɪ",
+  "deep":"i","dip":"ɪ","cheek":"i","chick":"ɪ","seek":"i","sick":"ɪ","peak":"i","pick":"ɪ","heat":"i","hit":"ɪ",
+  "pool":"u","pull":"ʊ","fool":"u","full":"ʊ","Luke":"u","cooed":"u","could":"ʊ",
+  "wooed":"u","suit":"u","soot":"ʊ","who'd":"u","hood":"ʊ","nuke":"u","nook":"ʊ",
+  "bet":"ɛ","bat":"æ","bed":"ɛ","set":"ɛ","sat":"æ","send":"ɛ","sand":"æ","met":"ɛ","mat":"æ",
+  "said":"ɛ","sad":"æ","beg":"ɛ","bag":"æ","pen":"ɛ","pan":"æ","ten":"ɛ","tan":"æ","head":"ɛ","had":"æ","dead":"ɛ",
+  "duck":"ʌ","dock":"ɑ","cop":"ɑ","gone":"ɑ","bus":"ʌ","boss":"ɑ","mum":"ʌ","don":"ɑ",
+  "cot":"ɑ","luck":"ʌ","lock":"ɑ","cup":"ʌ","cap":"æ",
+  "cat":"æ","hut":"ʌ","but":"ʌ","buck":"ʌ","pack":"æ","puck":"ʌ","mad":"æ","mud":"ʌ",
+  "rag":"æ","rug":"ʌ","bud":"ʌ","fan":"æ","ham":"æ","hum":"ʌ","match":"æ","much":"ʌ"
 };
+//_categoria di una parola: lista WORDS o EXTRA_IPA, niente fallback silenzioso
+//(una parola sconosciuta deve rompere i test, non diventare schwa)
 function vOf(word){
   const w=word.toLowerCase();
   for(const ipa of Object.keys(WORDS))if(WORDS[ipa].some(x=>x.toLowerCase()===w))return ipa;
-  if(EXTRA_IPA[word])return EXTRA_IPA[word];
-  if(EXTRA_IPA[w])return EXTRA_IPA[w];
-  return "ə";
+  return EXTRA_IPA[word]||EXTRA_IPA[w]||null;
 }
 function renderPairsItem(){
   if(pIdx>=pQueue.length)return endPairs();
@@ -681,7 +686,13 @@ function renderPairsItem(){
     bws[0].onclick=()=>pairsAnswer("a");bws[1].onclick=()=>pairsAnswer("b");
   }else{
     it.sub="same";it.same=Math.random()<0.5;
-    it.w1=it.a;it.w2=it.same?it.a:it.b;
+    // "stessa vocale" con due parole DIVERSE della stessa categoria:
+    // lo stesso identico audio si risolve per uguaglianza acustica, non di categoria
+    if(it.same){
+      const base=Math.random()<0.5?it.a:it.b;
+      const pool=WORDS[vOf(base)].filter(w=>w!==base);
+      it.w1=base;it.w2=pool[Math.floor(Math.random()*pool.length)];
+    }else{it.w1=it.a;it.w2=it.b;}
     $("pairsPrompt").textContent=`Stessa vocale o vocali diverse? (${pIdx+1}/${pQueue.length})`;
     speak(it.w1);setTimeout(()=>speak(it.w2),1700);
     $("pairsBody").innerHTML=`<div class="word-display" style="cursor:pointer;font-size:1.4rem" onclick="replayPairs()">🔊 riascolta</div>

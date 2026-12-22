@@ -78,7 +78,8 @@ test("TASK-2 nessuna parola due volte alla costruzione della sessione", () => {
   const { game } = loadGame();
   task2State(game);
   const items = game.buildSession();
-  const words = items.map((x) => x.word);
+  // spread: gli array tornati dalla sandbox vm hanno un prototipo di un altro realm
+  const words = [...items.map((x) => x.word)];
   const dup = words.filter((w, i) => words.indexOf(w) !== i);
   assert.deepEqual(dup, [], `parole duplicate: ${dup.join(",")}`);
 });

@@ -406,12 +406,13 @@ function buildSession(){
   addItems(rest,taken,later,SESSION_LEN-block.length-rest.length);
   addItems(rest,taken,neverSeen,SESSION_LEN-block.length-rest.length);
   let items=block.concat(interleaveByVowel(rest,f));
-  // end on a win: most-practiced word goes last
-  const tail=items.splice(items.length-1,1);
-  items.push(...tail);
-  const practiced=items.slice().sort((a,b)=>srsSeen(b.word)-srsSeen(a.word));
-  items[items.length-1]=practiced[0];
-  return items;
+  return endOnAWin(items);
+}
+// chiusura piacevole: la parola piu' praticata viene SPOSTATA in fondo, non copiata
+function endOnAWin(items){
+  if(items.length<2)return items;
+  const winner=items.slice().sort((a,b)=>srsSeen(b.word)-srsSeen(a.word))[0];
+  return [...items.filter(x=>x!==winner),winner];
 }
 function startTraining(){
   queue=buildSession();qIdx=0;

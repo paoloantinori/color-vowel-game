@@ -6,6 +6,9 @@ const assert = require("node:assert/strict");
 const { loadGame } = require("./harness.js");
 
 const tick = () => new Promise((r) => setTimeout(r, 0)); // il fetch del manifest e' async
+// NB: senza audio/ questi test FALLISCONO, non saltano: e' l'evidenza di merge
+// (il parlato da file e' una feature di questo branch). audio.test.js invece
+// salta perche' verifica solo l'integrita' dei file.
 
 test("TASK-13 una parola del manifest suona dal file, non dalla sintesi", async () => {
   const { game, sandbox } = loadGame();

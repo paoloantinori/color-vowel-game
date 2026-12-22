@@ -132,7 +132,9 @@ def download(browser, manifest):
     todo = [h for h in hashes if not os.path.exists(os.path.join(SA, h + ".mp3"))]
     total = sum(os.path.getsize(os.path.join(SA, f)) for f in os.listdir(SA))
     print(f"file da scaricare: {len(todo)} (gia' presenti: {len(hashes) - len(todo)})")
-    ctx = browser.new_context()
+    ctx = browser.new_context(user_agent=(
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"))
     page = ctx.new_page()
     stopped = False
     for i, h in enumerate(todo):
@@ -198,6 +200,15 @@ def main():
         manifest = build_manifest(harvest, cmu)
         stopped, total = download(browser, manifest)
         browser.close()
+    # se lo scarico si e' fermato, il manifest non deve citare file mai scaricati
+    for w in list(manifest["words"].keys()):
+        manifest["words"][w]["variants"] = [
+            v for v in manifest["words"][w]["variants"]
+            if os.path.exists(os.path.join(AUDIO, v["file"]))]
+        if not manifest["words"][w]["variants"]:
+            del manifest["words"][w]
+        elif manifest["words"][w]["file"] not in [v["file"] for v in manifest["words"][w]["variants"]]:
+            manifest["words"][w]["file"] = manifest["words"][w]["variants"][0]["file"]
     os.makedirs(AUDIO, exist_ok=True)
     with open(MANIFEST, "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=1)

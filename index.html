@@ -52,6 +52,7 @@ h2{font-size:1rem;font-weight:600;margin:.2rem 0 .6rem}
 .vbtn .ipa{font-family:monospace;font-size:.72rem;color:var(--muted)}
 .vbtn .sw{width:24px;height:24px;border-radius:50%;border:1px solid #555}
 .feedback{text-align:center;margin:.9rem 0;font-size:1rem;min-height:2.6em}
+.srcBadge{text-align:center;font-size:.68rem;color:var(--muted);min-height:1em}
 .feedback.ok{color:var(--correct)}.feedback.no{color:var(--wrong)}
 .pbar{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
 .pbar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
@@ -138,7 +139,7 @@ a{color:var(--accent)}
     <div class="word-display" id="trainWord"></div>
     <div class="grid" id="trainGrid"></div>
     <div class="feedback" id="trainFb"></div>
-    <div class="srcBadge" style="text-align:center;font-size:.68rem;color:var(--muted);min-height:1em"></div>
+    <div class="srcBadge"></div>
     <div class="btnrow"><button class="btn primary" id="trainNext" style="display:none" onclick="advanceTrain()">Avanti ▸</button></div>
   </div>
 
@@ -162,7 +163,7 @@ a{color:var(--accent)}
     <div class="word-display" id="pairsPrompt" style="font-size:1.05rem;font-weight:400;color:var(--muted);min-height:64px"></div>
     <div id="pairsBody"></div>
     <div class="feedback" id="pairsFb"></div>
-    <div class="srcBadge" style="text-align:center;font-size:.68rem;color:var(--muted);min-height:1em"></div>
+    <div class="srcBadge"></div>
     <div class="btnrow"><button class="btn primary" id="pairsNext" style="display:none" onclick="advancePairs()">Avanti ▸</button></div>
   </div>
 
@@ -318,6 +319,9 @@ function renderWeekChip(){
     `attivi <strong>${(S.week.days||[]).length}</strong>/7 giorni`;
 }
 
+// ================= HELPERS (prima di tutto: speak li usa gia' qui sotto) =================
+const $=id=>document.getElementById(id);
+
 // ================= SPEECH E CAMPIONI REGISTRATI =================
 // Manifest dei campioni di Sounds American: caricato all'avvio con fetch.
 // Se manca (file://, cartella assente, offline prima installazione) l'app
@@ -333,18 +337,22 @@ let audioEl=null;
 let lastAudioSource="";
 const SRC_BADGE={rec:" ● registrato",syn:" ○ sintesi"};
 
-// la riserva in sintesi sceglie una voce buona, MAI una "novelty" di macOS
-const GOOD_VOICES=/samantha|ava |allison|susan|serena|zoe|kate|google us english|microsoft (aria|jenny|guy|zira|david)/i;
-const NOVELTY_VOICES=/albert|bad news|bells|boing|bubbles|cellos|jester|organ |trinoids|whisper|zarvox|bahh|bonk|duck |fred |grandma|ralph|sandy|shelley|wobble|giant|rocko|superstar|zuzz/i;
+// la riserva in sintesi sceglie una voce buona, MAI una "novelty" di macOS:
+// confini di parola, perche' i nomi reali sono esatti ("Ava", "Organ", "Fred")
+const GOOD_VOICES=/\b(samantha|ava|allison|susan|serena|zoe|kate)\b|google us english|microsoft (aria|jenny|guy|zira|david)/i;
+const NOVELTY_VOICES=/\b(albert|bad news|good news|bells|boing|bubbles|cellos|deranged|hysterical|jester|junior|organ|trinoids|whisper|zarvox|bahh|bonk|duck|fred|grandma|grandpa|princess|kathy|agnes|victoria|bruce|bottle|eddy|flo|reed|ralph|sandy|shelley|wobble|giant|rocko|superstar|zuzz)\b/i;
 let voice=null;
 function ensureVoice(){
   const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
-  const good=vs.find(v=>GOOD_VOICES.test(v.name));
-  voice=good||vs.find(v=>!NOVELTY_VOICES.test(v.name))||null;
+  // prima le en-US: e' pronuncia americana; le buone inglesi solo come riserva
+  const us=vs.filter(v=>/^en[-_]us/i.test(v.lang));
+  const pool=us.length?us:vs;
+  const good=pool.find(v=>GOOD_VOICES.test(v.name));
+  voice=good||pool.find(v=>!NOVELTY_VOICES.test(v.name))||null;
   const warn=$("voiceWarn");
   if(warn)warn.style.display=vs.length?"none":"";
 }
-speechSynthesis.onvoiceschanged=ensureVoice;
+speechSynthesis.onvoiceschanged=ensureVoice;ensureVoice();
 
 // speak(text) -> Promise che si risolve a fine audio: chi chiama non sa (e non
 // deve sapere) se la voce arriva da un file registrato o dalla sintesi.
@@ -361,12 +369,15 @@ function speak(text,rate){
     const entry=AUDIO_MANIFEST&&AUDIO_MANIFEST[String(text).toLowerCase()];
     if(entry&&typeof Audio!=="undefined"){
       lastAudioSource="rec";
+      try{speechSynthesis.cancel();}catch(e){}// spegni l'altro motore
       if(!audioEl)audioEl=new Audio();
       audioEl.onended=done;audioEl.onerror=done;
       audioEl.src=entry.file;
-      audioEl.play().catch(done);// autoplay negato: non bloccare il flusso
+      audioEl.play().catch(()=>{lastAudioSource="";done();});// autoplay negato: niente suono, niente bugia nel badge
     }else{
       lastAudioSource="syn";
+      if(!voice)ensureVoice();
+      if(audioEl){try{audioEl.pause();audioEl.currentTime=0;}catch(e){}}// spegni l'altro motore
       const u=new SpeechSynthesisUtterance(text);
       u.lang="en-US";u.rate=rate||0.85;if(voice)u.voice=voice;
       u.onend=done;u.onerror=done;
@@ -396,7 +407,6 @@ function stopAll(){
 }
 
 // ================= HELPERS =================
-const $=id=>document.getElementById(id);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function showView(id){
   document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));

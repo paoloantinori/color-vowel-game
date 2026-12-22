@@ -54,11 +54,11 @@ Object.defineProperty(window, 'speechSynthesis', {value: {
     setTimeout(() => { e.end = Date.now(); if (u.onend) u.onend(); }, 1800);
   }
 }});
-window.__plays = [];
 """
 
 PLAY_SPY = """
 (() => {
+  window.__plays = [];
   const origPlay = HTMLAudioElement.prototype.play;
   HTMLAudioElement.prototype.play = function(){
     window.__plays.push({src: this.getAttribute('src'), t: Date.now()});
@@ -122,7 +122,7 @@ def run_all(p, base):
         page.click("text=Coppie minime")
         page.click("#contrastChips .chip >> nth=0")
         page.click("#pairsStart")
-        page.wait_for_timeout(4200)  # due pronunce da 1800 ms in catena
+        page.wait_for_timeout(5000)  # due pronunce da 1800 ms in catena, margine per l'avvio freddo
         # la seconda parola puo' arrivare da sintesi O da file: timeline unica
         tl = page.evaluate("""() => {
           const a = window.__speakLog.map(e => ({w: e.text, start: e.start, end: e.end}));

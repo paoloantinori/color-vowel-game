@@ -10,9 +10,10 @@ const { loadGame } = require("./harness.js");
 
 const PRON = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "pron.json"), "utf8")).words;
 // ARPAbet -> 10 categorie: AA e AO insieme (decision-2), AH con stress 1/2 e' /ʌ/.
-// NOTA: questa mappa e' volutamente una copia di quella in tools/check-pairs.js:
-// il test e lo strumento di curatela restano indipendenti, cosi' un errore
-// in una non valida l'altra.
+// NOTA: questa mappa ARPAbet esiste in TRE copie volute e indipendenti:
+// tests/pron.test.js (qui), tools/check-pairs.js e tools/fetch-sounds-american.py
+// (VOWEL_MAP). Test, diagnostico e scaricatore restano indipendenti: un errore
+// in una copia non valida le altre. Se cambi qui, cambia anche le altre due.
 
 const MAP = { IY: "i", IH: "ɪ", EY: "eɪ", EH: "ɛ", AE: "æ", AH: "ʌ", UW: "u", UH: "ʊ", OW: "oʊ", AA: "ɑ", AO: "ɑ" };
 

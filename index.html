@@ -228,6 +228,7 @@ const SESSION_LEN=14;
 const SCHEMA=2;// versione dello stato; gli stati piu' vecchi passano da migrateV1
 const GRID_KEYS=["i","ɪ","eɪ","ɛ","æ","ʌ","ɑ","u","ʊ","oʊ"];// griglia v2: ɑ fonde /ɑ/-/ɔ/, lo schwa esce
 const DEFAULTS={showIpa:true,hardMode:false,prodEnabled:true,targets:GRID_KEYS.slice()};
+let MIGRATED=false;// load() lo alza quando ha convertito uno stato vecchio
 let S=load();
 function freshState(){
   return {v:SCHEMA,srs:{},vowels:{},pairs:{},settings:Object.assign({},DEFAULTS),week:{num:0,sessions:0,days:[]}};
@@ -263,7 +264,7 @@ function load(){
   s.settings=Object.assign({},DEFAULTS,s.settings||{});
   const t=(s.settings.targets||[]).map(x=>x==="ɔ"?"ɑ":x).filter(x=>GRID_KEYS.includes(x));
   s.settings.targets=[...new Set(t.length?t:GRID_KEYS)];
-  if(!s.v||s.v<SCHEMA)s=migrateV1(s);
+  if(!s.v||s.v<SCHEMA){s=migrateV1(s);MIGRATED=true;}
   return s;
 }
 function save(){localStorage.setItem("cvg1",JSON.stringify(S));}
@@ -797,6 +798,7 @@ async function toggleRec(){
 function playRec(){if(recAudio)new Audio(recAudio).play();}
 
 // ================= INIT =================
+if(MIGRATED)save();// lo stato migrato va persistuto subito: il salvataggio e l'esportazione vedono lo schema 2
 initSettings();renderChips();renderLadder();renderWeekChip();
 </script>
 </body>

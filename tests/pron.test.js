@@ -40,9 +40,26 @@ test("TASK-3 le frasi-ancora contengono la vocale della loro categoria", () => {
   const { game } = loadGame();
   for (const ipa of Object.keys(game.VOWELS)) {
     for (const w of game.VOWELS[ipa].color.split(" ")) {
+      // nella frase possono esserci parole atone ("of" in CUP of MUSTARD):
+      // la categoria la decide chi porta lo stress
+      const entry = PRON[w.toLowerCase()];
+      if (!stressedPhone(entry[0])) continue;
       assert.equal(category(w), ipa, `"${w}" della frase ${game.VOWELS[ipa].color} non e' ${ipa}`);
     }
     assert.equal(category(game.VOWELS[ipa].anchor), ipa, `l'ancora "${game.VOWELS[ipa].anchor}" non e' ${ipa}`);
+  }
+});
+
+test("correzioni revisione: really fuori da ɪ, thank fuori da æ", () => {
+  // really ha pronuncia variabile (Sounds American la registra sotto /i/);
+  // /æ/ davanti a /ŋ/ suona vicino a /eɪ/: meglio non usarla come stimolo
+  const { game } = loadGame();
+  assert.ok(!game.WORDS["ɪ"].includes("really"), "really non deve stare in ɪ");
+  assert.ok(!game.WORDS["æ"].includes("thank"), "thank non deve stare in æ");
+  for (const w of game.WORDS["æ"]) {
+    const phones = PRON[w][0];
+    const idx = phones.findIndex((p) => /AE[12]/.test(p));
+    assert.ok(!(idx >= 0 && /^[NG]K?$/.test(phones[idx + 1] || "")), `"${w}" ha /æ/ davanti a velare: suona /eɪ/`);
   }
 });
 

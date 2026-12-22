@@ -59,7 +59,7 @@ test("correzioni revisione: really fuori da ɪ, thank fuori da æ", () => {
   for (const w of game.WORDS["æ"]) {
     const phones = PRON[w][0];
     const idx = phones.findIndex((p) => /AE[12]/.test(p));
-    assert.ok(!(idx >= 0 && /^[NG]K?$/.test(phones[idx + 1] || "")), `"${w}" ha /æ/ davanti a velare: suona /eɪ/`);
+    assert.ok(!(idx >= 0 && /^(NG|G)K?$/.test(phones[idx + 1] || "")), `"${w}" ha /æ/ davanti a velare: suona /eɪ/`);
   }
 });
 

@@ -1,12 +1,13 @@
 ---
 id: TASK-13
 title: Riprodurre i campioni registrati, con la sintesi vocale come riserva
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-22T20:12:37Z'
-updated_date: '2026-12-22T20:58:42Z'
+updated_date: '2026-12-23T00:12:28Z'
 field_updated_at:
-  content: '2026-12-22T20:58:42.006Z'
+  status: '2026-12-22T23:14:25.719Z'
+  content: '2026-12-23T00:12:28.632Z'
 labels:
   - audio
 milestone: m-1
@@ -23,6 +24,11 @@ ordinal: 13000
 workflow_history:
   - at: '2026-12-22T20:12:37Z'
     status: To Do
+  - at: '2026-12-22T23:14:25Z'
+    from: To Do
+    status: In Progress
+  - at: '2026-12-23T00:12:28Z'
+    checked: {ac: [1, 2, 3, 4], dod: [1]}
 ---
 
 ## Description
@@ -33,13 +39,19 @@ speak() oggi usa solo la Web Speech API e sceglie la prima voce en-US dell'elenc
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Una parola presente nel manifest suona dal file, le altre dalla sintesi vocale
-- [ ] #2 La prima riproduzione funziona su iPhone dopo un tocco dell'utente
-- [ ] #3 La riserva in sintesi sceglie da un elenco di voci buone e mai una voce novelty; senza voce inglese l'app avvisa
-- [ ] #4 L'app resta utilizzabile se la cartella audio/ manca del tutto
+- [x] #1 Una parola presente nel manifest suona dal file, le altre dalla sintesi vocale
+- [x] #2 La prima riproduzione funziona su iPhone dopo un tocco dell'utente
+- [x] #3 La riserva in sintesi sceglie da un elenco di voci buone e mai una voce novelty; senza voce inglese l'app avvisa
+- [x] #4 L'app resta utilizzabile se la cartella audio/ manca del tutto
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 /code-review high sulla diff finale
+- [x] #1 /code-review high sulla diff finale
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+speak() a contratto invariato: file se nel manifest (UN Audio elemento riusato, percorsi root-relativi 'audio/sa/...' dopo il fix della code-review: erano 404 silenziosi), sintesi altrimenti con voce da GOOD_VOICES a confini di parola (mai novelty: al probe la vecchia regex sceglieva 'Fred'), preferenza en-US, avviso Home solo a voci caricate (niente flash), fallback ensureVoice pigro. Manifest via fetch con ricaduta totale (prova browser con server senza audio/: sola sintesi, zero pageerror). Badge registrato/sintetico in allenamento, coppie e modal suoni. Prove: day dal file con 200 HTTP verificato, boat in sintesi. AC2: meccanismo singolo Audio pronto, la prova fisica su iPhone tocca a Paolo (come TASK-11).
+<!-- SECTION:NOTES:END -->

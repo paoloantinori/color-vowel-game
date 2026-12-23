@@ -375,7 +375,8 @@ function answerSchwa(d,i){
   save();
   schwaSess.att++;if(ok)schwaSess.ok++;
   schwaIdx++;
-  if(ok)later(nextSchwa,900);
+  // la parola successiva parte dopo la FINE del riascolto piu' una pausa breve
+  if(ok)speak(d.w).then(() => later(nextSchwa,200));
   else $("schwaNext").style.display="";
 }
 function advanceSchwa(){$("schwaNext").style.display="none";nextSchwa();}

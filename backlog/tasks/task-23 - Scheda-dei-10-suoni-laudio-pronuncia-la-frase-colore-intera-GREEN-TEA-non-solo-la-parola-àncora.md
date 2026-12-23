@@ -6,9 +6,13 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-23T07:57:22Z'
+updated_date: '2026-12-23T08:26:52Z'
+field_updated_at:
+  content: '2026-12-23T08:26:52.588Z'
 labels:
   - bug
-dependencies: []
+dependencies:
+  - TASK-14
 priority: high
 ordinal: 23000
 workflow_history:

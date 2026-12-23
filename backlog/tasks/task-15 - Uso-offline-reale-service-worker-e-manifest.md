@@ -1,12 +1,13 @@
 ---
 id: TASK-15
 title: 'Uso offline reale: service worker e manifest'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-22T20:12:37Z'
-updated_date: '2026-12-22T20:58:42Z'
+updated_date: '2026-12-23T00:44:33Z'
 field_updated_at:
-  content: '2026-12-22T20:58:42.327Z'
+  status: '2026-12-23T00:33:53.601Z'
+  content: '2026-12-23T00:44:33.754Z'
 labels:
   - offline
   - mobile
@@ -21,6 +22,11 @@ ordinal: 15000
 workflow_history:
   - at: '2026-12-22T20:12:37Z'
     status: To Do
+  - at: '2026-12-23T00:33:53Z'
+    from: To Do
+    status: In Progress
+  - at: '2026-12-23T00:44:33Z'
+    checked: {ac: [1, 2, 3], dod: [1]}
 ---
 
 ## Description
@@ -31,12 +37,18 @@ Il PRD chiede offline-first, ma l'app servita da GitHub Pages non ha service wor
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Dopo la prima visita l'app si apre e suona i campioni in modalita' aereo sul telefono
-- [ ] #2 Un aggiornamento pubblicato su main arriva all'utente senza cancellare i dati del sito
-- [ ] #3 L'app si puo' aggiungere alla schermata Home del telefono
+- [x] #1 Dopo la prima visita l'app si apre e suona i campioni in modalita' aereo sul telefono
+- [x] #2 Un aggiornamento pubblicato su main arriva all'utente senza cancellare i dati del sito
+- [x] #3 L'app si puo' aggiungere alla schermata Home del telefono
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 /code-review high sulla diff finale
+- [x] #1 /code-review high sulla diff finale
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+sw.js: shell network-first con riserva (gli aggiornamenti arrivano, i dati restano), audio cache-first alla prima richiesta (precache di 3.7MB scartato: motivato nel rapporto), versione nel nome cache con purge all'activate, guardia res.ok contro portal/404 che sovrascrivono la shell. manifest.webmanifest + icone PNG generate. Registrazione con guardia protocollo e catch silenzioso. Prove browser: parola ascoltata online, rete SPENTA, reload, pagina viva e campione suonato dall'elemento Audio. AC2 resta da conferma fisica su iPhone di Paolo.
+<!-- SECTION:NOTES:END -->

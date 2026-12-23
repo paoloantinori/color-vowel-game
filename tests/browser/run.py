@@ -429,6 +429,39 @@ def run_all(p, base):
     check("TASK-15 Range online: 206, 2 byte, Content-Range dal worker", lambda: range_206(False))
     check("TASK-15 Range offline: 206 dalla cache, zero rete", lambda: range_206(True))
 
+    # --- TASK-15: dopo il precarico COMPLETO, rete spenta, una parola MAI
+    # ascoltata in questa sessione suona dal file registrato
+    def offline_never_played():
+        ctx = browser.new_context()
+        page = ctx.new_page()
+        page.add_init_script(FAKE_SPEECH + PLAY_SPY + seed_state_script(seeded_state()))
+        page.goto(base)
+        page.wait_for_function("() => !!navigator.serviceWorker.controller", timeout=10000)
+        # il precarico e' completo quando la cache audio ha TUTTI i file
+        # unici del manifest (si interroga caches dalla pagina)
+        files_needed = len({v["file"] for w in MANIFEST["words"].values() for v in w["variants"]})
+        wait_true(page, """async (n) => {
+          const c = await caches.open('cvg-audio');
+          return (await c.keys()).length >= n;
+        }""", arg=files_needed, timeout=180000, what="precarico completo")
+        ctx.set_offline(True)
+        page.reload(wait_until="domcontentloaded")
+        page.wait_for_timeout(800)
+        # nessun ascolto prima di ora: la prima riproduzione della sessione
+        # non ha mai attraversato la rete, puo' venire solo dal worker
+        page.click("text=I 10 suoni")
+        page.click(".scard:has-text('GRAY DAY')")
+        page.click("text=Ascolta modello")
+        page.wait_for_timeout(600)
+        plays = page.evaluate("window.__plays")
+        assert len(plays) == 1 and plays[0]["src"].startswith("audio/sa/"), \
+            f"la parola mai ascoltata deve suonare dal file: {plays}"
+        assert page.evaluate("window.__speakLog.length") == 0, "la sintesi non doveva partire"
+        badge = page.evaluate("document.querySelector('#modalBox .srcBadge')?.textContent || ''")
+        assert "registrato" in badge, f"il badge deve dire registrato: '{badge}'"
+        ctx.close()
+    check("TASK-15 offline dopo precarico: parola mai ascoltata suona dal file", offline_never_played)
+
     browser.close()
 
 

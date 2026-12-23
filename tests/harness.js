@@ -68,6 +68,9 @@ function loadGame(seed) {
     },
     navigator: { language: "en-US" },
     confirm: () => true,
+    // Math proprio: i test possono fissare Math.random senza toccare quello
+    // globale (renderPairsItem sceglie le sottoprove col random)
+    Math: Object.assign(Object.create(Math), {}),
     // fetch da "server statico": serve audio/manifest.json se esiste su disco
     fetch: (url) => {
       const manifestPath = path.join(__dirname, "..", "audio", "manifest.json");
@@ -109,6 +112,8 @@ function loadGame(seed) {
   lastAudioSourceRef: typeof lastAudioSource !== "undefined" ? () => lastAudioSource : undefined,
   get pSess(){return pSess;}, set pSess(v){pSess=v;},
   get selContrast(){return selContrast;}, set selContrast(v){selContrast=v;},
+  get pQueue(){return pQueue;}, set pQueue(v){pQueue=v;},
+  get pIdx(){return pIdx;}, set pIdx(v){pIdx=v;},
   parseImportState: typeof parseImportState !== "undefined" ? parseImportState : undefined,
   applyState: typeof applyState !== "undefined" ? applyState : undefined,
 };`;

@@ -1092,6 +1092,10 @@ initSettings();renderChips();renderLadder();renderWeekChip();
 const APP_REV="1";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   navigator.serviceWorker.register("sw.js?v="+APP_REV).catch(()=>{});
+  // il precarico dei campioni si ordina a OGNI caricamento: il browser puo'
+  // terminare il worker a meta' lavoro e solo un nuovo ordine lo fa
+  // riprendere (il worker salta i file gia' in cache)
+  navigator.serviceWorker.ready.then((r)=>{r.active&&r.active.postMessage({type:"cvg-precache"});}).catch(()=>{});
 }
 </script>
 </body>

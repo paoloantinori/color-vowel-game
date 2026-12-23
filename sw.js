@@ -92,13 +92,14 @@ self.addEventListener("fetch", (e) => {
 // i 206 successivi non passano piu' dalla rete).
 async function handleAudio(req) {
   const range = req.headers && req.headers.get && req.headers.get("range");
-  if (!range) {
-    const hit = await caches.match(req);
-    if (hit) return hit;
-    const res = await fetch(req);
-    cacheIfOk(AUDIO_CACHE, req, res);
-    return res;
-  }
+  // solo una specifica singola canonica bytes=N-M (o bytes=N-) si serve a
+  // fette: tutto il resto (suffisso bytes=-N, multipla, invertita, Bytes=)
+  // si IGNORA e si serve il file intero, come RFC 9110 per le specifiche
+  // che non si sanno soddisfare; un 416 li romperebbe davvero
+  const m = range ? /^bytes=(\d+)-(\d*)$/.exec(range) : null;
+  const start = m ? Number(m[1]) : 0;
+  const end = m ? (m[2] ? Number(m[2]) : Infinity) : 0;
+  if (!m || end < start) return serveFull(req);
   let full = await caches.match(req);
   if (!full) {
     const res = await fetch(new Request(req.url)); // nuova richiesta GET, senza Range
@@ -108,20 +109,26 @@ async function handleAudio(req) {
   }
   const buf = await full.arrayBuffer();
   const len = buf.byteLength;
-  const m = /bytes=(\d+)-(\d*)/.exec(range);
-  const start = m ? Number(m[1]) : 0;
-  const end = Math.min(m && m[2] ? Number(m[2]) : len - 1, len - 1);
-  if (!m || start >= len) {
+  const stop = Math.min(end, len - 1);
+  if (start >= len) {
     return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + len } });
   }
-  const slice = buf.slice(start, end + 1);
+  const slice = buf.slice(start, stop + 1);
   return new Response(slice, {
     status: 206,
     headers: {
       "Content-Type": full.headers.get("Content-Type") || "audio/mpeg",
       "Content-Length": String(slice.byteLength),
-      "Content-Range": "bytes " + start + "-" + end + "/" + len,
+      "Content-Range": "bytes " + start + "-" + stop + "/" + len,
       "Accept-Ranges": "bytes",
     },
   });
+}
+
+async function serveFull(req) {
+  const hit = await caches.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  cacheIfOk(AUDIO_CACHE, req, res);
+  return res;
 }

@@ -75,3 +75,14 @@ test("B: senza header Range il ramo audio resta cache-first 200 intero", async (
   assert.equal(res.status, 200);
   assert.equal(new Uint8Array(await res.arrayBuffer()).byteLength, 250);
 });
+
+test("B: Range non supportato (suffisso, multi, invertito) si IGNORA: 200 intero", async () => {
+  // RFC 9110: chi non sa servire una specifica Range la ignora e serve
+  // tutto; rispondere 416 rompe chi la manda davvero (downloader in ripresa)
+  for (const bad of ["bytes=-500", "bytes=0-1,5-9", "bytes=100-50", "Bytes=0-1"]) {
+    const sw = await swWithCachedFile(urlillaSeChiamata);
+    const res = await sw.fireFetch(req(A, { range: bad }));
+    assert.equal(res.status, 200, `${bad} va ignorato, non rifiutato`);
+    assert.equal(new Uint8Array(await res.arrayBuffer()).byteLength, 250, `${bad}: corpo intero`);
+  }
+});

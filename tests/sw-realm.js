@@ -25,6 +25,14 @@ function makeCaches() {
     async open(name) { if (!named.has(name)) named.set(name, makeCache()); return named.get(name); },
     async keys() { return [...named.keys()]; },
     async delete(name) { return named.delete(name); },
+    // CacheStorage.match: cerca in tutte le cache, la prima che ha la chiave vince
+    async match(k) {
+      for (const c of named.values()) {
+        const hit = await c.match(k);
+        if (hit) return hit;
+      }
+      return undefined;
+    },
     _cache(name) { return named.get(name); },
   };
 }
@@ -47,8 +55,11 @@ function makeFetch(routes) {
 
 function makeSw(fetchImpl) {
   const listeners = {};
+  // un vero URL come location: al fetch handler servono href (per la <v>
+  // della cache shell) e origin (per filtrare le richieste)
+  const swUrl = new URL(ORIGIN + "/sw.js?v=1");
   const self = {
-    location: { href: ORIGIN + "/sw.js?v=1" },
+    location: swUrl,
     skipWaiting() {},
     clients: { claim() {} },
     addEventListener(t, fn) { (listeners[t] = listeners[t] || []).push(fn); },

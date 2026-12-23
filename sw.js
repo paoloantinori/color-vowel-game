@@ -76,14 +76,51 @@ self.addEventListener("fetch", (e) => {
         .catch(() => caches.match(e.request).then((hit) => hit || caches.match("./index.html")))
     );
   } else if (isAudio) {
-    e.respondWith(
-      caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
-        if (res.ok) {
-          const cp = res.clone();
-          caches.open(AUDIO_CACHE).then((c) => c.put(e.request, cp));
-        }
-        return res;
-      }))
-    );
+    e.respondWith(handleAudio(e.request));
   }
 });
+
+// Safari/iOS chiede i file audio con l'header Range e si aspetta 206:
+// rispondere 200 intero dalla cache fa fallire la riproduzione. Con un
+// Range si serve sempre lo slice di una risposta INTERA: dalla cache, o
+// dalla rete con una richiesta SENZA Range (messa in cache se ok, cosi'
+// i 206 successivi non passano piu' dalla rete).
+async function handleAudio(req) {
+  const range = req.headers && req.headers.get && req.headers.get("range");
+  if (!range) {
+    const hit = await caches.match(req);
+    if (hit) return hit;
+    const res = await fetch(req);
+    if (res.ok) {
+      const cp = res.clone();
+      caches.open(AUDIO_CACHE).then((c) => c.put(req, cp));
+    }
+    return res;
+  }
+  let full = await caches.match(req);
+  if (!full) {
+    const res = await fetch(new Request(req.url)); // nuova richiesta GET, senza Range
+    if (!res.ok) return res;
+    const cached = res.clone(); // put disturba il body: si mette in cache il clone
+    caches.open(AUDIO_CACHE).then((c) => c.put(req.url, cached));
+    full = res;
+  }
+  const buf = await full.arrayBuffer();
+  const len = buf.byteLength;
+  const m = /bytes=(\d+)-(\d*)/.exec(range);
+  const start = m ? Number(m[1]) : 0;
+  const end = Math.min(m && m[2] ? Number(m[2]) : len - 1, len - 1);
+  if (!m || start >= len) {
+    return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + len } });
+  }
+  const slice = buf.slice(start, end + 1);
+  return new Response(slice, {
+    status: 206,
+    headers: {
+      "Content-Type": full.headers.get("Content-Type") || "audio/mpeg",
+      "Content-Length": String(slice.byteLength),
+      "Content-Range": "bytes " + start + "-" + end + "/" + len,
+      "Accept-Ranges": "bytes",
+    },
+  });
+}

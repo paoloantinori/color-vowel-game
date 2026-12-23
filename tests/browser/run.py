@@ -23,6 +23,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 GRID_KEYS = ["i", "ɪ", "eɪ", "ɛ", "æ", "ʌ", "ɑ", "u", "ʊ", "oʊ"]
+MANIFEST = json.load(open(os.path.join(ROOT, "audio", "manifest.json")))
 
 
 def seeded_state(vowels=None, **settings):
@@ -71,6 +72,18 @@ PLAY_SPY = """
 """
 
 RESULTS = []
+
+
+def wait_true(page, expression, arg=None, timeout=60000, what="condizione"):
+    """Polling con page.evaluate: wait_for_function con una FUNZIONE ASYNC
+    passa subito (la Promise non attesa e' sempre truthy), quindi le
+    condizioni asincrone si aspettano cosi', su valori gia' risolti."""
+    deadline = time.time() + timeout / 1000
+    while time.time() < deadline:
+        if page.evaluate(expression, arg):
+            return
+        page.wait_for_timeout(400)
+    raise TimeoutError(f"{what} non raggiunta in {timeout} ms")
 
 
 def check(name, fn):
@@ -269,7 +282,7 @@ def run_all(p, base):
         page.wait_for_timeout(500)
         btns = page.locator("#schwaSylls .btn")
         assert btns.count() >= 2, "le sillabe devono essere toccabili"
-        assert any(s == 200 for _, s in responses), f"la parola deve suonare dal file: {responses}"
+        assert any(s in (200, 206) for _, s in responses), f"la parola deve suonare dal file (200 intero o 206 in Range): {responses}"
         page.locator("#schwaSylls .btn").first.click()
         page.wait_for_timeout(300)
         fb = page.inner_text("#schwaFb")
@@ -314,7 +327,7 @@ def run_all(p, base):
         assert plays and any(p["src"].startswith("audio/sa/") for p in plays), f"day deve suonare dal file: {plays}"
         assert page.evaluate("window.__speakLog.length") == 0, "la sintesi non doveva partire per day"
         # il file deve davvero arrivare: un src sbagliato (404) qui lo becca
-        assert any(s == 200 for _, s in responses), f"nessun 200 da /audio/sa/: {responses}"
+        assert any(s in (200, 206) for _, s in responses), f"nessun file servito da /audio/sa/ (200 o 206): {responses}"
         page.click("text=Chiudi")
         # ROSE BOAT: l'ancora "boat" NON ha un campione: riserva in sintesi
         page.click(".scard:has-text('ROSE BOAT')")
@@ -381,6 +394,40 @@ def run_all(p, base):
         assert len(plays) >= 1 and plays[0]["src"].startswith("audio/sa/"), f"offline la parola registrata deve suonare: {plays}"
         ctx.close()
     check("TASK-15 offline: app e campione suonano senza rete", offline_second_open)
+
+    # --- TASK-15: richieste Range servite col 206 dal worker (Safari/iOS) ---
+    # il dispositivo bersaglio e' un iPhone: Safari chiede l'audio con
+    # l'header Range; qui si prova che il worker risponde 206 col pezzo
+    # giusto, sia a rete accesa sia a rete spenta (solo cache)
+    day_file = MANIFEST["words"]["day"]["file"]
+
+    def range_206(offline):
+        ctx = browser.new_context()
+        page = ctx.new_page()
+        page.goto(base)
+        page.wait_for_function("() => !!navigator.serviceWorker.controller", timeout=10000)
+        if offline:
+            wait_true(page, "async (f) => !!(await (await caches.open('cvg-audio')).match(f))",
+                      arg=day_file, timeout=90000, what="campione in cache")
+            ctx.set_offline(True)
+            # come la prova offline qui sopra: dopo lo spegnimento si
+            # ricarica la pagina, che ora parte dal worker
+            page.reload(wait_until="domcontentloaded")
+            page.wait_for_timeout(800)
+        r = page.evaluate("""async (f) => {
+          const res = await fetch(f, {headers: {Range: 'bytes=0-1'}});
+          const buf = await res.arrayBuffer();
+          return {status: res.status, len: buf.byteLength, cr: res.headers.get('Content-Range'),
+                  ctl: res.headers.get('Content-Type'), ar: res.headers.get('Accept-Ranges')};
+        }""", day_file)
+        assert r["status"] == 206, f"atteso 206, ho {r}"
+        assert r["len"] == 2, f"attesi 2 byte: {r}"
+        assert r["cr"] and r["cr"].startswith("bytes 0-1/"), f"Content-Range sbagliato: {r}"
+        assert r["ctl"] == "audio/mpeg", f"Content-Type sbagliato: {r}"
+        assert r["ar"] == "bytes", f"Accept-Ranges mancante: {r}"
+        ctx.close()
+    check("TASK-15 Range online: 206, 2 byte, Content-Range dal worker", lambda: range_206(False))
+    check("TASK-15 Range offline: 206 dalla cache, zero rete", lambda: range_206(True))
 
     browser.close()
 

@@ -31,15 +31,16 @@ test("TASK-22 il fixture torna a cmudict: vocali, AH0, accento, campione", () =>
     const phones = PRON[w][0];
     const vows = phones.filter((p) => VOWEL.test(p));
     assert.equal(f.sylls.length, vows.length, `${w}: ${f.sylls.length} pezzi contro ${vows.length} vocali`);
-    const ah0 = vows.map((p, i) => (p === "AH0" ? i : -1)).filter((i) => i >= 0);
-    assert.deepEqual(f.schwas, ah0, `${w}: schwa`);
+    // deboli: AH0 (schwa pieno) e ER0 (schwa con r), come in gen-schwa.py
+    const deboli = vows.map((p, i) => ((p === "AH0" || p === "ER0") ? i : -1)).filter((i) => i >= 0);
+    assert.deepEqual(f.schwas, deboli, `${w}: schwa`);
     assert.equal(f.stress, vows.findIndex((p) => p.endsWith("1")), `${w}: accento`);
     assert.ok(f.file && fs.existsSync(path.join(__dirname, "..", f.file)), `${w}: campione`);
-    // ogni pronuncia alternativa mantiene schwa e accento dove sono
+    // ogni pronuncia alternativa mantiene le deboli (AH0 o ER0) dove sono
     for (const vs of PRON[w]) {
       const v2 = vs.filter((p) => VOWEL.test(p));
-      const a2 = v2.map((p, i) => (p === "AH0" ? i : -1)).filter((i) => i >= 0);
-      assert.deepEqual(a2, ah0, `${w}: pronuncia alternativa ${vs.join(" ")} sposta lo schwa`);
+      const a2 = v2.map((p, i) => ((p === "AH0" || p === "ER0") ? i : -1)).filter((i) => i >= 0);
+      assert.deepEqual(a2, deboli, `${w}: pronuncia alternativa ${vs.join(" ")} sposta le deboli`);
     }
   }
 });

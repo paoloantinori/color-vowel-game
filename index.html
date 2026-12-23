@@ -314,7 +314,7 @@ const SCHWA_DRILL=[
   {w:"promise",s:["prom","ise"],sw:[1],st:0},
   {w:"reason",s:["rea","son"],sw:[1],st:0},
   {w:"idea",s:["i","de","a"],sw:[2],st:1},
-  {w:"together",s:["to","geth","er"],sw:[0],st:1},
+  {w:"together",s:["to","geth","er"],sw:[0,2],st:1},
 ];
 let schwaQueue=[],schwaIdx=0,schwaSess=null;
 // stato proprio (SRS e statistiche) nel campo opzionale S.schwa: uno schema
@@ -352,17 +352,21 @@ function nextSchwa(){
 }
 function answerSchwa(d,i){
   const ok=d.sw.includes(i);
+  // evidenza doppia: deboli in verde, accento sottolineato; e riascolto
   document.querySelectorAll("#schwaSylls .btn").forEach(b=>{
     b.disabled=true;
     const bi=+b.dataset.i;
     if(d.sw.includes(bi))b.classList.add("correct");
     else if(bi===i)b.classList.add("wrong");
+    else if(bi===d.st)b.style.textDecoration="underline";
   });
+  const deboli=d.sw.map(n=>`"${d.s[n]}"`).join(" e ");
   const fb=$("schwaFb");
   fb.className="feedback "+(ok?"ok":"no");
   fb.textContent=ok
-    ?`✓ "${d.w}": la sillaba debole è "${d.s[d.sw[0]]}"`
-    :`✗ "${d.w}": la debole è "${d.s[d.sw[0]]}", l'accento è su "${d.s[d.st]}"`;
+    ?`✓ "${d.w}": ${d.sw.length>1?"le sillabe deboli sono":"la sillaba debole è"} ${deboli}`
+    :`✗ "${d.w}": ${d.sw.length>1?"le deboli sono":"la debole è"} ${deboli}, l'accento è su "${d.s[d.st]}"`;
+  speak(d.w);// riascolto nel feedback
   const st=schwaState();
   st.att++;if(ok)st.ok++;
   const e=st.srs[d.w]||(st.srs[d.w]={lv:0,due:0,seen:0,ok:0});

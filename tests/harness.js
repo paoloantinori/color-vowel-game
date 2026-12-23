@@ -12,7 +12,12 @@ function makeElement() {
     style: {}, dataset: {}, disabled: false, onclick: null,
     classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
     appendChild(child) { return child; },
-    querySelectorAll() { return []; },
+    // il which-one delle coppie fa querySelectorAll(".pw") su pairsBody e
+    // scrive textContent sui due risultati: servono due stub reali
+    querySelectorAll(sel) {
+      if (sel === ".pw") return [makeElement(), makeElement()];
+      return [];
+    },
     querySelector() { return null; },
     focus() {},
   };

@@ -77,7 +77,8 @@ def main():
             vows = vowels_of(vs)
             infos.append({
                 "n": len(vows),
-                "schwas": [i for i, p in enumerate(vows) if p == "AH0"],
+                # deboli: AH0 (schwa pieno) e ER0 (schwa con r, come in "together")
+                "schwas": [i for i, p in enumerate(vows) if p in ("AH0", "ER0")],
                 "stress": next((i for i, p in enumerate(vows) if p.endswith("1")), -1),
             })
         a = infos[0]

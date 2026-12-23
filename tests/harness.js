@@ -70,15 +70,12 @@ function loadGame(seed) {
     SpeechSynthesisUtterance: function SpeechSynthesisUtterance(text) { this.text = text; },
     // Audio stub: registra le riproduzioni per i test dei campioni e chiude
     // onended in modo asincrono come un elemento vero (le catene .then()).
-    // Se src contiene "rotta" simula un file illeggibile (onerror al play).
+    // Il file illeggibile se lo costruisce chi lo vuole (fallback.test.js).
     Audio: function Audio() {
       this.src = ""; this.onended = null; this.onerror = null; this.currentTime = 0;
       this.play = () => {
         sandbox.__audioPlays.push(this.src);
-        setTimeout(() => {
-          if (/rotta/.test(this.src)) { if (this.onerror) this.onerror(); }
-          else if (this.onended) this.onended();
-        }, 10);
+        setTimeout(() => { if (this.onended) this.onended(); }, 10);
         return Promise.resolve();
       };
       this.pause = () => { sandbox.__audioPauses.push(this.src); };
@@ -125,7 +122,7 @@ function loadGame(seed) {
   SCHWA_DRILL: typeof SCHWA_DRILL !== "undefined" ? SCHWA_DRILL : undefined,
   startSchwa: typeof startSchwa !== "undefined" ? startSchwa : undefined,
   answerSchwa: typeof answerSchwa !== "undefined" ? answerSchwa : undefined,
-  schwaQueueRef: typeof schwaQueue !== "undefined" ? () => schwaQueue : undefined,
+  get schwaQueue(){return schwaQueue;},
   exitGame: typeof exitGame !== "undefined" ? exitGame : undefined,
   advanceTrain: typeof advanceTrain !== "undefined" ? advanceTrain : undefined,
   // binding riassegnati: esposti come getter

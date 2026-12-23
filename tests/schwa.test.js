@@ -12,6 +12,10 @@ const PRON = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "pron.j
 const VOWEL = /^[A-Z]+[0-9]$/;
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
+// indici delle sillabe deboli secondo cmudict: AH0 (schwa pieno) e ER0
+// (schwa con r), come in gen-schwa.py; si re-deriva qui per controverificare
+// il generatore, non si condivide con lui
+const deboli = (vows) => vows.map((p, i) => ((p === "AH0" || p === "ER0") ? i : -1)).filter((i) => i >= 0);
 
 test("TASK-22 i dati dell'app coincidono col fixture generato da cmudict", async () => {
   const { game } = loadGame();
@@ -31,16 +35,13 @@ test("TASK-22 il fixture torna a cmudict: vocali, AH0, accento, campione", () =>
     const phones = PRON[w][0];
     const vows = phones.filter((p) => VOWEL.test(p));
     assert.equal(f.sylls.length, vows.length, `${w}: ${f.sylls.length} pezzi contro ${vows.length} vocali`);
-    // deboli: AH0 (schwa pieno) e ER0 (schwa con r), come in gen-schwa.py
-    const deboli = vows.map((p, i) => ((p === "AH0" || p === "ER0") ? i : -1)).filter((i) => i >= 0);
-    assert.deepEqual(f.schwas, deboli, `${w}: schwa`);
+    assert.deepEqual(f.schwas, deboli(vows), `${w}: schwa`);
     assert.equal(f.stress, vows.findIndex((p) => p.endsWith("1")), `${w}: accento`);
     assert.ok(f.file && fs.existsSync(path.join(__dirname, "..", f.file)), `${w}: campione`);
     // ogni pronuncia alternativa mantiene le deboli (AH0 o ER0) dove sono
     for (const vs of PRON[w]) {
       const v2 = vs.filter((p) => VOWEL.test(p));
-      const a2 = v2.map((p, i) => ((p === "AH0" || p === "ER0") ? i : -1)).filter((i) => i >= 0);
-      assert.deepEqual(a2, deboli, `${w}: pronuncia alternativa ${vs.join(" ")} sposta le deboli`);
+      assert.deepEqual(deboli(v2), deboli(vows), `${w}: pronuncia alternativa ${vs.join(" ")} sposta le deboli`);
     }
   }
 });
@@ -60,7 +61,7 @@ test("TASK-22 SRS e statistiche propri nello stato, il resto non si tocca", asyn
   sandbox.Math.random = () => 0.9;
   game.startSchwa();
   const before = { srs: { ...game.S.srs }, vowels: { ...game.S.vowels } };
-  const d = game.schwaQueueRef()[0];
+  const d = game.schwaQueue[0];
   game.answerSchwa(d, d.sw[0]); // risposta giusta
   assert.equal(game.S.schwa.att, 1, "statistica propria");
   assert.equal(game.S.schwa.srs[d.w].seen, 1, "SRS proprio");
@@ -80,7 +81,7 @@ test("TASK-22 la sessione rispetta la scadenza e rifiuta le sillabe sbagliate", 
   }
   sandbox.Math.random = () => 0.9;
   game.startSchwa();
-  const q = game.schwaQueueRef();
+  const q = game.schwaQueue;
   assert.ok(q.length <= 10, "sessione corta");
   const d = q[0];
   const wrong = d.s.findIndex((_, i) => !d.sw.includes(i));
@@ -95,7 +96,7 @@ test("/simplify: una sola riproduzione della parola nel feedback, non due", asyn
   sandbox.Math.random = () => 0.9;
   game.startSchwa();
   await tick();
-  const d = game.schwaQueueRef()[0];
+  const d = game.schwaQueue[0];
   const prima = sandbox.__audioPlays.length;
   game.answerSchwa(d, d.sw[0]); // risposta giusta
   await new Promise((r) => setTimeout(r, 40));

@@ -35,14 +35,12 @@ async function gameConFileRotto() {
 
 test("file in errore: la riserva in sintesi parte per la stessa parola", async () => {
   const { game, sandbox, ordine } = await gameConFileRotto();
-  game.AUDIO_MANIFEST = { we: { file: "audio/sa/rotta.mp3" } };
   game.speak("we");
   assert.deepEqual(ordine, ["file:audio/sa/rotta.mp3", "pause:audio/sa/rotta.mp3", "syn:we"], "onerror -> pausa file -> riserva in sintesi");
 });
 
 test("la promise originale si risolve solo a fine sintesi di riserva", async () => {
   const { game, sandbox, ordine } = await gameConFileRotto();
-  game.AUDIO_MANIFEST = { we: { file: "audio/sa/rotta.mp3" } };
   let risolta = false;
   game.speak("we").then(() => { risolta = true; });
   await new Promise((r) => setTimeout(r, 30));
@@ -56,7 +54,6 @@ test("la promise originale si risolve solo a fine sintesi di riserva", async () 
 
 test("stopAll durante la riserva: la promise non si risolve (catena morta)", async () => {
   const { game, sandbox, ordine } = await gameConFileRotto();
-  game.AUDIO_MANIFEST = { we: { file: "audio/sa/rotta.mp3" } };
   let risolta = false;
   const p = game.speak("we").then(() => { risolta = true; });
   await new Promise((r) => setTimeout(r, 20)); // la riserva e' partita

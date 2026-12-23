@@ -375,7 +375,7 @@ def run_all(p, base):
         page = ctx.new_page()
         page.add_init_script(FAKE_SPEECH + PLAY_SPY + seed_state_script(seeded_state()))
         page.goto(base)
-        page.wait_for_timeout(600)  # il worker si registra
+        page.wait_for_function("() => !!navigator.serviceWorker.controller", timeout=10000)
         page.click("text=I 10 suoni")
         page.click(".scard:has-text('GRAY DAY')")
         page.click("text=Ascolta modello")  # day: messo in cache alla prima richiesta

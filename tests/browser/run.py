@@ -356,6 +356,32 @@ def run_all(p, base):
             srv.terminate(); srv.wait()
     check("TASK-13 audio/ irraggiungibile: sola sintesi, zero errori", no_audio_dir)
 
+    # --- TASK-15: offline: seconda apertura con rete spenta, parola registrata ---
+    def offline_second_open():
+        ctx = browser.new_context()
+        page = ctx.new_page()
+        page.add_init_script(FAKE_SPEECH + PLAY_SPY + seed_state_script(seeded_state()))
+        page.goto(base)
+        page.wait_for_timeout(600)  # il worker si registra
+        page.click("text=I 10 suoni")
+        page.click(".scard:has-text('GRAY DAY')")
+        page.click("text=Ascolta modello")  # day: messo in cache alla prima richiesta
+        page.wait_for_timeout(600)
+        assert page.evaluate("window.__plays.length") >= 1, "prima dell'offline la parola deve suonare"
+        ctx.set_offline(True)
+        page.reload(wait_until="domcontentloaded")
+        page.wait_for_timeout(800)
+        assert page.locator("#weekChip").inner_text().strip() != "", "la pagina deve caricare senza rete"
+        page.click("text=I 10 suoni")
+        page.click(".scard:has-text('GRAY DAY')")
+        page.click("text=Ascolta modello")
+        page.wait_for_timeout(600)
+        plays = page.evaluate("window.__plays")
+        # dopo il reload l'array si azzera: quest'unica riproduzione E' quella offline
+        assert len(plays) >= 1 and plays[0]["src"].startswith("audio/sa/"), f"offline la parola registrata deve suonare: {plays}"
+        ctx.close()
+    check("TASK-15 offline: app e campione suonano senza rete", offline_second_open)
+
     browser.close()
 
 

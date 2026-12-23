@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d0d0d">
 <title>Color Vowel Trainer v1.0</title>
 <style>
 :root{
@@ -1075,6 +1077,13 @@ function playRec(){if(recAudio)new Audio(recAudio).play();}
 
 // ================= INIT =================
 initSettings();renderChips();renderLadder();renderWeekChip();
+// service worker per l'offline (decision-1): solo su https/http, mai da file://
+// APP_REV cambia quando cambia index.html: cambia l'URL di registrazione, il
+// worker si aggiorna e la cache vecchia viene buttata (vedi sw.js)
+const APP_REV="1";
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
+  navigator.serviceWorker.register("sw.js?v="+APP_REV).catch(()=>{});
+}
 </script>
 </body>
 </html>

@@ -947,7 +947,7 @@ function renderPairsItem(){
   if(whichOne){
     it.sub="which";it.target=Math.random()<0.5?"a":"b";
     $("pairsPrompt").textContent=`Quale parola hai sentito? (${pIdx+1}/${pQueue.length})`;
-    speak(it.target==="a"?it.a:it.b);
+    speakPairWord(it.target==="a"?it.a:it.b,it);
     $("pairsBody").innerHTML=`<div class="pair-words"><div class="pw"></div><div class="pw"></div></div>`;
     const bws=$("pairsBody").querySelectorAll(".pw");
     bws[0].textContent=it.a;bws[1].textContent=it.b;

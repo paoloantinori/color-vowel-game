@@ -20,7 +20,7 @@ async function pairsGame() {
 test("PARTE A coppia mista (beat senza campione, bit con): nessun file suona", async () => {
   const { game, sandbox } = await pairsGame();
   game.selContrast = "i|ɪ";
-  game.pQueue = [{ a: "beat", b: "bit", key: "i|ɪ" }];
+  game.pQueue = [{ a: "beat", b: "bit", key: "i|ɪ", recorded: game.pairHasSamples("beat", "bit") }];
   game.pIdx = 0;
   game.renderPairsItem();
   assert.equal(sandbox.__audioPlays.length, 0, `file suonato in una coppia mista: ${sandbox.__audioPlays}`);
@@ -30,9 +30,10 @@ test("PARTE A coppia mista (beat senza campione, bit con): nessun file suona", a
 test("PARTE A coppia completa (fool e full entrambi con campione): entrambe da file", async () => {
   const { game, sandbox } = await pairsGame();
   game.selContrast = "u|ʊ";
-  game.pQueue = [{ a: "fool", b: "full", key: "u|ʊ" }];
+  game.pQueue = [{ a: "fool", b: "full", key: "u|ʊ", recorded: game.pairHasSamples("fool", "full") }];
   game.pIdx = 0;
   game.renderPairsItem();
+  await new Promise((r) => setTimeout(r, 60)); // la seconda parte dopo la fine della prima
   assert.equal(sandbox.__audioPlays.length, 2, `servono due file: ${sandbox.__audioPlays}`);
   assert.equal(sandbox.speechSynthesis._utterances.length, 0, "niente sintesi per una coppia completa");
 });

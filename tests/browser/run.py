@@ -257,6 +257,25 @@ def run_all(p, base):
         ctx.close()
     check("TASK-11 microfono negato: il messaggio dice come riabilitarlo", mic_denied)
 
+    # --- PARTE A: dentro una prova di coppie una sola fonte audio ---
+    def pairs_single_source():
+        ctx = browser.new_context()
+        page = ctx.new_page()
+        page.add_init_script(FAKE_SPEECH + PLAY_SPY + "Math.random = () => 0.9;")
+        responses = []
+        page.on("response", lambda r: responses.append((r.url, r.status)) if "/audio/sa/" in r.url else None)
+        page.goto(base)
+        page.click("text=Coppie minime")
+        page.click("#contrastChips .chip >> nth=0")  # i|ɪ: beat senza campione, bit con
+        page.click("#pairsStart")
+        page.wait_for_timeout(1200)  # l'esposizione suona entrambe in catena
+        plays = page.evaluate("window.__plays")
+        synth = page.evaluate("window.__speakLog.length")
+        assert plays == [] and synth >= 1, f"coppia mista: servono solo sintesi, ho file {plays} e synth {synth}"
+        assert all(s != 200 for _, s in responses) or responses == [], f"richieste audio in una coppia mista: {responses}"
+        ctx.close()
+    check("PARTE A coppia mista: esposizione tutta in sintesi, zero file", pairs_single_source)
+
     # --- TASK-13: parola nel manifest suona dal file, fuori manifest sintesi ---
     def recorded_vs_synth():
         ctx = browser.new_context()

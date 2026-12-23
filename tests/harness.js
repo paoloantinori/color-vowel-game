@@ -60,10 +60,15 @@ function loadGame(seed) {
       onvoiceschanged: null,
     },
     SpeechSynthesisUtterance: function SpeechSynthesisUtterance(text) { this.text = text; },
-    // Audio stub: registra le riproduzioni per i test dei campioni
+    // Audio stub: registra le riproduzioni per i test dei campioni e chiude
+    // onended in modo asincrono come un elemento vero (le catene .then())
     Audio: function Audio() {
       this.src = ""; this.onended = null; this.onerror = null; this.currentTime = 0;
-      this.play = () => { sandbox.__audioPlays.push(this.src); return Promise.resolve(); };
+      this.play = () => {
+        sandbox.__audioPlays.push(this.src);
+        setTimeout(() => { if (this.onended) this.onended(); }, 10);
+        return Promise.resolve();
+      };
       this.pause = () => { sandbox.__audioPauses.push(this.src); };
     },
     navigator: { language: "en-US" },
@@ -103,7 +108,8 @@ function loadGame(seed) {
   stopAll: typeof stopAll !== "undefined" ? stopAll : undefined,
   touchDay: typeof touchDay !== "undefined" ? touchDay : undefined,
   todayStr: typeof todayStr !== "undefined" ? todayStr : undefined,
-  startTraining, answer, endPairs, renderWeekChip, speak, resetState,
+  startTraining, answer, endPairs, renderWeekChip, speak, resetState, startPairs, renderPairsItem,
+  pairHasSamples: typeof pairHasSamples !== "undefined" ? pairHasSamples : undefined,
   exitGame: typeof exitGame !== "undefined" ? exitGame : undefined,
   advanceTrain: typeof advanceTrain !== "undefined" ? advanceTrain : undefined,
   // binding riassegnati: esposti come getter

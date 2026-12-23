@@ -364,13 +364,13 @@ setTimeout(()=>ensureVoice(true),2000);// browser che non sparano mai l'evento
 // NON risolve la sua promise: le catene .then() muoiono li'. Nessun chiamante
 // deve restare appeso ad await dopo uno stop: chi riparte, richiama speak.
 let audioEpoch=0;
-function speak(text,rate){
+function speak(text,rate,forceSynth){
   audioEpoch++;// ogni nuova pronuncia invalida le catene precedenti: un riascolto
                // rapido non deve far incrociare due sequenze
   const epoch=audioEpoch;
   return new Promise(res=>{
     const done=()=>{if(epoch===audioEpoch)res();};
-    const entry=AUDIO_MANIFEST&&AUDIO_MANIFEST[String(text).toLowerCase()];
+    const entry=!forceSynth&&AUDIO_MANIFEST&&AUDIO_MANIFEST[String(text).toLowerCase()];
     if(entry&&typeof Audio!=="undefined"){
       lastAudioSource="rec";
       try{speechSynthesis.cancel();}catch(e){}// spegni l'altro motore
@@ -740,6 +740,15 @@ function closeModal(){
 
 // ================= PAIRS =================
 let pQueue=[],pIdx=0,pSess=null,selContrast=null;
+// la fonte di una prova: registrata SOLO se entrambe le parole della coppia
+// hanno un campione, altrimenti sintesi per tutte e due. Una voce diversa su
+// una parola sola rivelerebbe la risposta.
+function pairHasSamples(a,b){
+  return !!(AUDIO_MANIFEST&&AUDIO_MANIFEST[String(a).toLowerCase()]&&AUDIO_MANIFEST[String(b).toLowerCase()]);
+}
+function speakPairWord(w,item,rate){
+  return speak(w,rate,!item||!item.recorded);
+}
 function openPairs(){
   selContrast=selContrast&&PAIRS[selContrast]?selContrast:null;
   renderPairsSetup();showView("v-pairs-setup");
@@ -769,7 +778,8 @@ function startPairs(){
   stopAll();
   $("pairsNext").style.display="none";// niente Avanti durante l'esposizione
   const conf=PAIRS[selContrast];
-  pQueue=shuffle(conf.pairs.slice()).slice(0,PAIRS_TRIALS).map(p=>({a:p[0],b:p[1],key:selContrast}));
+  pQueue=shuffle(conf.pairs.slice()).slice(0,PAIRS_TRIALS)
+    .map(p=>({a:p[0],b:p[1],key:selContrast,recorded:pairHasSamples(p[0],p[1])}));
   pIdx=0;pSess={att:0,ok:0};
   showView("v-pairs");
   // exposure: hear both words labeled before testing (ladder: exposure -> discrimination)
@@ -783,10 +793,10 @@ function startPairs(){
     <div class="btnrow"><button class="btn primary" onclick="renderPairsItem()">Suona bene, via</button></div>`;
   const iA=vOf(first.a),iB=vOf(first.b);
   $("expA").onclick=()=>{$("pairsFb").className="feedback ok";
-    $("pairsFb").textContent=`"${first.a}" = ${VOWELS[iA].color} (${iA})`;speak(first.a);};
+    $("pairsFb").textContent=`"${first.a}" = ${VOWELS[iA].color} (${iA})`;speakPairWord(first.a,first);};
   $("expB").onclick=()=>{$("pairsFb").className="feedback ok";
-    $("pairsFb").textContent=`"${first.b}" = ${VOWELS[iB].color} (${iB})`;speak(first.b);};
-  speak(first.a).then(()=>speak(first.b));
+    $("pairsFb").textContent=`"${first.b}" = ${VOWELS[iB].color} (${iB})`;speakPairWord(first.b,first);};
+  speakPairWord(first.a,first).then(()=>speakPairWord(first.b,first));
 }
 // IPA per le parole che servono solo alle coppie minime e non stanno nelle liste
 //(test: EXTRA_IPA e WORDS sono disgiunti)
@@ -830,11 +840,15 @@ function renderPairsItem(){
     // lo stesso identico audio si risolve per uguaglianza acustica, non di categoria
     if(it.same){
       const base=Math.random()<0.5?it.a:it.b;
-      const pool=WORDS[vOf(base)].filter(w=>w!==base);
-      it.w1=base;it.w2=pool[Math.floor(Math.random()*pool.length)];
+      // stessa fonte anche qui: se la coppia va in sintesi, qualsiasi parola
+      // va bene (forzata); se va da file, la seconda parola deve avere il campione
+      const pool=WORDS[vOf(base)].filter(w=>w!==base&&(it.recorded?!!AUDIO_MANIFEST[w.toLowerCase()]:true));
+      it.w1=base;
+      it.w2=pool.length?pool[Math.floor(Math.random()*pool.length)]:it.a;
+      if(!pool.length)it.w2=it.a===base?it.b:it.a;// riserva: l'altra parola della coppia
     }else{it.w1=it.a;it.w2=it.b;}
     $("pairsPrompt").textContent=`Stessa vocale o vocali diverse? (${pIdx+1}/${pQueue.length})`;
-    speak(it.w1).then(()=>speak(it.w2));
+    speakPairWord(it.w1,it).then(()=>speakPairWord(it.w2,it));
     $("pairsBody").innerHTML=`<div class="word-display" style="cursor:pointer;font-size:1.4rem" onclick="replayPairs()">🔊 riascolta</div>
       <div class="btnrow">
         <button class="btn primary" onclick="pairsAnswer('same')">Stessa vocale</button>
@@ -842,7 +856,7 @@ function renderPairsItem(){
       </div>`;
   }
 }
-function replayPairs(){const it=pQueue[pIdx];speak(it.w1).then(()=>speak(it.w2));}
+function replayPairs(){const it=pQueue[pIdx];speakPairWord(it.w1,it).then(()=>speakPairWord(it.w2,it));}
 function pairsAnswer(ans){
   const it=pQueue[pIdx];let ok;
   if(it.sub==="which"){
@@ -858,7 +872,7 @@ function pairsAnswer(ans){
     $("pairsFb").textContent=ok
       ?`✓ "${tw}" — ${VOWELS[ti].color} (${ti})`
       :`✗ Era "${tw}" — ${VOWELS[ti].color} (${ti}). ${VOWELS[ti].cue}`;
-    speak(tw);
+    speakPairWord(tw,it);
   }else{
     ok=(ans==="same")===it.same;
     const cA=vOf(it.w1),cB=vOf(it.w2);

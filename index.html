@@ -497,9 +497,10 @@ function speak(text,rate,forceSynth){
       lastAudioSource="rec";
       try{speechSynthesis.cancel();}catch(e){}// spegni l'altro motore
       if(!audioEl)audioEl=new Audio();
-      // file non raggiungibile (mai cacheato, offline): riserva immediata
-      // in sintesi per la stessa parola e badge detto la verita'
-      audioEl.onerror=()=>{lastAudioSource="syn";updateSrcBadge();done();speak(text,rate,true);};
+      // file non raggiungibile (mai cacheato, offline): la riserva in
+      // sintesi e' la continuazione della STESSA pronuncia: la promise
+      // originale si risolve solo quando la sintesi di riserva ha finito
+      audioEl.onerror=()=>{lastAudioSource="syn";updateSrcBadge();speak(text,rate,true).then(res);};
       audioEl.onended=done;
       audioEl.src=entry.file;
       audioEl.play().catch(()=>{lastAudioSource="";updateSrcBadge();done();});// autoplay negato: niente suono, niente bugia nel badge

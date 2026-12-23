@@ -86,3 +86,18 @@ test("B: Range non supportato (suffisso, multi, invertito) si IGNORA: 200 intero
     assert.equal(new Uint8Array(await res.arrayBuffer()).byteLength, 250, `${bad}: corpo intero`);
   }
 });
+
+test("code-review: una put in cache fallita (quota) non rompe la risposta", async () => {
+  const fetchS = makeFetch(() => fileRes(BYTES));
+  const sw = makeSw(fetchS); // cache vuota: la risposta passa dalla rete
+  const c = await sw.caches.open("cvg-audio");
+  const putOriginale = c.put.bind(c);
+  c.put = async () => { throw new Error("quota superata"); };
+  const res = await sw.fireFetch(req(A));
+  assert.equal(res.status, 200, "la risposta arriva comunque");
+  assert.equal(new Uint8Array(await res.arrayBuffer()).byteLength, 250);
+  c.put = putOriginale;
+  // lascia emergere una eventuale rejection non gestita: con il catch
+  // dentro cacheIfOk non ce n'e' e il test resta verde
+  await new Promise((r) => setTimeout(r, 50));
+});

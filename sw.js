@@ -17,11 +17,14 @@ const MANIFEST_URL = "./audio/manifest.json";
 const SHELL = ["./", "./index.html", MANIFEST_URL];
 
 // in cache SOLO risposte ok: un 404 o un portale prigioniero resterebbero
-// serviti per sempre dal ramo cache-first dell'audio o dalla riserva shell
+// serviti per sempre dal ramo cache-first dell'audio o dalla riserva shell.
+// Una put fallita (quota, realistica per i 3.7 MB di audio su iOS) non deve
+// diventare una rejection non gestita: il campione suona lo stesso, resta
+// non cachato e offline quella parola cadra' nella sintesi di riserva
 function cacheIfOk(name, key, res) {
   if (!res.ok) return Promise.resolve();
   const cp = res.clone();
-  return caches.open(name).then((c) => c.put(key, cp));
+  return caches.open(name).then((c) => c.put(key, cp)).catch(() => {});
 }
 
 self.addEventListener("install", (e) => {

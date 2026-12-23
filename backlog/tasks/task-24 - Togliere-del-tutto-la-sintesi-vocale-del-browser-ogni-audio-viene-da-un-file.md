@@ -1,9 +1,13 @@
 ---
 id: TASK-24
 title: 'Togliere del tutto la sintesi vocale del browser: ogni audio viene da un file'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-23T08:26:51Z'
+updated_date: '2026-12-23T22:36:47Z'
+field_updated_at:
+  status: '2026-12-23T22:36:47.633Z'
+  content: '2026-12-23T22:36:47.633Z'
 labels:
   - audio
 dependencies:
@@ -13,6 +17,10 @@ ordinal: 24000
 workflow_history:
   - at: '2026-12-23T08:26:52Z'
     status: To Do
+  - at: '2026-12-23T22:36:47Z'
+    from: To Do
+    status: In Progress
+    checked: {ac: [1, 2]}
 ---
 
 ## Description
@@ -23,8 +31,8 @@ Decisione di Paolo del 23/12: la voce del browser e' terribile e non va proposta
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Nel codice non resta alcuna chiamata a speechSynthesis
-- [ ] #2 Una prova automatica fallisce se una parola o frase riproducibile non ha un file nel manifest
+- [x] #1 Nel codice non resta alcuna chiamata a speechSynthesis
+- [x] #2 Una prova automatica fallisce se una parola o frase riproducibile non ha un file nel manifest
 - [ ] #3 In una coppia minima le due parole hanno sempre la stessa sorgente
 - [ ] #4 Il badge distingue Sounds American da campione generato
 - [ ] #5 File mancante o in errore: messaggio visibile, nessuna voce sintetica
@@ -34,3 +42,9 @@ Decisione di Paolo del 23/12: la voce del browser e' terribile e non va proposta
 <!-- DOD:BEGIN -->
 - [ ] #1 /code-review high sulla diff finale
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+23/12: commit 66048b5 su feat/omnivoice. Zero occorrenze di speechSynthesis verificate con grep dal coordinatore; suite 104/104 e 15/15 rieseguite. AC3-5 implementati e coperti da prove secondo il rapporto del GLM, non riletti riga per riga dal coordinatore; avviso provato solo su Chromium.
+<!-- SECTION:NOTES:END -->

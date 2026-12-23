@@ -321,19 +321,19 @@ let schwaQueue=[],schwaIdx=0,schwaSess=null;
 // nuovo non serve, i dati v2 esistenti restano validi e il default e' vuoto
 function schwaState(){return S.schwa||(S.schwa={srs:{},att:0,ok:0});}
 function schwaDue(d){
-  const e=schwaState().srs[d.w];
-  return !e||e.due<=Date.now();
+  return dueNow(schwaState().srs[d.w]);
 }
 function startSchwa(){
   stopAll();
   schwaQueue=shuffle(SCHWA_DRILL.filter(schwaDue)).slice(0,10);
   if(!schwaQueue.length)schwaQueue=shuffle(SCHWA_DRILL.slice()).slice(0,10);
-  schwaIdx=0;schwaSess={att:0,ok:0,len:schwaQueue.length};
+  // niente len congelata: la coda dello schwa non cresce mai (niente retry)
+  schwaIdx=0;schwaSess={att:0,ok:0};
   showView("v-schwa");nextSchwa();
 }
 function nextSchwa(){
   if(schwaIdx>=schwaQueue.length)return endSchwa();
-  $("schwaBar").style.width=Math.min(100,100*schwaIdx/(schwaSess&&schwaSess.len||schwaQueue.length))+"%";
+  $("schwaBar").style.width=Math.min(100,100*schwaIdx/schwaQueue.length)+"%";
   $("schwaFb").textContent="";$("schwaFb").className="feedback";
   $("schwaNext").style.display="none";
   const d=schwaQueue[schwaIdx];
@@ -366,17 +366,15 @@ function answerSchwa(d,i){
   fb.textContent=ok
     ?`✓ "${d.w}": ${d.sw.length>1?"le sillabe deboli sono":"la sillaba debole è"} ${deboli}`
     :`✗ "${d.w}": ${d.sw.length>1?"le deboli sono":"la debole è"} ${deboli}, l'accento è su "${d.s[d.st]}"`;
-  speak(d.w);// riascolto nel feedback
+  const replay=speak(d.w);// riascolto nel feedback: UNA riproduzione sola
   const st=schwaState();
   st.att++;if(ok)st.ok++;
-  const e=st.srs[d.w]||(st.srs[d.w]={lv:0,due:0,seen:0,ok:0});
-  e.seen++;if(ok)e.lv=Math.min(5,e.lv+1);else e.lv=Math.max(0,e.lv-2);
-  e.due=Date.now()+SRS_DAYS[e.lv]*86400000;
+  srsApply(st.srs,d.w,ok);
   save();
   schwaSess.att++;if(ok)schwaSess.ok++;
   schwaIdx++;
   // la parola successiva parte dopo la FINE del riascolto piu' una pausa breve
-  if(ok)speak(d.w).then(() => later(nextSchwa,200));
+  if(ok)replay.then(() => later(nextSchwa,200));
   else $("schwaNext").style.display="";
 }
 function advanceSchwa(){$("schwaNext").style.display="none";nextSchwa();}
@@ -569,19 +567,25 @@ function prodUnlocked(ipa){
 
 // ================= SRS =================
 function srsGet(w){return S.srs[w.toLowerCase()];}
-function srsAnswer(w,ok){
+// passo SRS condiviso: l'allenamento parole e il drill dello schwa usano lo
+// stesso algoritmo su store diversi (S.srs e S.schwa.srs), una copia inline
+// divergerebbe in silenzio (cap del livello, campo morto)
+function srsApply(store,w,ok){
   const key=w.toLowerCase(),now=Date.now();
-  let e=S.srs[key];
-  if(!e)e=S.srs[key]={lv:0,due:now,seen:0,ok:0};
+  let e=store[key];
+  if(!e)e=store[key]={lv:0,due:now,seen:0,ok:0};
   e.seen++;
   if(ok){e.ok++;e.lv=Math.min(SRS_DAYS.length-1,e.lv+1);}
   else e.lv=Math.max(0,e.lv-2);
   e.due=now+SRS_DAYS[e.lv]*86400000;
+}
+function srsAnswer(w,ok){
+  srsApply(S.srs,w,ok);
   save();
 }
+const dueNow=e=>!e||e.due<=Date.now();
 function isDue(w){
-  const e=srsGet(w);
-  return !e||e.due<=Date.now();
+  return dueNow(srsGet(w));
 }
 
 // ================= HOME =================

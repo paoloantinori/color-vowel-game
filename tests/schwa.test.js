@@ -88,3 +88,17 @@ test("TASK-22 la sessione rispetta la scadenza e rifiuta le sillabe sbagliate", 
   assert.equal(game.S.schwa.srs[d.w].lv, 0, "lo sbaglio abbatte il livello");
   assert.equal(game.S.schwa.att, 1);
 });
+
+test("/simplify: una sola riproduzione della parola nel feedback, non due", async () => {
+  const { game, sandbox } = loadGame();
+  await tick();
+  sandbox.Math.random = () => 0.9;
+  game.startSchwa();
+  await tick();
+  const d = game.schwaQueueRef()[0];
+  const prima = sandbox.__audioPlays.length;
+  game.answerSchwa(d, d.sw[0]); // risposta giusta
+  await new Promise((r) => setTimeout(r, 40));
+  const delFile = sandbox.__audioPlays.slice(prima).filter((s) => s === game.AUDIO_MANIFEST[d.w].file);
+  assert.equal(delFile.length, 1, `il riascolto parte una volta sola, non ${delFile.length}: ${delFile}`);
+});

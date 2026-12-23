@@ -51,4 +51,5 @@ Il PRD chiede offline-first, ma l'app servita da GitHub Pages non ha service wor
 
 <!-- SECTION:NOTES:BEGIN -->
 sw.js: shell network-first con riserva (gli aggiornamenti arrivano, i dati restano), audio cache-first alla prima richiesta (precache di 3.7MB scartato: motivato nel rapporto), versione nel nome cache con purge all'activate, guardia res.ok contro portal/404 che sovrascrivono la shell. manifest.webmanifest + icone PNG generate. Registrazione con guardia protocollo e catch silenzioso. Prove browser: parola ascoltata online, rete SPENTA, reload, pagina viva e campione suonato dall'elemento Audio. AC2 resta da conferma fisica su iPhone di Paolo.
+Incarico 8: il worker ora serve le richieste Range con 206 e Content-Range (Safari/iOS chiede i file audio cosi'; un 200 intero dalla cache fallisce la riproduzione su iOS). Prove browser online e offline: 206, 2 byte, Content-Range bytes 0-1/len. Precarico completo ordinato dalla pagina a ogni caricamento: parola mai ascoltata suona offline dal file con badge registrato. ANCHE il 206 va confermato su iPhone vero: resta a Paolo.
 <!-- SECTION:NOTES:END -->

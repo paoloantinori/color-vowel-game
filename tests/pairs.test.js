@@ -47,3 +47,15 @@ test("PARTE A l'esposizione di una coppia mista non suona file", async () => {
   assert.equal(sandbox.__audioPlays.length, 0, `esposizione mista con file: ${sandbox.__audioPlays}`);
   assert.equal(sandbox.speechSynthesis._utterances.length, 2, "entrambe in sintesi");
 });
+
+test("PARTE A il trial 'quale parola' di una coppia mista non suona file", async () => {
+  const { game, sandbox } = await pairsGame();
+  game.selContrast = "i|ɪ";
+  game.pQueue = [{ a: "beat", b: "bit", key: "i|ɪ", recorded: game.pairHasSamples("beat", "bit") }];
+  game.pIdx = 0;
+  sandbox.Math.random = () => 0.3; // < 0.6: sottoprova "quale parola hai sentito"
+  game.renderPairsItem();
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(sandbox.__audioPlays.length, 0, `il bersaglio di una coppia mista non deve usare file: ${sandbox.__audioPlays}`);
+  assert.ok(sandbox.speechSynthesis._utterances.length >= 1, "il bersaglio deve suonare in sintesi");
+});

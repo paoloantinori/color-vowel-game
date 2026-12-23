@@ -4,10 +4,10 @@
 // vocale a stress primario, che deve dare le due categorie del contrasto.
 // Diagnostico manuale: node tools/check-pairs.js
 // Le coppie le carica da index.html via harness: nessuna copia da mantenere.
-// NOTA: la mappa ARPAbet qui e' volutamente una copia di quella in
-// tests/pron.test.js (stessa scelta dietro alla quale c'e' un perche'):
-// il test e lo strumento di curatela restano indipendenti, cosi' un errore
-// in una mappa non valida l'altra.
+// NOTA: la mappa ARPAbet esiste in TRE copie volute e indipendenti:
+// tools/check-pairs.js (qui), tests/pron.test.js e
+// tools/fetch-sounds-american.py (VOWEL_MAP). Se cambi qui, cambia anche le
+// altre due.
 const pron = require("../tests/fixtures/pron.json").words;
 const { loadGame } = require("../tests/harness.js");
 const MAP = { IY: "i", IH: "ɪ", EY: "eɪ", EH: "ɛ", AE: "æ", AH: "ʌ", UW: "u", UH: "ʊ", OW: "oʊ", AA: "ɑ", AO: "ɑ" };

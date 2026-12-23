@@ -1,13 +1,13 @@
 ---
 id: TASK-4
 title: Frasi-ancora sbagliate e due vocali con lo stesso colore
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-22T20:12:35Z'
-updated_date: '2026-12-22T22:24:29Z'
+updated_date: '2026-12-22T23:13:23Z'
 field_updated_at:
-  status: '2026-12-22T21:38:37.958Z'
-  content: '2026-12-22T22:24:29.391Z'
+  status: '2026-12-22T23:13:23.683Z'
+  content: '2026-12-22T23:13:23.684Z'
 labels:
   - dati
   - didattica
@@ -30,6 +30,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-22T22:22:32Z'
     checked: {ac: [1, 2, 3, 4], dod: [1]}
+  - at: '2026-12-22T23:13:23Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -58,3 +61,9 @@ Frasi dell'organizer 2019 (verificate su fonte pubblica + indicazioni del task):
 
 Revisione coordinatore 2026-12-22: resta aperto. La frase per /ʌ/ e' MUSTARD CUP, ma l'Organizer 2019 dice 'a CUP of MUSTARD'. Il resto dei criteri e' verificato.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Verificato dal coordinatore il 2026-12-23 sul branch fix/session-flow (non ancora unito a main: nessun merge durante il turno notturno): suite Node rieseguita (60 pass, 0 fail, 30 run stabili; 14 fail contro index.html di main), suite browser rieseguita dal coordinatore (7/7), dati ricontrollati su cmudict con script indipendente, diff di index.html letto.
+<!-- SECTION:FINAL_SUMMARY:END -->

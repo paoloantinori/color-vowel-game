@@ -125,6 +125,174 @@ test("endOnAWin sceglie la parola saputa meglio (livello SRS, poi ok/seen), non 
   assert.equal(items[items.length - 1].word, "me", "chiude con la parola a livello SRS piu' alto, non con la piu' vista");
 });
 
+// ---- TASK-6: un solo posto per audio e timer pendenti ----
+
+test("TASK-6 uscire annulla i timer pendenti (stopAll)", () => {
+  const { game } = loadGame();
+  let ran = false;
+  game.later(() => { ran = true; }, 50);
+  game.stopAll();
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      assert.equal(ran, false, "il timer annullato non deve scattare");
+      resolve();
+    }, 160);
+  });
+});
+
+test("TASK-6 later esegue e si ripulisce", () => {
+  const { game } = loadGame();
+  let ran = false;
+  game.later(() => { ran = true; }, 10);
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      assert.equal(ran, true);
+      resolve();
+    }, 80);
+  });
+});
+
+test("TASK-6 uscire durante una catena di audio non fa partire la seconda parola", () => {
+  const { game, sandbox } = loadGame();
+  const spoken = [];
+  sandbox.speechSynthesis.speak = (u) => { spoken.push(u.text); setTimeout(() => u.onend && u.onend(), 5); };
+  game.speak("prima").then(() => game.speak("seconda"));
+  game.stopAll(); // esci proprio mentre la prima sta suonando
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      assert.ok(!spoken.includes("seconda"), `la seconda parola e' partita dopo l'uscita: ${spoken.join(",")}`);
+      resolve();
+    }, 110);
+  });
+});
+
+test("TASK-10 azzera: dopo la conferma lo stato e' nuovo e la pagina viva", () => {
+  const { game, sandbox } = loadGame();
+  game.srsAnswer("we", true);
+  sandbox.confirm = () => true;
+  game.resetState();
+  assert.equal(game.S.v, 2, "S deve restare uno stato, non il wrapper di load()");
+  assert.deepEqual({ ...game.S.srs }, {}, "azzerato");
+  assert.equal(sandbox.document.getElementById("weekChip").innerHTML.includes("attivi"), true, "la home deve ridisegnarsi");
+});
+
+test("TASK-6 uscire nasconde i pulsanti Avanti: non sopravvivono alla sessione dopo", () => {
+  const { game, sandbox } = loadGame();
+  const doc = sandbox.document;
+  doc.getElementById("trainNext").style.display = "";
+  doc.getElementById("pairsNext").style.display = "";
+  game.exitGame();
+  assert.equal(doc.getElementById("trainNext").style.display, "none", "Avanti allenamento deve sparire");
+  assert.equal(doc.getElementById("pairsNext").style.display, "none", "Avanti coppie deve sparire");
+});
+
+test("TASK-6 un riascolto rapido non incrocia le catene di audio", () => {
+  const { game, sandbox } = loadGame();
+  const spoken = [];
+  sandbox.speechSynthesis.speak = (u) => { spoken.push(u.text); setTimeout(() => u.onend && u.onend(), 20); };
+  game.speak("w1").then(() => game.speak("w2"));
+  game.speak("w1b"); // secondo tocco mentre la prima catena e' in volo
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      assert.ok(!spoken.includes("w2"), `la catena vecchia ha proseguito dopo la cancellazione: ${spoken.join(",")}`);
+      resolve();
+    }, 170);
+  });
+});
+
+// ---- TASK-9: il ripasso nella stessa sessione non promuove, la barra non torna ----
+
+function task9State(game) {
+  game.S.settings.targets = ["i"];
+  game.S.vowels = { i: { att: 9, ok: 9, recent: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1] } };
+  seen(game, "we", { lv: 2, dueIn: -1000, seen: 5, ok: 3 });
+  game.WORDS["i"].forEach((w) => { if (w !== "we") seen(game, w, { lv: 3, dueIn: DAY, seen: 2, ok: 2 }); });
+}
+
+test("TASK-9 la ripetizione nella stessa sessione non alza il livello SRS ne' conta due volte", () => {
+  const { game } = loadGame();
+  task9State(game);
+  game.startTraining();
+  const first = game.queue[0];
+  assert.equal(first.word, "we", "lo stato mette 'we' come primo ripasso");
+  game.answer(first, "æ"); // sbagliata: rientra in coda
+  const afterWrong = { ...game.S.srs.we };
+  assert.equal(afterWrong.lv, 0, "il primo errore abbassa (2-2)");
+  assert.equal(afterWrong.seen, 6);
+  const replay = game.queue.find((x) => x.replay && x.word === "we");
+  assert.ok(replay, "la parola rientra marcata come replay");
+  const vAtt = game.S.vowels.i.att, sessAtt = game.sess.att;
+  game.answer(replay, "i"); // azzeccata al retry
+  assert.equal(game.S.srs.we.lv, afterWrong.lv, "il retry non alza il livello");
+  assert.equal(game.S.srs.we.seen, afterWrong.seen, "il retry non conta un'altra vista");
+  assert.equal(game.S.vowels.i.att, vAtt, "le statistiche della vocale contano un tentativo solo");
+  assert.equal(game.sess.att, sessAtt, "il riepilogo sessione conta un tentativo solo");
+  game.answer(replay, "æ"); // sbagliata DI NUUOVO: non rientra una seconda volta
+  assert.equal(game.queue.filter((x) => x.replay && x.word === "we").length, 1, "una parola ha un solo retry per sessione");
+  game.stopAll(); // butta il later(900) pendente: la suite non aspetta un secondo per niente
+});
+
+test("TASK-9 la barra di avanzamento non torna indietro quando la coda si allunga", () => {
+  const { sandbox, game } = loadGame();
+  task9State(game);
+  game.startTraining();
+  const bar = () => parseFloat(sandbox.document.getElementById("trainBar").style.width);
+  const widths = [bar()];
+  for (let i = 0; i < 3; i++) {
+    game.answer(game.queue[game.qIdx], "æ"); // tutte sbagliate: la coda cresce
+    game.advanceTrain();
+    widths.push(bar());
+  }
+  for (let i = 1; i < widths.length; i++) {
+    assert.ok(widths[i] >= widths[i - 1], `la barra torna indietro: ${widths.join(" -> ")}`);
+  }
+});
+
+// ---- TASK-8: giorno e settimana in ora locale, un solo obiettivo ----
+
+test("TASK-8 il giorno e' locale: mezzanotte in Italia non e' ieri", () => {
+  const { game } = loadGame();
+  const notteItaliana = new Date(2026, 11, 22, 0, 30); // 22 dicembre, 00:30 ora locale
+  assert.equal(game.todayStr(notteItaliana), "2026-12-22");
+  const seraItaliana = new Date(2026, 11, 22, 23, 30); // 23:30 locale: ancora il 22
+  assert.equal(game.todayStr(seraItaliana), "2026-12-22");
+});
+
+test("TASK-8 touchDay alla mezzanotte locale segna il giorno giusto", () => {
+  const { game } = loadGame();
+  const notte = new Date(2026, 11, 22, 0, 30);
+  game.touchDay(notte);
+  assert.ok(game.S.week.days.includes("2026-12-22"), `giorni segnati: ${game.S.week.days.join(",")}`);
+});
+
+test("TASK-8 il chip mostra un solo obiettivo: giorni attivi su 7", () => {
+  const { sandbox, game } = loadGame();
+  game.renderWeekChip();
+  const html = sandbox.document.getElementById("weekChip").innerHTML;
+  assert.ok(/attivi/.test(html), `il chip deve puntare ai giorni attivi: "${html}"`);
+  assert.ok(!/sessioni/.test(html), `niente doppio obiettivo nel chip: "${html}"`);
+});
+
+test("TASK-8 una sessione di coppie minime conta come attivita' del giorno", () => {
+  const { game } = loadGame();
+  game.S.pairs["i|ɪ"] = { att: 10, ok: 7 };
+  game.pSess = { att: 10, ok: 7 };
+  game.endPairs();
+  assert.equal(game.S.week.days.length, 1, "endPairs deve segnare il giorno");
+});
+
+test("TASK-8 il confine di settimana segue la mezzanotte locale (domenica sera -> lunedi' notte)", () => {
+  const { game } = loadGame();
+  let d = new Date(2026, 11, 20);
+  while (d.getDay() !== 0) d.setDate(d.getDate() + 1); // la domenica piu' vicina
+  const domenicaSera = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 30);
+  const lunediNotte = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 0, 30);
+  assert.notEqual(game.weekNum(domenicaSera), game.weekNum(lunediNotte), "la settimana deve girare a mezzanotte locale");
+  game.touchDay(lunediNotte);
+  assert.ok(game.S.week.days.includes(game.todayStr(lunediNotte)), "il lunedi' a mezzanotte e mezza sta nel lunedi'");
+  assert.ok(game.S.week.days.every((x) => x !== game.todayStr(domenicaSera)), "non nel giorno prima");
+});
+
 test("TASK-2 regressione: un doppione dentro una lista non entra due volte in sessione", () => {
   // difesa in profondita' del pool di buildSession: anche se una lista
   // contenesse di nuovo la stessa parola due volte (succedeva con "late"

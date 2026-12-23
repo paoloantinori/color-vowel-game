@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d0d0d">
 <title>Color Vowel Trainer v1.0</title>
 <style>
 :root{
@@ -52,6 +54,7 @@ h2{font-size:1rem;font-weight:600;margin:.2rem 0 .6rem}
 .vbtn .ipa{font-family:monospace;font-size:.72rem;color:var(--muted)}
 .vbtn .sw{width:24px;height:24px;border-radius:50%;border:1px solid #555}
 .feedback{text-align:center;margin:.9rem 0;font-size:1rem;min-height:2.6em}
+.srcBadge{text-align:center;font-size:.68rem;color:var(--muted);min-height:1em}
 .feedback.ok{color:var(--correct)}.feedback.no{color:var(--wrong)}
 .pbar{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
 .pbar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
@@ -90,6 +93,9 @@ a{color:var(--accent)}
   <h1>Color Vowel Trainer</h1>
   <div class="week-chip" id="weekChip"></div>
 </header>
+<div id="voiceWarn" style="display:none;font-size:.72rem;color:var(--wrong);text-align:center;padding:.2rem 1rem">
+  Nessuna voce inglese su questo dispositivo: le parole fuori dai campioni registrati non suonano. Aggiungi una voce inglese dalle impostazioni di sistema.
+</div>
 <main>
 
   <!-- HOME -->
@@ -97,6 +103,7 @@ a{color:var(--accent)}
     <div class="mode-row">
       <button class="mode-btn" onclick="startTraining()">Allenamento adattivo</button>
       <button class="mode-btn" onclick="openPairs()">Coppie minime</button>
+      <button class="mode-btn" onclick="startSchwa()">Trova la sillaba debole</button>
       <button class="mode-btn" onclick="renderSounds();showView('v-sounds')">I 10 suoni</button>
     </div>
 
@@ -119,7 +126,7 @@ a{color:var(--accent)}
       <span class="chip" id="tReset" onclick="resetState()">azzera</span>
     </div>
     <p style="font-size:.75rem;color:var(--muted);margin-top:1rem;line-height:1.5">
-      Liste di parole da Sounds American. Progressi salvati sul dispositivo, tutto offline.
+      Liste di parole da Sounds American, riviste e verificate con il CMU Pronouncing Dictionary. Progressi salvati sul dispositivo, tutto offline.
       Le recensioni tornano a intervalli crescenti: le parole sbagliate prima, quelle giuste dopo giorni.
       Ogni sessione è breve (max 14 parole) e la difficoltà si adatta. Suoni nuovi arrivano in blocco all'inizio,
       poi tutto si mescola.
@@ -128,10 +135,15 @@ a{color:var(--accent)}
 
   <!-- TRAINING -->
   <div class="view" id="v-train">
+    <div class="btnrow" style="justify-content:flex-end;margin:0 0 .4rem">
+      <button class="btn" onclick="exitGame()">✕ Esci</button>
+    </div>
     <div class="pbar"><i id="trainBar"></i></div>
     <div class="word-display" id="trainWord"></div>
     <div class="grid" id="trainGrid"></div>
     <div class="feedback" id="trainFb"></div>
+    <div class="srcBadge"></div>
+    <div class="btnrow"><button class="btn primary" id="trainNext" style="display:none" onclick="advanceTrain()">Avanti ▸</button></div>
   </div>
 
   <!-- PAIRS SETUP -->
@@ -147,10 +159,31 @@ a{color:var(--accent)}
 
   <!-- PAIRS GAME -->
   <div class="view" id="v-pairs">
+    <div class="btnrow" style="justify-content:flex-end;margin:0 0 .4rem">
+      <button class="btn" onclick="exitGame()">✕ Esci</button>
+    </div>
     <div class="pbar"><i id="pairsBar"></i></div>
     <div class="word-display" id="pairsPrompt" style="font-size:1.05rem;font-weight:400;color:var(--muted);min-height:64px"></div>
     <div id="pairsBody"></div>
     <div class="feedback" id="pairsFb"></div>
+    <div class="srcBadge"></div>
+    <div class="btnrow"><button class="btn primary" id="pairsNext" style="display:none" onclick="advancePairs()">Avanti ▸</button></div>
+  </div>
+
+  <!-- SCHWA DRILL -->
+  <div class="view" id="v-schwa">
+    <div class="btnrow" style="justify-content:flex-end;margin:0 0 .4rem">
+      <button class="btn" onclick="exitGame()">✕ Esci</button>
+    </div>
+    <div class="pbar"><i id="schwaBar"></i></div>
+    <p style="font-size:.85rem;color:var(--muted);text-align:center;margin:.6rem 0">
+      Ascolta la parola e tocca la sillaba debole, quella che sparisce: è lo schwa.
+    </p>
+    <div class="word-display" id="schwaWord" style="cursor:pointer"></div>
+    <div class="chips" id="schwaSylls" style="justify-content:center;gap:.8rem;margin:1rem 0"></div>
+    <div class="feedback" id="schwaFb"></div>
+    <div id="srcBadge" class="srcBadge"></div>
+    <div class="btnrow"><button class="btn primary" id="schwaNext" style="display:none" onclick="advanceSchwa()">Avanti ▸</button></div>
   </div>
 
   <!-- SOUNDS -->
@@ -170,7 +203,7 @@ a{color:var(--accent)}
 </div>
 
 <footer>
-  Word lists: <a href="https://soundsamerican.net" target="_blank">Sounds American</a> ·
+  Word lists: <a href="https://soundsamerican.net" target="_blank">Sounds American</a> (riviste e verificate con cmudict) ·
   Color Vowel Chart (Karen Taylor) ·
   v1.0: ripetizione dilazionata · intercalamento · percezione prima della produzione · obiettivo intelligibilità
 </footer>
@@ -187,7 +220,7 @@ const VOWELS={
   "eɪ":{color:"GRAY DAY",    sw:"#6e7b8b", anchor:"day",   cue:"Un glide: parti da /e/ e scivola verso /ɪ/. Tesa e in movimento, mai piatta."},
   "ɛ": {color:"RED PEPPER",  sw:"#f14c4c", anchor:"pepper",cue:"Bassa-media, rilassata. Lingua avanti, mascella mediamente aperta."},
   "æ": {color:"BLACK CAT",   sw:BLACK_SW,  anchor:"cat",   cue:"Quasi-bassa, rilassata. Mascella che cade, lingua piatta avanti. Più aperta della RED PEPPER."},
-  "ʌ": {color:"MUSTARD CUP", sw:"#d4a843", anchor:"cup",   cue:"Bassa-media, rilassata, centrale. Come lo schwa ma con lo stress: bocca ben aperta, colpo corto."},
+  "ʌ": {color:"CUP of MUSTARD", sw:"#d4a843", anchor:"cup",   cue:"Bassa-media, rilassata, centrale. Come lo schwa ma con lo stress: bocca ben aperta, colpo corto."},
   "ɑ": {color:"OLIVE SOCK",  sw:"#8f9b3a", anchor:"sock",  cue:"Bassa, aperta. Mascella ben caduta, lingua piatta. /ɑ/ e /ɔ/ sono una categoria sola: molti americani pronunciano cot e caught uguali, quindi qui sotto senti sia OLIVE SOCK sia parole che nei dizionari stanno sotto AUBURN DOG."},
   "u": {color:"BLUE MOON",   sw:"#569cd6", anchor:"moon",  cue:"Alta, TESA, posteriore. Labbra in un cerchio stretto, lingua tirata molto indietro. Lunga."},
   "ʊ": {color:"WOODEN HOOK", sw:"#c49a6c", anchor:"hook",  cue:"Quasi-alta, RILASSATA, posteriore. Labbra poco arrotondate, lingua indietro ma più bassa e morbida della BLUE MOON. Corta."},
@@ -197,10 +230,10 @@ const VOWELS={
 // Verificate contro cmudict (tests/fixtures/pron.json, vedi tools/gen-pron.js).
 const WORDS={
   "i":["we","me","he","be","she","see","need","mean","people","please","even","these","feel","leave","keep","believe","three","meet","idea","police","reason","week","eat","sea","easy","dream","team","street","green","deep"],
-  "ɪ":["it","is","this","with","if","him","think","will","did","his","been","thing","give","little","into","kill","still","big","kid","listen","which","miss","minute","bring","sit","bit","really","children","fish","rich"],
+  "ɪ":["it","is","this","with","if","him","think","will","did","his","been","thing","give","little","into","kill","still","big","kid","listen","which","miss","minute","bring","sit","bit","children","milk","fish","rich"],
   "eɪ":["they","say","take","okay","make","way","day","wait","great","maybe","away","name","place","stay","play","made","late","came","today","same","change","face","case","lady","pay","save","crazy","game","rain","baby"],
   "ɛ":["get","well","let","yes","when","tell","never","said","help","again","friend","better","everything","ever","remember","left","head","dead","many","end","best","together","already","ready","very","any","every","second","pencil","against"],
-  "æ":["that","have","back","had","man","thank","happen","ask","after","last","hand","dad","bad","family","matter","actually","happy","laugh","stand","plan","exactly","chance","answer","pass","dance","fact","banana","map","hat","sad"],
+  "æ":["that","have","back","had","man","happen","apple","ask","after","last","hand","dad","bad","family","matter","actually","happy","laugh","stand","plan","exactly","chance","answer","pass","dance","fact","banana","map","hat","sad"],
   "ʌ":["love","much","other","nothing","must","won","money","done","run","mother","enough","son","brother","once","such","young","month","stuff","under","shut","cut","gun","numb","fun","trust","just","come","another","husband","sun"],
   "ɑ":["want","got","stop","lot","father","job","watch","mom","doctor","probably","body","promise","follow","shot","drop","hot","top","possible","hospital","honor","rock","box","shop","god","problem","talk","call","water","daughter","dog"],
   "u":["you","do","who","too","two","use","new","move","through","room","knew","school","soon","few","true","lose","shoot","cool","truth","stupid","food","movie","rule","fool","dude","absolutely","group","blue","juice","fruit"],
@@ -216,10 +249,10 @@ const SCHWA_WORDS=["about","around","banana","tomorrow","police","suppose","agai
 const PAIRS_TRIALS=10;
 const PAIRS={
   "i|ɪ":{name:"GREEN TEA vs SILVER PIN (/i/ vs /ɪ/)",pairs:[["beat","bit"],["sheep","ship"],["seat","sit"],["feet","fit"],["deep","dip"],["cheek","chick"],["seek","sick"],["peak","pick"],["eat","it"],["heat","hit"]]},
-  "u|ʊ":{name:"BLUE MOON vs WOODEN HOOK (/u/ vs /ʊ/)",pairs:[["pool","pull"],["fool","full"],["Luke","look"],["cooed","could"],["wooed","wood"],["suit","soot"],["who'd","hood"],["nuke","nook"]]},
+  "u|ʊ":{name:"BLUE MOON vs WOODEN HOOK (/u/ vs /ʊ/)",pairs:[["pool","pull"],["fool","full"],["Luke","look"],["cooed","could"],["wooed","wood"],["suit","soot"],["nuke","nook"]]},
   "ɛ|æ":{name:"RED PEPPER vs BLACK CAT (/ɛ/ vs /æ/)",pairs:[["bet","bat"],["bed","bad"],["set","sat"],["send","sand"],["met","mat"],["said","sad"],["beg","bag"],["pen","pan"],["ten","tan"],["head","had"],["dead","dad"]]},
-  "ʌ|ɑ":{name:"MUSTARD CUP vs OLIVE SOCK (/ʌ/ vs /ɑ/-/ɔ/)",pairs:[["cut","cot"],["luck","lock"],["duck","dock"],["cup","cop"],["gun","gone"],["bus","boss"],["mum","mom"],["hut","hot"],["done","don"],["shut","shot"]]},
-  "æ|ʌ":{name:"BLACK CAT vs MUSTARD CUP (/æ/ vs /ʌ/)",pairs:[["cat","cut"],["hat","hut"],["bat","but"],["cap","cup"],["back","buck"],["pack","puck"],["mad","mud"],["rag","rug"],["bad","bud"],["fan","fun"],["ham","hum"],["match","much"]]},
+  "ʌ|ɑ":{name:"CUP of MUSTARD vs OLIVE SOCK (/ʌ/ vs /ɑ/-/ɔ/)",pairs:[["cut","cot"],["luck","lock"],["duck","dock"],["cup","cop"],["gun","gone"],["bus","boss"],["mum","mom"],["hut","hot"],["done","don"],["shut","shot"]]},
+  "æ|ʌ":{name:"BLACK CAT vs CUP of MUSTARD (/æ/ vs /ʌ/)",pairs:[["cat","cut"],["hat","hut"],["bat","but"],["cap","cup"],["back","buck"],["pack","puck"],["mad","mud"],["rag","rug"],["bad","bud"],["fan","fun"],["ham","hum"],["match","much"]]},
 };
 const SRS_DAYS=[0,1,3,7,14,30];
 const SESSION_LEN=14;
@@ -228,8 +261,8 @@ const SESSION_LEN=14;
 const SCHEMA=2;// versione dello stato; gli stati piu' vecchi passano da migrateV1
 const GRID_KEYS=Object.keys(VOWELS);// griglia v2: ɑ fonde /ɑ/-/ɔ/, lo schwa esce
 const DEFAULTS={showIpa:true,hardMode:false,prodEnabled:true,targets:GRID_KEYS.slice()};
-let MIGRATED=false;// load() lo alza quando ha convertito uno stato vecchio
-let S=load();
+let S=null;
+{const r=load();S=r.state;if(r.migrated)save();}
 function freshState(){
   return {v:SCHEMA,srs:{},vowels:{},pairs:{},settings:Object.assign({},DEFAULTS,{targets:GRID_KEYS.slice()}),week:{num:0,sessions:0,days:[]}};
 }
@@ -254,10 +287,118 @@ function migrateV1(s){
   m.pairs=pairs;
   return m;
 }
+// ritorna {state, migrated}: chi carica decide se persistere subito
+// la conversione (init e import lo fanno)
+// ================= SCHWA: trova la sillaba debole (TASK-22) =================
+// dati in tests/fixtures/schwa.json generati da tools/gen-schwa.py: copiati
+// qui come costante perche' index.html e' l'unico file distribuito
+const SCHWA_DRILL=[
+  {w:"about",s:["a","bout"],sw:[0],st:1},
+  {w:"again",s:["a","gain"],sw:[0],st:1},
+  {w:"against",s:["a","gainst"],sw:[0],st:1},
+  {w:"children",s:["chil","dren"],sw:[1],st:0},
+  {w:"moment",s:["mo","ment"],sw:[1],st:0},
+  {w:"police",s:["po","lice"],sw:[0],st:1},
+  {w:"problem",s:["prob","lem"],sw:[1],st:0},
+  {w:"second",s:["sec","ond"],sw:[1],st:0},
+  {w:"suppose",s:["sup","pose"],sw:[0],st:1},
+  {w:"woman",s:["wom","an"],sw:[1],st:0},
+  {w:"ago",s:["a","go"],sw:[0],st:1},
+  {w:"alone",s:["a","lone"],sw:[0],st:1},
+  {w:"away",s:["a","way"],sw:[0],st:1},
+  {w:"happen",s:["hap","pen"],sw:[1],st:0},
+  {w:"listen",s:["lis","ten"],sw:[1],st:0},
+  {w:"little",s:["lit","tle"],sw:[1],st:0},
+  {w:"open",s:["o","pen"],sw:[1],st:0},
+  {w:"people",s:["peo","ple"],sw:[1],st:0},
+  {w:"promise",s:["prom","ise"],sw:[1],st:0},
+  {w:"reason",s:["rea","son"],sw:[1],st:0},
+  {w:"idea",s:["i","de","a"],sw:[2],st:1},
+  {w:"together",s:["to","geth","er"],sw:[0,2],st:1},
+];
+let schwaQueue=[],schwaIdx=0,schwaSess=null;
+// stato proprio (SRS e statistiche) nel campo opzionale S.schwa: uno schema
+// nuovo non serve, i dati v2 esistenti restano validi e il default e' vuoto
+function schwaState(){return S.schwa||(S.schwa={srs:{},att:0,ok:0});}
+function schwaDue(d){
+  return dueNow(schwaState().srs[d.w]);
+}
+function startSchwa(){
+  stopAll();
+  schwaQueue=shuffle(SCHWA_DRILL.filter(schwaDue)).slice(0,10);
+  if(!schwaQueue.length)schwaQueue=shuffle(SCHWA_DRILL.slice()).slice(0,10);
+  // niente len congelata: la coda dello schwa non cresce mai (niente retry)
+  schwaIdx=0;schwaSess={att:0,ok:0};
+  showView("v-schwa");nextSchwa();
+}
+function nextSchwa(){
+  if(schwaIdx>=schwaQueue.length)return endSchwa();
+  $("schwaBar").style.width=Math.min(100,100*schwaIdx/schwaQueue.length)+"%";
+  $("schwaFb").textContent="";$("schwaFb").className="feedback";
+  $("schwaNext").style.display="none";
+  const d=schwaQueue[schwaIdx];
+  const wd=$("schwaWord");
+  wd.innerHTML=`🔊<span class="hint">clicca per riascoltare</span>`;
+  wd.onclick=()=>speak(d.w);
+  speak(d.w);
+  const box=$("schwaSylls");box.innerHTML="";
+  d.s.forEach((sy,i)=>{
+    const el=document.createElement("button");
+    el.className="btn";el.style.fontSize="1.4rem";el.dataset.i=i;
+    el.textContent=sy;
+    el.onclick=()=>answerSchwa(d,i);
+    box.appendChild(el);
+  });
+}
+function answerSchwa(d,i){
+  const ok=d.sw.includes(i);
+  // il click sulla parola resta vivo finche' non si risponde: durante il
+  // riascolto del feedback ucciderebbe la catena (un speak nuovo aumenta
+  // l'epoca e la parola successiva non arriverebbe mai)
+  $("schwaWord").onclick=null;
+  // evidenza doppia: deboli in verde, accento sottolineato; e riascolto
+  document.querySelectorAll("#schwaSylls .btn").forEach(b=>{
+    b.disabled=true;
+    const bi=+b.dataset.i;
+    if(d.sw.includes(bi))b.classList.add("correct");
+    else if(bi===i)b.classList.add("wrong");
+    else if(bi===d.st)b.style.textDecoration="underline";
+  });
+  const deboli=d.sw.map(n=>`"${d.s[n]}"`).join(" e ");
+  const fb=$("schwaFb");
+  fb.className="feedback "+(ok?"ok":"no");
+  fb.textContent=ok
+    ?`✓ "${d.w}": ${d.sw.length>1?"le sillabe deboli sono":"la sillaba debole è"} ${deboli}`
+    :`✗ "${d.w}": ${d.sw.length>1?"le deboli sono":"la debole è"} ${deboli}, l'accento è su "${d.s[d.st]}"`;
+  const replay=speak(d.w);// riascolto nel feedback: UNA riproduzione sola
+  const st=schwaState();
+  st.att++;if(ok)st.ok++;
+  srsApply(st.srs,d.w,ok);
+  save();
+  schwaSess.att++;if(ok)schwaSess.ok++;
+  schwaIdx++;
+  // la parola successiva parte dopo la FINE del riascolto piu' una pausa breve
+  if(ok)replay.then(() => later(nextSchwa,200));
+  else $("schwaNext").style.display="";
+}
+function advanceSchwa(){$("schwaNext").style.display="none";nextSchwa();}
+function endSchwa(){
+  touchDay();save();renderWeekChip();
+  const acc=schwaSess.att?Math.round(100*schwaSess.ok/schwaSess.att):0;
+  $("summaryBox").innerHTML=`
+    <div class="big">${acc}%</div>
+    <div class="sub">${schwaSess.ok} su ${schwaSess.att} sillabe deboli trovate. Le sbagliate tornano prima.</div>
+    <div class="btnrow" style="margin-top:1rem">
+      <button class="btn primary" onclick="startSchwa()">Altra sessione</button>
+      <button class="btn" onclick="goHome()">Home</button>
+    </div>`;
+  showView("v-summary");
+}
+
 function load(){
-  let s=null;
+  let s=null,migrated=false;
   try{const raw=localStorage.getItem("cvg1");if(raw)s=JSON.parse(raw);}catch(e){}
-  if(!s||typeof s!=="object"||!s.srs||typeof s.srs!=="object")return freshState();
+  if(!s||typeof s!=="object"||!s.srs||typeof s.srs!=="object")return {state:freshState(),migrated:false};
   // una voce SRS malformata (import a mano, corruzione) bloccherebbe srsAnswer:
   // via quella voce, non tutto lo stato
   for(const k of Object.keys(s.srs)){
@@ -273,8 +414,8 @@ function load(){
   s.settings=Object.assign({},DEFAULTS,s.settings||{});
   const t=(s.settings.targets||[]).map(x=>x==="ɔ"?"ɑ":x).filter(x=>GRID_KEYS.includes(x));
   s.settings.targets=[...new Set(t.length?t:GRID_KEYS)];
-  if(!s.v||s.v<SCHEMA){s=migrateV1(s);MIGRATED=true;}
-  return s;
+  if(!s.v||s.v<SCHEMA){s=migrateV1(s);migrated=true;}
+  return {state:s,migrated};
 }
 function save(){localStorage.setItem("cvg1",JSON.stringify(S));}
 function weekNum(d=new Date()){
@@ -283,39 +424,122 @@ function weekNum(d=new Date()){
   const y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));
   return Math.ceil((((t-y0)/86400000)+1)/7);
 }
-function todayStr(d=new Date()){return d.toISOString().slice(0,10);}
-function touchDay(){
-  const w=weekNum(),today=todayStr();
+// giorno e settimana in ora LOCALE: una mezzanotte italiana non deve finire
+// nel giorno precedente (com'era con toISOString, che e' UTC)
+function todayStr(d=new Date()){
+  const p=n=>String(n).padStart(2,"0");
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+}
+function touchDay(d=new Date()){
+  const w=weekNum(d),today=todayStr(d);
   if(S.week.num!==w)S.week={num:w,sessions:0,days:[]};
   if(!S.week.days.includes(today))S.week.days.push(today);
   save();
 }
+// un solo obiettivo, quello del PRD: 5 giorni attivi su 7
 function renderWeekChip(){
   const w=weekNum();
   if(S.week.num!==w)S.week={num:w,sessions:0,days:[]};
   document.getElementById("weekChip").innerHTML=
-    `settimana: <strong>${S.week.sessions||0}</strong>/5 sessioni · attivi <strong>${(S.week.days||[]).length}</strong>/7 giorni`;
+    `attivi <strong>${(S.week.days||[]).length}</strong>/7 giorni`;
 }
 
-// ================= SPEECH =================
+// ================= HELPERS (prima di tutto: speak li usa gia' qui sotto) =================
+const $=id=>document.getElementById(id);
+
+// ================= SPEECH E CAMPIONI REGISTRATI =================
+// Manifest dei campioni di Sounds American: caricato all'avvio con fetch.
+// Se manca (file://, cartella assente, offline prima installazione) l'app
+// funziona lo stesso con la sola sintesi vocale.
+let AUDIO_MANIFEST=null;
+const manifestReady=fetch("audio/manifest.json").then(r=>r.ok?r.json():null)
+  .then(m=>{if(m&&m.words)AUDIO_MANIFEST=m.words;})
+  .catch(()=>{});
+// un solo elemento Audio, riusato: su iPhone la prima riproduzione serve a
+// sbloccarlo da un tocco, e crearne uno per parola lo risblocca ogni volta
+let audioEl=null;
+// cosa e' suonato l'ultima volta, per l'indicatore registrato/sintetico
+let lastAudioSource="";
+const SRC_BADGE={rec:" ● registrato",syn:" ○ sintesi"};
+
+// la riserva in sintesi sceglie una voce buona, MAI una "novelty" di macOS:
+// confini di parola, perche' i nomi reali sono esatti ("Ava", "Organ", "Fred")
+const GOOD_VOICES=/\b(samantha|ava|allison|susan|serena|zoe|kate)\b|google us english|microsoft (aria|jenny|guy|zira|david)/i;
+const NOVELTY_VOICES=/\b(albert|bad news|good news|bells|boing|bubbles|cellos|deranged|hysterical|jester|junior|organ|trinoids|whisper|zarvox|bahh|bonk|duck|fred|grandma|grandpa|princess|kathy|agnes|victoria|bruce|bottle|eddy|flo|reed|ralph|sandy|shelley|wobble|giant|rocko|superstar|zuzz)\b/i;
 let voice=null;
-function ensureVoice(){
-  if(voice)return;
-  const vs=speechSynthesis.getVoices();
-  voice=vs.find(v=>v.lang.startsWith("en-US"))||vs.find(v=>v.lang.startsWith("en"))||null;
+function ensureVoice(avvisa){
+  const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+  // prima le en-US: e' pronuncia americana; le buone inglesi solo come riserva
+  const us=vs.filter(v=>/^en[-_]us/i.test(v.lang));
+  const pool=us.length?us:vs;
+  const good=pool.find(v=>GOOD_VOICES.test(v.name));
+  voice=good||pool.find(v=>!NOVELTY_VOICES.test(v.name))||null;
+  // l'avviso rosso solo quando l'elenco voci e' davvero arrivato: all'avvio
+  // getVoices() e' ancora vuoto e il banner lampeggerebbe a ogni caricamento
+  const warn=$("voiceWarn");
+  if(warn&&avvisa)warn.style.display=vs.length?"none":"";
 }
-speechSynthesis.onvoiceschanged=ensureVoice;ensureVoice();
-function speak(text,rate){
+speechSynthesis.onvoiceschanged=()=>ensureVoice(true);
+ensureVoice(false);
+setTimeout(()=>ensureVoice(true),2000);// browser che non sparano mai l'evento
+
+// speak(text) -> Promise che si risolve a fine audio: chi chiama non sa (e non
+// deve sapere) se la voce arriva da un file registrato o dalla sintesi.
+// CONTRATTO: una pronuncia cancellata (stopAll, o una pronuncia piu' recente)
+// NON risolve la sua promise: le catene .then() muoiono li'. Nessun chiamante
+// deve restare appeso ad await dopo uno stop: chi riparte, richiama speak.
+let audioEpoch=0;
+function speak(text,rate,forceSynth){
+  audioEpoch++;// ogni nuova pronuncia invalida le catene precedenti: un riascolto
+               // rapido non deve far incrociare due sequenze
+  const epoch=audioEpoch;
   return new Promise(res=>{
-    const u=new SpeechSynthesisUtterance(text);
-    u.lang="en-US";u.rate=rate||0.85;if(voice)u.voice=voice;
-    u.onend=res;u.onerror=res;
-    speechSynthesis.cancel();speechSynthesis.speak(u);
+    const done=()=>{if(epoch===audioEpoch)res();};
+    const entry=!forceSynth&&AUDIO_MANIFEST&&AUDIO_MANIFEST[String(text).toLowerCase()];
+    if(entry&&typeof Audio!=="undefined"){
+      lastAudioSource="rec";
+      try{speechSynthesis.cancel();}catch(e){}// spegni l'altro motore
+      if(!audioEl)audioEl=new Audio();
+      // file non raggiungibile (mai cacheato, offline): la riserva in
+      // sintesi e' la continuazione della STESSA pronuncia: la promise
+      // originale si risolve solo quando la sintesi di riserva ha finito
+      audioEl.onerror=()=>{lastAudioSource="syn";updateSrcBadge();speak(text,rate,true).then(res);};
+      audioEl.onended=done;
+      audioEl.src=entry.file;
+      audioEl.play().catch(()=>{lastAudioSource="";updateSrcBadge();done();});// autoplay negato: niente suono, niente bugia nel badge
+    }else{
+      lastAudioSource="syn";
+      if(!voice)ensureVoice();
+      if(audioEl){try{audioEl.pause();audioEl.currentTime=0;}catch(e){}}// spegni l'altro motore
+      const u=new SpeechSynthesisUtterance(text);
+      u.lang="en-US";u.rate=rate||0.85;if(voice)u.voice=voice;
+      u.onend=done;u.onerror=done;
+      speechSynthesis.cancel();speechSynthesis.speak(u);
+    }
+    updateSrcBadge();
   });
+}
+function updateSrcBadge(){
+  document.querySelectorAll(".srcBadge").forEach(b=>b.textContent=lastAudioSource?SRC_BADGE[lastAudioSource]:"");
+}
+// ================= AUDIO E TURNI =================
+// un solo posto tiene traccia di cio' che pende: uscire da una vista deve
+// fermare audio e timer, e le sequenze di parole si catenano sulla fine
+// reale dell'audio precedente (niente setTimeout fissi).
+let pendingTimers=[];
+function later(fn,ms){
+  const id=setTimeout(()=>{pendingTimers=pendingTimers.filter(x=>x!==id);fn();},ms);
+  pendingTimers.push(id);
+  return id;
+}
+function stopAll(){
+  audioEpoch++;// le catene di pronuncia pendenti muoiono qui
+  pendingTimers.forEach(clearTimeout);pendingTimers=[];
+  try{speechSynthesis.cancel();}catch(e){}
+  if(audioEl){try{audioEl.pause();audioEl.currentTime=0;}catch(e){}}
 }
 
 // ================= HELPERS =================
-const $=id=>document.getElementById(id);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function showView(id){
   document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
@@ -347,19 +571,25 @@ function prodUnlocked(ipa){
 
 // ================= SRS =================
 function srsGet(w){return S.srs[w.toLowerCase()];}
-function srsAnswer(w,ok){
+// passo SRS condiviso: l'allenamento parole e il drill dello schwa usano lo
+// stesso algoritmo su store diversi (S.srs e S.schwa.srs), una copia inline
+// divergerebbe in silenzio (cap del livello, campo morto)
+function srsApply(store,w,ok){
   const key=w.toLowerCase(),now=Date.now();
-  let e=S.srs[key];
-  if(!e)e=S.srs[key]={lv:0,due:now,seen:0,ok:0};
+  let e=store[key];
+  if(!e)e=store[key]={lv:0,due:now,seen:0,ok:0};
   e.seen++;
   if(ok){e.ok++;e.lv=Math.min(SRS_DAYS.length-1,e.lv+1);}
   else e.lv=Math.max(0,e.lv-2);
   e.due=now+SRS_DAYS[e.lv]*86400000;
+}
+function srsAnswer(w,ok){
+  srsApply(S.srs,w,ok);
   save();
 }
+const dueNow=e=>!e||e.due<=Date.now();
 function isDue(w){
-  const e=srsGet(w);
-  return !e||e.due<=Date.now();
+  return dueNow(srsGet(w));
 }
 
 // ================= HOME =================
@@ -394,11 +624,18 @@ function toggleSetting(name,el){
   S.settings[name]=!S.settings[name];save();
   el.classList.toggle("on",S.settings[name]);
   if(name==="showIpa")renderChips();
+  updateSettingChips();
 }
 function initSettings(){
   $("tIpa").classList.toggle("on",S.settings.showIpa);
   $("tHard").classList.toggle("on",S.settings.hardMode);
   $("tProd").classList.toggle("on",S.settings.prodEnabled);
+  updateSettingChips();
+}
+// hard mode vince sull'IPA: il chip deve dirlo, non sembrare rotto
+function updateSettingChips(){
+  $("tIpa").style.opacity=S.settings.hardMode?"0.4":"1";
+  $("tIpa").title=S.settings.hardMode?"hard mode nasconde comunque l'IPA":"";
 }
 // progressi: esporta file JSON, importa, azzera con conferma
 function exportState(){
@@ -418,8 +655,8 @@ function parseImportState(text){
 }
 function applyState(s){
   localStorage.setItem("cvg1",JSON.stringify(s));
-  S=load();
-  if(MIGRATED)save();// come all'init: lo stato migrato va persistuto subito
+  const r=load();S=r.state;
+  if(r.migrated)save();// come all'init: lo stato migrato va persistuto subito
   goHome();
 }
 function importStateFile(){
@@ -429,11 +666,12 @@ function importStateFile(){
     const r=new FileReader();
     r.onload=()=>{
       const s=parseImportState(r.result);
-      if(s)applyState(s);
-      else{
+      if(!s){
         $("tImport").textContent="file non valido";
         setTimeout(()=>$("tImport").textContent="importa (file JSON)",2000);
+        return;
       }
+      if(confirm("Sovrascrivo i progressi correnti con quelli del file?"))applyState(s);
     };
     r.readAsText(f);
   };
@@ -441,9 +679,15 @@ function importStateFile(){
 }
 function resetState(){
   if(!confirm("Azzero tutti i progressi? Non si puo' annullare."))return;
-  localStorage.removeItem("cvg1");S=load();goHome();
+  localStorage.removeItem("cvg1");S=load().state;goHome();
 }
-function goHome(){renderChips();renderLadder();renderWeekChip();showView("v-home");}
+function goHome(){stopAll();renderChips();renderLadder();renderWeekChip();showView("v-home");}
+// uscire da una vista: ferma audio e timer, butta le code, NON conta la sessione
+function exitGame(){
+  stopAll();queue=[];pQueue=[];schwaQueue=[];qIdx=0;pIdx=0;schwaIdx=0;
+  $("trainNext").style.display="none";$("pairsNext").style.display="none";$("schwaNext").style.display="none";
+  goHome();
+}
 
 // ================= TRAINING =================
 let queue=[],qIdx=0,sess=null;
@@ -492,7 +736,7 @@ function buildSession(){
   const known=new Set();// difende dai doppioni dentro le liste: vince la prima occorrenza, come vOf
   for(const ipa of targets)for(const w of WORDS[ipa]){const k=w.toLowerCase();if(known.has(k))continue;known.add(k);all.push({word:w,ipa});}
   const due=all.filter(x=>isDue(x.word));
-  const later=shuffle(all.filter(x=>!isDue(x.word)));
+  const notDue=shuffle(all.filter(x=>!isDue(x.word)));
   const reviews=dueSort(shuffle(due.filter(x=>srsGet(x.word))));
   const neverSeen=shuffle(due.filter(x=>!srsGet(x.word)));
   const f=firstFreshVowel();
@@ -503,10 +747,10 @@ function buildSession(){
   addItems(rest,taken,reviews,room());
   // tetto alle mai viste quando ripassi e materiale non dovuto bastano a chiudere la sessione;
   // se non bastano, la sessione piena prevale sul tetto
-  const canClose=rest.length+later.length>=SESSION_LEN-block.length;
+  const canClose=rest.length+notDue.length>=SESSION_LEN-block.length;
   const quota=canClose?Math.max(0,NEW_WORDS_CAP-countNeverSeen(block)):SESSION_LEN;
   addItems(rest,taken,neverSeen,Math.min(room(),quota));
-  addItems(rest,taken,later,room());
+  addItems(rest,taken,notDue,room());
   let items=block.concat(interleaveByVowel(rest,f));
   return endOnAWin(items);
 }
@@ -523,14 +767,18 @@ function endOnAWin(items){
   return [...items.filter(x=>x!==winner),winner];
 }
 function startTraining(){
+  stopAll();
   queue=buildSession();qIdx=0;
-  sess={att:0,ok:0,perVowel:{}};
+  sess={att:0,ok:0,perVowel:{},len:queue.length};
   showView("v-train");nextItem();
 }
 function nextItem(){
   if(qIdx>=queue.length)return endTraining();
-  $("trainBar").style.width=(100*qIdx/queue.length)+"%";
+  // denominatore congelato all'inizio sessione: i retry aggiunti non fanno
+  // tornare indietro la barra
+  $("trainBar").style.width=Math.min(100,100*qIdx/(sess&&sess.len||queue.length))+"%";
   $("trainFb").textContent="";$("trainFb").className="feedback";
+  $("trainNext").style.display="none";
   const it=queue[qIdx];
   const v=S.vowels[it.ipa];
   if(!S._cued)S._cued={};
@@ -553,9 +801,11 @@ function renderItem(it){
   for(const ipa of Object.keys(VOWELS)){
     const b=document.createElement("button");b.className="vbtn";b.dataset.ipa=ipa;
     const hidden=S.settings.hardMode;
+    // hard mode nasconde nomi E trascrizione: resta solo il colore
+    const showIpa=S.settings.showIpa&&!S.settings.hardMode;
     b.innerHTML=`<div class="sw" style="background:${VOWELS[ipa].sw}"></div>
       <div class="cn">${hidden?"?":VOWELS[ipa].color}</div>
-      ${S.settings.showIpa?`<div class="ipa">${ipa}</div>`:""}`;
+      ${showIpa?`<div class="ipa">${ipa}</div>`:""}`;
     b.onclick=()=>answer(it,ipa);
     grid.appendChild(b);
   }
@@ -568,23 +818,29 @@ function answer(it,chosen){
     else if(b.dataset.ipa===chosen)b.classList.add("wrong");
   });
   const fb=$("trainFb");
-  sess.att++;sess.perVowel[it.ipa]=sess.perVowel[it.ipa]||{att:0,ok:0};sess.perVowel[it.ipa].att++;
-  if(ok){
-    sess.ok++;sess.perVowel[it.ipa].ok++;
-    fb.className="feedback ok";
-    fb.textContent=`✓ "${it.word}" è ${VOWELS[it.ipa].color} (${it.ipa})`;
-  }else{
-    fb.className="feedback no";
-    fb.textContent=`✗ "${it.word}" era ${VOWELS[it.ipa].color} (${it.ipa}). ${VOWELS[it.ipa].cue}`;
-    speak(it.word);
-    queue.splice(Math.min(queue.length,qIdx+4),0,{word:it.word,ipa:it.ipa});
+  fb.className="feedback "+(ok?"ok":"no");
+  fb.textContent=ok
+    ?`✓ "${it.word}" è ${VOWELS[it.ipa].color} (${it.ipa})`
+    :`✗ "${it.word}" era ${VOWELS[it.ipa].color} (${it.ipa}). ${VOWELS[it.ipa].cue}`;
+  // il retry nella stessa sessione non promuove la parola ne' gonfia le
+  // statistiche: SRS, vocale e riepilogo contano il primo tentativo solo
+  //(e la parola e' appena stata risentita: non la si ri-sente)
+  if(!it.replay){
+    sess.att++;sess.perVowel[it.ipa]=sess.perVowel[it.ipa]||{att:0,ok:0};sess.perVowel[it.ipa].att++;
+    if(ok){sess.ok++;sess.perVowel[it.ipa].ok++;}
+    else{
+      speak(it.word);
+      queue.splice(Math.min(queue.length,qIdx+4),0,{word:it.word,ipa:it.ipa,replay:true});
+    }
+    srsAnswer(it.word,ok);recordAnswer(it.ipa,ok);
   }
-  srsAnswer(it.word,ok);recordAnswer(it.ipa,ok);
   qIdx++;
-  setTimeout(nextItem,ok?900:2600);
+  if(ok)later(nextItem,900);
+  else $("trainNext").style.display="";// dopo un errore si avanza col tocco: il testo di articolazione va potuto leggere
 }
+function advanceTrain(){$("trainNext").style.display="none";nextItem();}
 function endTraining(){
-  touchDay();S.week.sessions=(S.week.sessions||0)+1;save();renderWeekChip();
+  touchDay();save();renderWeekChip();
   const acc=sess.att?Math.round(100*sess.ok/sess.att):0;
   const details=Object.entries(sess.perVowel).map(([ipa,d])=>{
     return `<div style="font-size:.85rem;margin:.2rem 0">${VOWELS[ipa].color}: ${d.ok}/${d.att} · padronanza ${vowelMastery(ipa)}%${prodUnlocked(ipa)?" · 🎙 registrazione sbloccata":""}</div>`;
@@ -619,6 +875,15 @@ function closeModal(){
 
 // ================= PAIRS =================
 let pQueue=[],pIdx=0,pSess=null,selContrast=null;
+// la fonte di una prova: registrata SOLO se entrambe le parole della coppia
+// hanno un campione, altrimenti sintesi per tutte e due. Una voce diversa su
+// una parola sola rivelerebbe la risposta.
+function pairHasSamples(a,b){
+  return !!(AUDIO_MANIFEST&&AUDIO_MANIFEST[String(a).toLowerCase()]&&AUDIO_MANIFEST[String(b).toLowerCase()]);
+}
+function speakPairWord(w,item,rate){
+  return speak(w,rate,!item||!item.recorded);
+}
 function openPairs(){
   selContrast=selContrast&&PAIRS[selContrast]?selContrast:null;
   renderPairsSetup();showView("v-pairs-setup");
@@ -645,8 +910,11 @@ function renderPairsSetup(){
 }
 function startPairs(){
   if(!selContrast)return;
+  stopAll();
+  $("pairsNext").style.display="none";// niente Avanti durante l'esposizione
   const conf=PAIRS[selContrast];
-  pQueue=shuffle(conf.pairs.slice()).slice(0,PAIRS_TRIALS).map(p=>({a:p[0],b:p[1],key:selContrast}));
+  pQueue=shuffle(conf.pairs.slice()).slice(0,PAIRS_TRIALS)
+    .map(p=>({a:p[0],b:p[1],key:selContrast,recorded:pairHasSamples(p[0],p[1])}));
   pIdx=0;pSess={att:0,ok:0};
   showView("v-pairs");
   // exposure: hear both words labeled before testing (ladder: exposure -> discrimination)
@@ -660,10 +928,10 @@ function startPairs(){
     <div class="btnrow"><button class="btn primary" onclick="renderPairsItem()">Suona bene, via</button></div>`;
   const iA=vOf(first.a),iB=vOf(first.b);
   $("expA").onclick=()=>{$("pairsFb").className="feedback ok";
-    $("pairsFb").textContent=`"${first.a}" = ${VOWELS[iA].color} (${iA})`;speak(first.a);};
+    $("pairsFb").textContent=`"${first.a}" = ${VOWELS[iA].color} (${iA})`;speakPairWord(first.a,first);};
   $("expB").onclick=()=>{$("pairsFb").className="feedback ok";
-    $("pairsFb").textContent=`"${first.b}" = ${VOWELS[iB].color} (${iB})`;speak(first.b);};
-  speak(first.a);setTimeout(()=>speak(first.b),1700);
+    $("pairsFb").textContent=`"${first.b}" = ${VOWELS[iB].color} (${iB})`;speakPairWord(first.b,first);};
+  speakPairWord(first.a,first).then(()=>speakPairWord(first.b,first));
 }
 // IPA per le parole che servono solo alle coppie minime e non stanno nelle liste
 //(test: EXTRA_IPA e WORDS sono disgiunti)
@@ -671,7 +939,7 @@ const EXTRA_IPA={
   "beat":"i","sheep":"i","ship":"ɪ","seat":"i","feet":"i","fit":"ɪ",
   "dip":"ɪ","cheek":"i","chick":"ɪ","seek":"i","sick":"ɪ","peak":"i","pick":"ɪ","heat":"i","hit":"ɪ",
   "pool":"u","Luke":"u","cooed":"u",
-  "wooed":"u","suit":"u","soot":"ʊ","who'd":"u","nuke":"u","nook":"ʊ",
+  "wooed":"u","suit":"u","soot":"ʊ","nuke":"u","nook":"ʊ",
   "bet":"ɛ","bat":"æ","bed":"ɛ","set":"ɛ","sat":"æ","send":"ɛ","sand":"æ","met":"ɛ","mat":"æ",
   "beg":"ɛ","bag":"æ","pen":"ɛ","pan":"æ","ten":"ɛ","tan":"æ",
   "duck":"ʌ","dock":"ɑ","cop":"ɑ","gone":"ɑ","bus":"ʌ","boss":"ɑ","mum":"ʌ","don":"ɑ",
@@ -690,12 +958,13 @@ function renderPairsItem(){
   if(pIdx>=pQueue.length)return endPairs();
   $("pairsBar").style.width=(100*pIdx/pQueue.length)+"%";
   $("pairsFb").textContent="";$("pairsFb").className="feedback";
+  $("pairsNext").style.display="none";
   const it=pQueue[pIdx];
   const whichOne=Math.random()<0.6;
   if(whichOne){
     it.sub="which";it.target=Math.random()<0.5?"a":"b";
     $("pairsPrompt").textContent=`Quale parola hai sentito? (${pIdx+1}/${pQueue.length})`;
-    speak(it.target==="a"?it.a:it.b);
+    speakPairWord(it.target==="a"?it.a:it.b,it);
     $("pairsBody").innerHTML=`<div class="pair-words"><div class="pw"></div><div class="pw"></div></div>`;
     const bws=$("pairsBody").querySelectorAll(".pw");
     bws[0].textContent=it.a;bws[1].textContent=it.b;
@@ -706,11 +975,15 @@ function renderPairsItem(){
     // lo stesso identico audio si risolve per uguaglianza acustica, non di categoria
     if(it.same){
       const base=Math.random()<0.5?it.a:it.b;
-      const pool=WORDS[vOf(base)].filter(w=>w!==base);
-      it.w1=base;it.w2=pool[Math.floor(Math.random()*pool.length)];
+      // stessa fonte anche qui: se la coppia va in sintesi, qualsiasi parola
+      // va bene (forzata); se va da file, la seconda parola deve avere il campione
+      const pool=WORDS[vOf(base)].filter(w=>w!==base&&(it.recorded?!!AUDIO_MANIFEST[w.toLowerCase()]:true));
+      it.w1=base;
+      it.w2=pool.length?pool[Math.floor(Math.random()*pool.length)]:it.a;
+      if(!pool.length)it.w2=it.a===base?it.b:it.a;// riserva: l'altra parola della coppia
     }else{it.w1=it.a;it.w2=it.b;}
     $("pairsPrompt").textContent=`Stessa vocale o vocali diverse? (${pIdx+1}/${pQueue.length})`;
-    speak(it.w1);setTimeout(()=>speak(it.w2),1700);
+    speakPairWord(it.w1,it).then(()=>speakPairWord(it.w2,it));
     $("pairsBody").innerHTML=`<div class="word-display" style="cursor:pointer;font-size:1.4rem" onclick="replayPairs()">🔊 riascolta</div>
       <div class="btnrow">
         <button class="btn primary" onclick="pairsAnswer('same')">Stessa vocale</button>
@@ -718,7 +991,7 @@ function renderPairsItem(){
       </div>`;
   }
 }
-function replayPairs(){const it=pQueue[pIdx];speak(it.w1);setTimeout(()=>speak(it.w2),1700);}
+function replayPairs(){const it=pQueue[pIdx];speakPairWord(it.w1,it).then(()=>speakPairWord(it.w2,it));}
 function pairsAnswer(ans){
   const it=pQueue[pIdx];let ok;
   if(it.sub==="which"){
@@ -734,7 +1007,7 @@ function pairsAnswer(ans){
     $("pairsFb").textContent=ok
       ?`✓ "${tw}" — ${VOWELS[ti].color} (${ti})`
       :`✗ Era "${tw}" — ${VOWELS[ti].color} (${ti}). ${VOWELS[ti].cue}`;
-    speak(tw);
+    speakPairWord(tw,it);
   }else{
     ok=(ans==="same")===it.same;
     const cA=vOf(it.w1),cB=vOf(it.w2);
@@ -747,8 +1020,10 @@ function pairsAnswer(ans){
   const st=S.pairs[it.key]||(S.pairs[it.key]={att:0,ok:0});st.att++;if(ok)st.ok++;
   save();
   pIdx++;
-  setTimeout(renderPairsItem,ok?1500:2900);
+  if(ok)later(renderPairsItem,1500);
+  else $("pairsNext").style.display="";// anche nelle coppie, dopo un errore si avanza leggendo
 }
+function advancePairs(){$("pairsNext").style.display="none";renderPairsItem();}
 function endPairs(){
   touchDay();
   const acc=pSess.att?Math.round(100*pSess.ok/pSess.att):0;
@@ -788,7 +1063,8 @@ function showSoundModal(ipa){
       </div>
       <div class="locked">Modello → registra → confronta. Chiaro? Prosegui in allenamento. No? Rivedi la scheda e riprova.</div>`
     :`<div class="locked">🎙 si sblocca al ≥80% di riconoscimento su questo suono (prima la percezione, poi la produzione).</div>`}
-    <div class="btnrow"><button class="btn primary" onclick="closeModal2()">Chiudi</button></div>`;
+    <div class="btnrow"><button class="btn primary" onclick="closeModal2()">Chiudi</button></div>
+    <div class="srcBadge"></div>`;
   $("modalBg").classList.add("open");
 }
 function closeModal2(){$("modalBg").classList.remove("open");}
@@ -801,20 +1077,40 @@ async function toggleRec(){
     mediaRec.ondataavailable=e=>recChunks.push(e.data);
     mediaRec.onstop=()=>{
       stream.getTracks().forEach(t=>t.stop());
-      const blob=new Blob(recChunks,{type:"audio/webm"});
+      const blob=new Blob(recChunks,{type:mediaRec.mimeType||"audio/webm"});// Safari registra in mp4: il formato lo dice il registratore
       if(recAudio)URL.revokeObjectURL(recAudio);
       recAudio=URL.createObjectURL(blob);
       $("playRecBtn").disabled=false;
       btn.textContent="🎙 Registra di nuovo";
     };
     mediaRec.start();btn.textContent="⏹ Ferma";
-  }catch(e){btn.textContent="🎙 mic non disponibile";}
+  }catch(e){
+    btn.textContent=e&&e.name==="NotAllowedError"
+      ?"🎙 microfono negato: riabilitalo dall'icona del lucchetto nella barra dell'indirizzo e riprova"
+      :"🎙 registrazione non disponibile su questo browser";
+  }
 }
 function playRec(){if(recAudio)new Audio(recAudio).play();}
 
 // ================= INIT =================
-if(MIGRATED)save();// lo stato migrato va persistuto subito: il salvataggio e l'esportazione vedono lo schema 2
 initSettings();renderChips();renderLadder();renderWeekChip();
+// service worker per l'offline (decision-1): solo su https/http, mai da file://
+// APP_REV cambia quando cambia index.html: cambia l'URL di registrazione, il
+// worker si aggiorna e la cache vecchia viene buttata (vedi sw.js)
+const APP_REV="1";
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
+  navigator.serviceWorker.register("sw.js?v="+APP_REV).catch(()=>{});
+  // il precarico dei campioni si ordina a OGNI caricamento: il browser puo'
+  // terminare il worker a meta' lavoro e solo un nuovo ordine lo fa
+  // riprendere (il worker salta i file gia' in cache). Con il manifest
+  // gia' in mano gli si passa la lista dei file: il worker non scarica
+  // la sua seconda copia da 121 KB
+  Promise.all([navigator.serviceWorker.ready,manifestReady]).then(([reg])=>{
+    if(!reg.active)return;
+    const files=AUDIO_MANIFEST&&Object.values(AUDIO_MANIFEST).flatMap(w=>w.variants.map(v=>v.file));
+    reg.active.postMessage({type:"cvg-precache",files:files||null});
+  }).catch(()=>{});
+}
 </script>
 </body>
 </html>

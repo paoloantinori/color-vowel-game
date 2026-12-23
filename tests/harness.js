@@ -12,7 +12,12 @@ function makeElement() {
     style: {}, dataset: {}, disabled: false, onclick: null,
     classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
     appendChild(child) { return child; },
-    querySelectorAll() { return []; },
+    // il which-one delle coppie fa querySelectorAll(".pw") su pairsBody e
+    // scrive textContent sui due risultati: servono due stub reali
+    querySelectorAll(sel) {
+      if (sel === ".pw") return [makeElement(), makeElement()];
+      return [];
+    },
     querySelector() { return null; },
     focus() {},
   };
@@ -40,6 +45,8 @@ function loadGame(seed) {
   const elements = {};
   const sandbox = {
     localStorage,
+    __audioPlays: [],
+    __audioPauses: [],
     console,
     setTimeout, clearTimeout, setInterval, clearInterval,
     Date, Math, JSON, Promise, Array, Object, String, Number, Boolean, Set, Map,
@@ -53,12 +60,42 @@ function loadGame(seed) {
     speechSynthesis: {
       _utterances: [],
       getVoices: () => [],
-      speak(u) { sandbox.speechSynthesis._utterances.push(u); if (u && u.onend) u.onend(); },
+      speak(u) {
+        sandbox.speechSynthesis._utterances.push(u);
+        setTimeout(() => { if (u && u.onend) u.onend(); }, 10);
+      },
       cancel() {},
       onvoiceschanged: null,
     },
     SpeechSynthesisUtterance: function SpeechSynthesisUtterance(text) { this.text = text; },
+    // Audio stub: registra le riproduzioni per i test dei campioni e chiude
+    // onended in modo asincrono come un elemento vero (le catene .then()).
+    // Il file illeggibile se lo costruisce chi lo vuole (fallback.test.js).
+    Audio: function Audio() {
+      this.src = ""; this.onended = null; this.onerror = null; this.currentTime = 0;
+      this.play = () => {
+        sandbox.__audioPlays.push(this.src);
+        setTimeout(() => { if (this.onended) this.onended(); }, 10);
+        return Promise.resolve();
+      };
+      this.pause = () => { sandbox.__audioPauses.push(this.src); };
+    },
     navigator: { language: "en-US" },
+    confirm: () => true,
+    // Math proprio: i test possono fissare Math.random senza toccare quello
+    // globale (renderPairsItem sceglie le sottoprove col random)
+    Math: Object.assign(Object.create(Math), {}),
+    // fetch da "server statico": serve audio/manifest.json se esiste su disco
+    fetch: (url) => {
+      const manifestPath = path.join(__dirname, "..", "audio", "manifest.json");
+      if (/audio\/manifest\.json$/.test(String(url)) && fs.existsSync(manifestPath)) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve(JSON.parse(fs.readFileSync(manifestPath, "utf8"))),
+        });
+      }
+      return Promise.resolve({ ok: false, json: () => Promise.resolve(null) });
+    },
     window: { scrollTo() {}, _cb: null },
   };
   sandbox.window.document = sandbox.document;
@@ -76,6 +113,26 @@ function loadGame(seed) {
   // riferimento esportato deve seguirlo
   get S(){return S;},
   srsGet, srsAnswer, isDue, buildSession, shuffle, vOf, weekNum, vowelAccuracy,
+  later: typeof later !== "undefined" ? later : undefined,
+  stopAll: typeof stopAll !== "undefined" ? stopAll : undefined,
+  touchDay: typeof touchDay !== "undefined" ? touchDay : undefined,
+  todayStr: typeof todayStr !== "undefined" ? todayStr : undefined,
+  startTraining, answer, endPairs, renderWeekChip, speak, resetState, startPairs, renderPairsItem,
+  pairHasSamples: typeof pairHasSamples !== "undefined" ? pairHasSamples : undefined,
+  SCHWA_DRILL: typeof SCHWA_DRILL !== "undefined" ? SCHWA_DRILL : undefined,
+  startSchwa: typeof startSchwa !== "undefined" ? startSchwa : undefined,
+  answerSchwa: typeof answerSchwa !== "undefined" ? answerSchwa : undefined,
+  get schwaQueue(){return schwaQueue;},
+  exitGame: typeof exitGame !== "undefined" ? exitGame : undefined,
+  advanceTrain: typeof advanceTrain !== "undefined" ? advanceTrain : undefined,
+  // binding riassegnati: esposti come getter
+  get queue(){return queue;}, get qIdx(){return qIdx;}, get sess(){return sess;},
+  get AUDIO_MANIFEST(){return AUDIO_MANIFEST;}, set AUDIO_MANIFEST(v){AUDIO_MANIFEST=v;},
+  lastAudioSourceRef: typeof lastAudioSource !== "undefined" ? () => lastAudioSource : undefined,
+  get pSess(){return pSess;}, set pSess(v){pSess=v;},
+  get selContrast(){return selContrast;}, set selContrast(v){selContrast=v;},
+  get pQueue(){return pQueue;}, set pQueue(v){pQueue=v;},
+  get pIdx(){return pIdx;}, set pIdx(v){pIdx=v;},
   parseImportState: typeof parseImportState !== "undefined" ? parseImportState : undefined,
   applyState: typeof applyState !== "undefined" ? applyState : undefined,
 };`;

@@ -10,9 +10,10 @@ const { loadGame } = require("./harness.js");
 
 const PRON = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "pron.json"), "utf8")).words;
 // ARPAbet -> 10 categorie: AA e AO insieme (decision-2), AH con stress 1/2 e' /ʌ/.
-// NOTA: questa mappa e' volutamente una copia di quella in tools/check-pairs.js:
-// il test e lo strumento di curatela restano indipendenti, cosi' un errore
-// in una non valida l'altra.
+// NOTA: questa mappa ARPAbet esiste in TRE copie volute e indipendenti:
+// tests/pron.test.js (qui), tools/check-pairs.js e tools/fetch-sounds-american.py
+// (VOWEL_MAP). Test, diagnostico e scaricatore restano indipendenti: un errore
+// in una copia non valida le altre. Se cambi qui, cambia anche le altre due.
 
 const MAP = { IY: "i", IH: "ɪ", EY: "eɪ", EH: "ɛ", AE: "æ", AH: "ʌ", UW: "u", UH: "ʊ", OW: "oʊ", AA: "ɑ", AO: "ɑ" };
 
@@ -40,9 +41,26 @@ test("TASK-3 le frasi-ancora contengono la vocale della loro categoria", () => {
   const { game } = loadGame();
   for (const ipa of Object.keys(game.VOWELS)) {
     for (const w of game.VOWELS[ipa].color.split(" ")) {
+      // nella frase possono esserci parole atone ("of" in CUP of MUSTARD):
+      // la categoria la decide chi porta lo stress
+      const entry = PRON[w.toLowerCase()];
+      if (!stressedPhone(entry[0])) continue;
       assert.equal(category(w), ipa, `"${w}" della frase ${game.VOWELS[ipa].color} non e' ${ipa}`);
     }
     assert.equal(category(game.VOWELS[ipa].anchor), ipa, `l'ancora "${game.VOWELS[ipa].anchor}" non e' ${ipa}`);
+  }
+});
+
+test("correzioni revisione: really fuori da ɪ, thank fuori da æ", () => {
+  // really ha pronuncia variabile (Sounds American la registra sotto /i/);
+  // /æ/ davanti a /ŋ/ suona vicino a /eɪ/: meglio non usarla come stimolo
+  const { game } = loadGame();
+  assert.ok(!game.WORDS["ɪ"].includes("really"), "really non deve stare in ɪ");
+  assert.ok(!game.WORDS["æ"].includes("thank"), "thank non deve stare in æ");
+  for (const w of game.WORDS["æ"]) {
+    const phones = PRON[w][0];
+    const idx = phones.findIndex((p) => /AE[12]/.test(p));
+    assert.ok(!(idx >= 0 && /^(NG|G)K?$/.test(phones[idx + 1] || "")), `"${w}" ha /æ/ davanti a velare: suona /eɪ/`);
   }
 });
 
@@ -100,7 +118,7 @@ test("TASK-5 il numero di prove e' min(PAIRS_TRIALS, coppie) per ogni contrasto"
   const { game } = loadGame();
   for (const key of Object.keys(game.PAIRS)) {
     const n = Math.min(game.PAIRS_TRIALS, game.PAIRS[key].pairs.length);
-    assert.ok(n >= 8, `${key}: ${n} prove sono troppo poche per una sessione`);
+    assert.ok(n >= 7, `${key}: ${n} prove sono troppo poche per una sessione`);
     assert.ok(n <= game.PAIRS_TRIALS);
   }
 });

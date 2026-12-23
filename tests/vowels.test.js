@@ -11,7 +11,7 @@ const { loadGame } = require("./harness.js");
 
 const ORGANIZER_2019 = {
   i: "GREEN TEA", "ɪ": "SILVER PIN", eɪ: "GRAY DAY", "ɛ": "RED PEPPER", "æ": "BLACK CAT",
-  "ʌ": "MUSTARD CUP", "ɑ": "OLIVE SOCK", u: "BLUE MOON", "ʊ": "WOODEN HOOK", oʊ: "ROSE BOAT",
+  "ʌ": "CUP of MUSTARD", "ɑ": "OLIVE SOCK", u: "BLUE MOON", "ʊ": "WOODEN HOOK", oʊ: "ROSE BOAT",
 };
 const BG = "#0d0d0d"; // sfondo della pagina
 
@@ -44,16 +44,14 @@ test("TASK-4 i 10 swatch sono tutti distinti e distinguibili dal fondo", () => {
   assert.ok(r + g + bl > 0x30, `BLACK CAT troppo scuro per il fondo (${black})`);
 });
 
-test("TASK-4 l'ancora parlata di ogni categoria contiene la vocale della categoria", () => {
-  // verifica meccanica parziale: l'ancora e il nome del colore non coincidono
-  // con la vecchia forma sbagliata (bird/tan/bowl/pajamas) e la coppia
-  // colore+oggetto della frase e' quella dell'organizer
+test("TASK-4 l'ancora parlata di ogni categoria e' una parola della frase", () => {
+  // nella frase dell'organizer possono esserci parole atone (il "of" di
+  // CUP of MUSTARD): l'ancora e' una parola della frase, non per forza l'ultima
   const { game } = loadGame();
   for (const ipa of Object.keys(game.VOWELS)) {
     const v = game.VOWELS[ipa];
-    const [colorWord, objectWord] = v.color.split(" ");
-    assert.equal(v.anchor, objectWord.toLowerCase(), `ancora di ${ipa}: la parola-oggetto della frase`);
-    assert.notEqual(colorWord.toLowerCase(), v.anchor);
+    const words = v.color.toLowerCase().split(" ");
+    assert.ok(words.includes(v.anchor), `ancora "${v.anchor}" di ${ipa} non sta in "${v.color}"`);
     assert.ok(!/bird|tan|bowl|pajamas/i.test(v.color), `frase vecchia rimasta: ${v.color}`);
   }
 });

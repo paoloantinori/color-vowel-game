@@ -110,6 +110,10 @@ function loadGame(seed) {
   todayStr: typeof todayStr !== "undefined" ? todayStr : undefined,
   startTraining, answer, endPairs, renderWeekChip, speak, resetState, startPairs, renderPairsItem,
   pairHasSamples: typeof pairHasSamples !== "undefined" ? pairHasSamples : undefined,
+  SCHWA_DRILL: typeof SCHWA_DRILL !== "undefined" ? SCHWA_DRILL : undefined,
+  startSchwa: typeof startSchwa !== "undefined" ? startSchwa : undefined,
+  answerSchwa: typeof answerSchwa !== "undefined" ? answerSchwa : undefined,
+  schwaQueueRef: typeof schwaQueue !== "undefined" ? () => schwaQueue : undefined,
   exitGame: typeof exitGame !== "undefined" ? exitGame : undefined,
   advanceTrain: typeof advanceTrain !== "undefined" ? advanceTrain : undefined,
   // binding riassegnati: esposti come getter

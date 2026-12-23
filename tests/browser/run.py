@@ -257,6 +257,27 @@ def run_all(p, base):
         ctx.close()
     check("TASK-11 microfono negato: il messaggio dice come riabilitarlo", mic_denied)
 
+    # --- TASK-22: la quarta modalita', sillaba debole con audio registrato ---
+    def schwa_drill():
+        ctx = browser.new_context()
+        page = ctx.new_page()
+        page.add_init_script(FAKE_SPEECH + PLAY_SPY)
+        responses = []
+        page.on("response", lambda r: responses.append((r.url, r.status)) if "/audio/sa/" in r.url else None)
+        page.goto(base)
+        page.click("text=Trova la sillaba debole")
+        page.wait_for_timeout(500)
+        btns = page.locator("#schwaSylls .btn")
+        assert btns.count() >= 2, "le sillabe devono essere toccabili"
+        assert any(s == 200 for _, s in responses), f"la parola deve suonare dal file: {responses}"
+        page.locator("#schwaSylls .btn").first.click()
+        page.wait_for_timeout(300)
+        fb = page.inner_text("#schwaFb")
+        assert ("sillaba debole" in fb) or ("debole" in fb), f"feedback povero: {fb}"
+        assert page.locator("#schwaSylls .btn").first.is_disabled(), "dopo la risposta le sillabe si bloccano"
+        ctx.close()
+    check("TASK-22 schwa: modalita', file registrato, feedback", schwa_drill)
+
     # --- PARTE A: dentro una prova di coppie una sola fonte audio ---
     def pairs_single_source():
         ctx = browser.new_context()

@@ -1,0 +1,89 @@
+"use strict";
+// TASK-22: l'esercizio dello schwa. I dati dell'app si ricontrollano contro
+// cmudict come fa pron.test.js; il gioco ha SRS e statistiche propri.
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
+const { loadGame } = require("./harness.js");
+
+const FIX = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "schwa.json"), "utf8")).words;
+const PRON = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "pron.json"), "utf8")).words;
+const VOWEL = /^[A-Z]+[0-9]$/;
+
+const tick = () => new Promise((r) => setTimeout(r, 0));
+
+test("TASK-22 i dati dell'app coincidono col fixture generato da cmudict", async () => {
+  const { game } = loadGame();
+  await tick();
+  assert.equal(game.SCHWA_DRILL.length, Object.keys(FIX).length, "parole dell'app = fixture");
+  for (const d of game.SCHWA_DRILL) {
+    const f = FIX[d.w];
+    assert.ok(f, `${d.w} manca nel fixture`);
+    assert.deepEqual([...d.s], f.sylls, `${d.w}: sillabe`);
+    assert.deepEqual([...d.sw], f.schwas, `${d.w}: indici schwa`);
+    assert.equal(d.st, f.stress, `${d.w}: accento`);
+  }
+});
+
+test("TASK-22 il fixture torna a cmudict: vocali, AH0, accento, campione", () => {
+  for (const [w, f] of Object.entries(FIX)) {
+    const phones = PRON[w][0];
+    const vows = phones.filter((p) => VOWEL.test(p));
+    assert.equal(f.sylls.length, vows.length, `${w}: ${f.sylls.length} pezzi contro ${vows.length} vocali`);
+    const ah0 = vows.map((p, i) => (p === "AH0" ? i : -1)).filter((i) => i >= 0);
+    assert.deepEqual(f.schwas, ah0, `${w}: schwa`);
+    assert.equal(f.stress, vows.findIndex((p) => p.endsWith("1")), `${w}: accento`);
+    assert.ok(f.file && fs.existsSync(path.join(__dirname, "..", f.file)), `${w}: campione`);
+    // ogni pronuncia alternativa mantiene schwa e accento dove sono
+    for (const vs of PRON[w]) {
+      const v2 = vs.filter((p) => VOWEL.test(p));
+      const a2 = v2.map((p, i) => (p === "AH0" ? i : -1)).filter((i) => i >= 0);
+      assert.deepEqual(a2, ah0, `${w}: pronuncia alternativa ${vs.join(" ")} sposta lo schwa`);
+    }
+  }
+});
+
+test("TASK-22 almeno 20 parole, tutte col campione registrato nel manifest", async () => {
+  const { game } = loadGame();
+  await tick();
+  assert.ok(game.SCHWA_DRILL.length >= 20, `sono ${game.SCHWA_DRILL.length}`);
+  for (const d of game.SCHWA_DRILL) {
+    assert.ok(game.AUDIO_MANIFEST[d.w], `${d.w} senza campione: la sintesi non riduce le vocali`);
+  }
+});
+
+test("TASK-22 SRS e statistiche propri nello stato, il resto non si tocca", async () => {
+  const { game, sandbox } = loadGame();
+  await tick();
+  sandbox.Math.random = () => 0.9;
+  game.startSchwa();
+  const before = { srs: { ...game.S.srs }, vowels: { ...game.S.vowels } };
+  const d = game.schwaQueueRef()[0];
+  game.answerSchwa(d, d.sw[0]); // risposta giusta
+  assert.equal(game.S.schwa.att, 1, "statistica propria");
+  assert.equal(game.S.schwa.srs[d.w].seen, 1, "SRS proprio");
+  assert.equal(game.S.schwa.srs[d.w].lv, 1, "sale di livello");
+  assert.deepEqual({ ...game.S.srs }, before.srs, "l'SRS delle parole non cambia");
+  assert.deepEqual(Object.keys(game.S.vowels), Object.keys(before.vowels), "le statistiche vocaliche non cambiano");
+});
+
+test("TASK-22 la sessione rispetta la scadenza e rifiuta le sillabe sbagliate", async () => {
+  const { game, sandbox } = loadGame();
+  await tick();
+  // tutto visto tranne due parole
+  const st = game.S;
+  st.schwa = { srs: {}, att: 0, ok: 0 };
+  for (const d of game.SCHWA_DRILL.slice(2)) {
+    st.schwa.srs[d.w] = { lv: 2, due: Date.now() + 86400000, seen: 1, ok: 1 };
+  }
+  sandbox.Math.random = () => 0.9;
+  game.startSchwa();
+  const q = game.schwaQueueRef();
+  assert.ok(q.length <= 10, "sessione corta");
+  const d = q[0];
+  const wrong = d.s.findIndex((_, i) => !d.sw.includes(i));
+  game.answerSchwa(d, wrong);
+  assert.equal(game.S.schwa.srs[d.w].lv, 0, "lo sbaglio abbatte il livello");
+  assert.equal(game.S.schwa.att, 1);
+});

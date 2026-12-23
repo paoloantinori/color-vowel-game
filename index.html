@@ -101,6 +101,7 @@ a{color:var(--accent)}
     <div class="mode-row">
       <button class="mode-btn" onclick="startTraining()">Allenamento adattivo</button>
       <button class="mode-btn" onclick="openPairs()">Coppie minime</button>
+      <button class="mode-btn" onclick="startSchwa()">Trova la sillaba debole</button>
       <button class="mode-btn" onclick="renderSounds();showView('v-sounds')">I 10 suoni</button>
     </div>
 
@@ -165,6 +166,22 @@ a{color:var(--accent)}
     <div class="feedback" id="pairsFb"></div>
     <div class="srcBadge"></div>
     <div class="btnrow"><button class="btn primary" id="pairsNext" style="display:none" onclick="advancePairs()">Avanti ▸</button></div>
+  </div>
+
+  <!-- SCHWA DRILL -->
+  <div class="view" id="v-schwa">
+    <div class="btnrow" style="justify-content:flex-end;margin:0 0 .4rem">
+      <button class="btn" onclick="exitGame()">✕ Esci</button>
+    </div>
+    <div class="pbar"><i id="schwaBar"></i></div>
+    <p style="font-size:.85rem;color:var(--muted);text-align:center;margin:.6rem 0">
+      Ascolta la parola e tocca la sillaba debole, quella che sparisce: è lo schwa.
+    </p>
+    <div class="word-display" id="schwaWord" style="cursor:pointer"></div>
+    <div class="chips" id="schwaSylls" style="justify-content:center;gap:.8rem;margin:1rem 0"></div>
+    <div class="feedback" id="schwaFb"></div>
+    <div id="srcBadge" class="srcBadge"></div>
+    <div class="btnrow"><button class="btn primary" id="schwaNext" style="display:none" onclick="advanceSchwa()">Avanti ▸</button></div>
   </div>
 
   <!-- SOUNDS -->
@@ -270,6 +287,105 @@ function migrateV1(s){
 }
 // ritorna {state, migrated}: chi carica decide se persistere subito
 // la conversione (init e import lo fanno)
+// ================= SCHWA: trova la sillaba debole (TASK-22) =================
+// dati in tests/fixtures/schwa.json generati da tools/gen-schwa.py: copiati
+// qui come costante perche' index.html e' l'unico file distribuito
+const SCHWA_DRILL=[
+  {w:"about",s:["a","bout"],sw:[0],st:1},
+  {w:"again",s:["a","gain"],sw:[0],st:1},
+  {w:"against",s:["a","gainst"],sw:[0],st:1},
+  {w:"children",s:["chil","dren"],sw:[1],st:0},
+  {w:"moment",s:["mo","ment"],sw:[1],st:0},
+  {w:"police",s:["po","lice"],sw:[0],st:1},
+  {w:"problem",s:["prob","lem"],sw:[1],st:0},
+  {w:"second",s:["sec","ond"],sw:[1],st:0},
+  {w:"suppose",s:["sup","pose"],sw:[0],st:1},
+  {w:"woman",s:["wom","an"],sw:[1],st:0},
+  {w:"ago",s:["a","go"],sw:[0],st:1},
+  {w:"alone",s:["a","lone"],sw:[0],st:1},
+  {w:"away",s:["a","way"],sw:[0],st:1},
+  {w:"happen",s:["hap","pen"],sw:[1],st:0},
+  {w:"listen",s:["lis","ten"],sw:[1],st:0},
+  {w:"little",s:["lit","tle"],sw:[1],st:0},
+  {w:"open",s:["o","pen"],sw:[1],st:0},
+  {w:"people",s:["peo","ple"],sw:[1],st:0},
+  {w:"promise",s:["prom","ise"],sw:[1],st:0},
+  {w:"reason",s:["rea","son"],sw:[1],st:0},
+  {w:"idea",s:["i","de","a"],sw:[2],st:1},
+  {w:"together",s:["to","geth","er"],sw:[0],st:1},
+];
+let schwaQueue=[],schwaIdx=0,schwaSess=null;
+// stato proprio (SRS e statistiche) nel campo opzionale S.schwa: uno schema
+// nuovo non serve, i dati v2 esistenti restano validi e il default e' vuoto
+function schwaState(){return S.schwa||(S.schwa={srs:{},att:0,ok:0});}
+function schwaDue(d){
+  const e=schwaState().srs[d.w];
+  return !e||e.due<=Date.now();
+}
+function startSchwa(){
+  stopAll();
+  schwaQueue=shuffle(SCHWA_DRILL.filter(schwaDue)).slice(0,10);
+  if(!schwaQueue.length)schwaQueue=shuffle(SCHWA_DRILL.slice()).slice(0,10);
+  schwaIdx=0;schwaSess={att:0,ok:0,len:schwaQueue.length};
+  showView("v-schwa");nextSchwa();
+}
+function nextSchwa(){
+  if(schwaIdx>=schwaQueue.length)return endSchwa();
+  $("schwaBar").style.width=Math.min(100,100*schwaIdx/(schwaSess&&schwaSess.len||schwaQueue.length))+"%";
+  $("schwaFb").textContent="";$("schwaFb").className="feedback";
+  $("schwaNext").style.display="none";
+  const d=schwaQueue[schwaIdx];
+  const wd=$("schwaWord");
+  wd.innerHTML=`🔊<span class="hint">clicca per riascoltare</span>`;
+  wd.onclick=()=>speak(d.w);
+  speak(d.w);
+  const box=$("schwaSylls");box.innerHTML="";
+  d.s.forEach((sy,i)=>{
+    const el=document.createElement("button");
+    el.className="btn";el.style.fontSize="1.4rem";el.dataset.i=i;
+    el.textContent=sy;
+    el.onclick=()=>answerSchwa(d,i);
+    box.appendChild(el);
+  });
+}
+function answerSchwa(d,i){
+  const ok=d.sw.includes(i);
+  document.querySelectorAll("#schwaSylls .btn").forEach(b=>{
+    b.disabled=true;
+    const bi=+b.dataset.i;
+    if(d.sw.includes(bi))b.classList.add("correct");
+    else if(bi===i)b.classList.add("wrong");
+  });
+  const fb=$("schwaFb");
+  fb.className="feedback "+(ok?"ok":"no");
+  fb.textContent=ok
+    ?`✓ "${d.w}": la sillaba debole è "${d.s[d.sw[0]]}"`
+    :`✗ "${d.w}": la debole è "${d.s[d.sw[0]]}", l'accento è su "${d.s[d.st]}"`;
+  const st=schwaState();
+  st.att++;if(ok)st.ok++;
+  const e=st.srs[d.w]||(st.srs[d.w]={lv:0,due:0,seen:0,ok:0});
+  e.seen++;if(ok)e.lv=Math.min(5,e.lv+1);else e.lv=Math.max(0,e.lv-2);
+  e.due=Date.now()+SRS_DAYS[e.lv]*86400000;
+  save();
+  schwaSess.att++;if(ok)schwaSess.ok++;
+  schwaIdx++;
+  if(ok)later(nextSchwa,900);
+  else $("schwaNext").style.display="";
+}
+function advanceSchwa(){$("schwaNext").style.display="none";nextSchwa();}
+function endSchwa(){
+  touchDay();save();renderWeekChip();
+  const acc=schwaSess.att?Math.round(100*schwaSess.ok/schwaSess.att):0;
+  $("summaryBox").innerHTML=`
+    <div class="big">${acc}%</div>
+    <div class="sub">${schwaSess.ok} su ${schwaSess.att} sillabe deboli trovate. Le sbagliate tornano prima.</div>
+    <div class="btnrow" style="margin-top:1rem">
+      <button class="btn primary" onclick="startSchwa()">Altra sessione</button>
+      <button class="btn" onclick="goHome()">Home</button>
+    </div>`;
+  showView("v-summary");
+}
+
 function load(){
   let s=null,migrated=false;
   try{const raw=localStorage.getItem("cvg1");if(raw)s=JSON.parse(raw);}catch(e){}
@@ -549,8 +665,8 @@ function resetState(){
 function goHome(){stopAll();renderChips();renderLadder();renderWeekChip();showView("v-home");}
 // uscire da una vista: ferma audio e timer, butta le code, NON conta la sessione
 function exitGame(){
-  stopAll();queue=[];pQueue=[];qIdx=0;pIdx=0;
-  $("trainNext").style.display="none";$("pairsNext").style.display="none";
+  stopAll();queue=[];pQueue=[];schwaQueue=[];qIdx=0;pIdx=0;schwaIdx=0;
+  $("trainNext").style.display="none";$("pairsNext").style.display="none";$("schwaNext").style.display="none";
   goHome();
 }
 

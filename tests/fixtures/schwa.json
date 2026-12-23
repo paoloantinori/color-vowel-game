@@ -1,0 +1,249 @@
+{
+ "_source": "cmudict + audio/manifest.json di Sounds American; vedi tools/gen-schwa.py",
+ "words": {
+  "about": {
+   "sylls": [
+    "a",
+    "bout"
+   ],
+   "schwas": [
+    0
+   ],
+   "stress": 1,
+   "file": "audio/sa/dd0420c6e387873fbea299de2e364d01.mp3"
+  },
+  "again": {
+   "sylls": [
+    "a",
+    "gain"
+   ],
+   "schwas": [
+    0
+   ],
+   "stress": 1,
+   "file": "audio/sa/552a8c0067991f475518b4d692363ddf.mp3"
+  },
+  "against": {
+   "sylls": [
+    "a",
+    "gainst"
+   ],
+   "schwas": [
+    0
+   ],
+   "stress": 1,
+   "file": "audio/sa/5da8048d48cebaec60335db5afe14de3.mp3"
+  },
+  "children": {
+   "sylls": [
+    "chil",
+    "dren"
+   ],
+   "schwas": [
+    1
+   ],
+   "stress": 0,
+   "file": "audio/sa/c9b3d2d59c1750ea10460a80d2993264.mp3"
+  },
+  "moment": {
+   "sylls": [
+    "mo",
+    "ment"
+   ],
+   "schwas": [
+    1
+   ],
+   "stress": 0,
+   "file": "audio/sa/9725977f1aa51ba08e94aec8ac759705.mp3"
+  },
+  "police": {
+   "sylls": [
+    "po",
+    "lice"
+   ],
+   "schwas": [
+    0
+   ],
+   "stress": 1,
+   "file": "audio/sa/7f034d8b02234de7bf7d817e7fc58833.mp3"
+  },
+  "problem": {
+   "sylls": [
+    "prob",
+    "lem"
+   ],
+   "schwas": [
+    1
+   ],
+   "stress": 0,
+   "file": "audio/sa/c63599a8f0f81fad7f0e3e76080d7ba1.mp3"
+  },
+  "second": {
+   "sylls": [
+    "sec",
+    "ond"
+   ],
+   "schwas": [
+    1
+   ],
+   "stress": 0,
+   "file": "audio/sa/1f12bc8e60e1c37c62c510ae96a084cc.mp3"
+  },
+  "suppose": {
+   "sylls": [
+    "sup",
+    "pose"
+   ],
+   "schwas": [
+    0
+   ],
+   "stress": 1,
+   "file": "audio/sa/b4eae0df2fa5b93eb54cd6cc858d9a6f.mp3"
+  },
+  "woman": {
+   "sylls": [
+    "wom",
+    "an"
+   ],
+   "schwas": [
+    1
+   ],
+   "stress": 0,
+   "file": "audio/sa/5194ab51a6ea33e97012a116ab4948ae.mp3"
+  },
+  "ago": {
+   "sylls": [
+    "a",
+    "go"
+   ],
+   "schwas": [
+    0
+   ],
+   "stress": 1,
+   "file": "audio/sa/1bd7e9fdda2161716269fc71535d42a3.mp3"
+  },
+  "alone": {
+   "sylls": [
+    "a",
+    "lone"
+   ],
+   "schwas": [
+    0
+   ],
+   "stress": 1,
+   "file": "audio/sa/8ac4bc724a235d333cc6623b733735d8.mp3"
+  },
+  "away": {
+   "sylls": [
+    "a",
+    "way"
+   ],
+   "schwas": [
+    0
+   ],
+   "stress": 1,
+   "file": "audio/sa/b32b17e5f65536422d0f26f52b96012a.mp3"
+  },
+  "happen": {
+   "sylls": [
+    "hap",
+    "pen"
+   ],
+   "schwas": [
+    1
+   ],
+   "stress": 0,
+   "file": "audio/sa/e25b9f383def292c3e03b429023c823b.mp3"
+  },
+  "listen": {
+   "sylls": [
+    "lis",
+    "ten"
+   ],
+   "schwas": [
+    1
+   ],
+   "stress": 0,
+   "file": "audio/sa/dd164b14e90ca26c0bd5d99e7ff2872a.mp3"
+  },
+  "little": {
+   "sylls": [
+    "lit",
+    "tle"
+   ],
+   "schwas": [
+    1
+   ],
+   "stress": 0,
+   "file": "audio/sa/01f37e186644b179dc851a633e2aaf2b.mp3"
+  },
+  "open": {
+   "sylls": [
+    "o",
+    "pen"
+   ],
+   "schwas": [
+    1
+   ],
+   "stress": 0,
+   "file": "audio/sa/24fb6a6c60aecd626b0d72edb5131208.mp3"
+  },
+  "people": {
+   "sylls": [
+    "peo",
+    "ple"
+   ],
+   "schwas": [
+    1
+   ],
+   "stress": 0,
+   "file": "audio/sa/d51a230e72329eb78e8944d277f5c895.mp3"
+  },
+  "promise": {
+   "sylls": [
+    "prom",
+    "ise"
+   ],
+   "schwas": [
+    1
+   ],
+   "stress": 0,
+   "file": "audio/sa/b9fce5faee913241888cfa9442a11689.mp3"
+  },
+  "reason": {
+   "sylls": [
+    "rea",
+    "son"
+   ],
+   "schwas": [
+    1
+   ],
+   "stress": 0,
+   "file": "audio/sa/041aa7de0d8363119fb0b2b6af3f32a9.mp3"
+  },
+  "idea": {
+   "sylls": [
+    "i",
+    "de",
+    "a"
+   ],
+   "schwas": [
+    2
+   ],
+   "stress": 1,
+   "file": "audio/sa/a868073f39a20d832cae76b3da28bed9.mp3"
+  },
+  "together": {
+   "sylls": [
+    "to",
+    "geth",
+    "er"
+   ],
+   "schwas": [
+    0
+   ],
+   "stress": 1,
+   "file": "audio/sa/c86eca250eff9fe4053c29c8be95d294.mp3"
+  }
+ }
+}

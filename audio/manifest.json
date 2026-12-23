@@ -312,7 +312,16 @@
      "vowel": "æ",
      "page": "https://soundsamerican.net/article/vowel_sound_ae_as_in_cat"
     }
-   ]
+   ],
+   "gen": {
+    "file": "audio/gen/back.mp3",
+    "vowel": "æ",
+    "synthetic": true,
+    "engine": "mlx-audio",
+    "model": "mlx-community/Kokoro-82M-bf16",
+    "voice": "am_michael",
+    "page": null
+   }
   },
   "bad": {
    "file": "audio/sa/19ee94bebf8471bf0c568088acae1f8a.mp3",
@@ -324,7 +333,16 @@
      "vowel": "æ",
      "page": "https://soundsamerican.net/article/vowel_sound_ae_as_in_cat"
     }
-   ]
+   ],
+   "gen": {
+    "file": "audio/gen/bad.mp3",
+    "vowel": "æ",
+    "synthetic": true,
+    "engine": "mlx-audio",
+    "model": "mlx-community/Kokoro-82M-bf16",
+    "voice": "am_michael",
+    "page": null
+   }
   },
   "be": {
    "file": "audio/sa/471901c6a7ccc3fd9c31b4eeb09ac5da.mp3",
@@ -420,7 +438,16 @@
      "vowel": "ɪ",
      "page": "https://soundsamerican.net/article/vowel_sound_lax_i_as_in_it"
     }
-   ]
+   ],
+   "gen": {
+    "file": "audio/gen/bit.mp3",
+    "vowel": "ɪ",
+    "synthetic": true,
+    "engine": "mlx-audio",
+    "model": "mlx-community/Kokoro-82M-bf16",
+    "voice": "am_michael",
+    "page": null
+   }
   },
   "blue": {
    "file": "audio/sa/823c3f666911a38db896b56682faf748.mp3",
@@ -468,7 +495,16 @@
      "vowel": "ɑ",
      "page": "https://soundsamerican.net/article/vowel_sound_o_as_in_on"
     }
-   ]
+   ],
+   "gen": {
+    "file": "audio/gen/boss.mp3",
+    "vowel": "ɑ",
+    "synthetic": true,
+    "engine": "mlx-audio",
+    "model": "mlx-community/Kokoro-82M-bf16",
+    "voice": "am_michael",
+    "page": null
+   }
   },
   "both": {
    "file": "audio/sa/8bc9ae821e9c0ce2a209179be4415e6c.mp3",
@@ -768,7 +804,16 @@
      "vowel": "ɑ",
      "page": "https://soundsamerican.net/article/vowel_sound_a_as_in_got"
     }
-   ]
+   ],
+   "gen": {
+    "file": "audio/gen/cop.mp3",
+    "vowel": "ɑ",
+    "synthetic": true,
+    "engine": "mlx-audio",
+    "model": "mlx-community/Kokoro-82M-bf16",
+    "voice": "am_michael",
+    "page": null
+   }
   },
   "could": {
    "file": "audio/sa/8a7c5fb048cf1d08434d7186ad8332b1.mp3",
@@ -780,7 +825,16 @@
      "vowel": "ʊ",
      "page": "https://soundsamerican.net/article/vowel_sound_lax_u_as_in_put"
     }
-   ]
+   ],
+   "gen": {
+    "file": "audio/gen/could.mp3",
+    "vowel": "ʊ",
+    "synthetic": true,
+    "engine": "mlx-audio",
+    "model": "mlx-community/Kokoro-82M-bf16",
+    "voice": "am_michael",
+    "page": null
+   }
   },
   "crazy": {
    "file": "audio/sa/e3baf099e839749bff7c48910fb2e2cc.mp3",
@@ -816,7 +870,16 @@
      "vowel": "ʌ",
      "page": "https://soundsamerican.net/article/vowel_sound_uh_as_in_us"
     }
-   ]
+   ],
+   "gen": {
+    "file": "audio/gen/cut.mp3",
+    "vowel": "ʌ",
+    "synthetic": true,
+    "engine": "mlx-audio",
+    "model": "mlx-community/Kokoro-82M-bf16",
+    "voice": "am_michael",
+    "page": null
+   }
   },
   "dad": {
    "file": "audio/sa/ddec24103505049ac4ea2fe8ab586203.mp3",
@@ -948,7 +1011,16 @@
      "vowel": "ʌ",
      "page": "https://soundsamerican.net/article/vowel_sound_uh_as_in_us"
     }
-   ]
+   ],
+   "gen": {
+    "file": "audio/gen/done.mp3",
+    "vowel": "ʌ",
+    "synthetic": true,
+    "engine": "mlx-audio",
+    "model": "mlx-community/Kokoro-82M-bf16",
+    "voice": "am_michael",
+    "page": null
+   }
   },
   "drop": {
    "file": "audio/sa/5718aa1cb932b8c92a2859b071496e46.mp3",
@@ -1272,7 +1344,16 @@
      "vowel": "ʌ",
      "page": "https://soundsamerican.net/article/vowel_sound_uh_as_in_us"
     }
-   ]
+   ],
+   "gen": {
+    "file": "audio/gen/fun.mp3",
+    "vowel": "ʌ",
+    "synthetic": true,
+    "engine": "mlx-audio",
+    "model": "mlx-community/Kokoro-82M-bf16",
+    "voice": "am_michael",
+    "page": null
+   }
   },
   "game": {
    "file": "audio/sa/5f5fc73016599aeb2da719fb5b3b14e1.mp3",
@@ -1644,7 +1725,16 @@
      "vowel": "ɑ",
      "page": "https://soundsamerican.net/article/vowel_sound_a_as_in_got"
     }
-   ]
+   ],
+   "gen": {
+    "file": "audio/gen/hot.mp3",
+    "vowel": "ɑ",
+    "synthetic": true,
+    "engine": "mlx-audio",
+    "model": "mlx-community/Kokoro-82M-bf16",
+    "voice": "am_michael",
+    "page": null
+   }
   },
   "husband": {
    "file": "audio/sa/e7c54328c179fce6a396c8dbfd0b53b9.mp3",
@@ -1740,7 +1830,16 @@
      "vowel": "ɪ",
      "page": "https://soundsamerican.net/article/vowel_sound_lax_i_as_in_it"
     }
-   ]
+   ],
+   "gen": {
+    "file": "audio/gen/it.mp3",
+    "vowel": "ɪ",
+    "synthetic": true,
+    "engine": "mlx-audio",
+    "model": "mlx-community/Kokoro-82M-bf16",
+    "voice": "am_michael",
+    "page": null
+   }
   },
   "job": {
    "file": "audio/sa/9aa2b42dd81333988f1f2a24c0c294f9.mp3",
@@ -1968,7 +2067,16 @@
      "vowel": "ɑ",
      "page": "https://soundsamerican.net/article/vowel_sound_a_as_in_got"
     }
-   ]
+   ],
+   "gen": {
+    "file": "audio/gen/lock.mp3",
+    "vowel": "ɑ",
+    "synthetic": true,
+    "engine": "mlx-audio",
+    "model": "mlx-community/Kokoro-82M-bf16",
+    "voice": "am_michael",
+    "page": null
+   }
   },
   "long": {
    "file": "audio/sa/a990a763d1c2057c9086903db65c2f38.mp3",
@@ -1992,7 +2100,16 @@
      "vowel": "ʊ",
      "page": "https://soundsamerican.net/article/vowel_sound_lax_u_as_in_put"
     }
-   ]
+   ],
+   "gen": {
+    "file": "audio/gen/look.mp3",
+    "vowel": "ʊ",
+    "synthetic": true,
+    "engine": "mlx-audio",
+    "model": "mlx-community/Kokoro-82M-bf16",
+    "voice": "am_michael",
+    "page": null
+   }
   },
   "lose": {
    "file": "audio/sa/73af12caacb43433f633b79cfadf5a82.mp3",
@@ -2184,7 +2301,16 @@
      "vowel": "ɑ",
      "page": "https://soundsamerican.net/article/vowel_sound_a_as_in_got"
     }
-   ]
+   ],
+   "gen": {
+    "file": "audio/gen/mom.mp3",
+    "vowel": "ɑ",
+    "synthetic": true,
+    "engine": "mlx-audio",
+    "model": "mlx-community/Kokoro-82M-bf16",
+    "voice": "am_michael",
+    "page": null
+   }
   },
   "moment": {
    "file": "audio/sa/9725977f1aa51ba08e94aec8ac759705.mp3",
@@ -2292,7 +2418,16 @@
      "vowel": "ʌ",
      "page": "https://soundsamerican.net/article/vowel_sound_uh_as_in_us"
     }
-   ]
+   ],
+   "gen": {
+    "file": "audio/gen/much.mp3",
+    "vowel": "ʌ",
+    "synthetic": true,
+    "engine": "mlx-audio",
+    "model": "mlx-community/Kokoro-82M-bf16",
+    "voice": "am_michael",
+    "page": null
+   }
   },
   "must": {
    "file": "audio/sa/206f833cd026fda3483a057053dccaec.mp3",
@@ -2736,7 +2871,16 @@
      "vowel": "ʊ",
      "page": "https://soundsamerican.net/article/vowel_sound_lax_u_as_in_put"
     }
-   ]
+   ],
+   "gen": {
+    "file": "audio/gen/pull.mp3",
+    "vowel": "ʊ",
+    "synthetic": true,
+    "engine": "mlx-audio",
+    "model": "mlx-community/Kokoro-82M-bf16",
+    "voice": "am_michael",
+    "page": null
+   }
   },
   "push": {
    "file": "audio/sa/4ee53075c1cf173150f496640d9986c7.mp3",
@@ -2856,7 +3000,16 @@
      "vowel": "ɛ",
      "page": "https://soundsamerican.net/article/vowel_sound_e_as_in_bed"
     }
-   ]
+   ],
+   "gen": {
+    "file": "audio/gen/said.mp3",
+    "vowel": "ɛ",
+    "synthetic": true,
+    "engine": "mlx-audio",
+    "model": "mlx-community/Kokoro-82M-bf16",
+    "voice": "am_michael",
+    "page": null
+   }
   },
   "same": {
    "file": "audio/sa/c4fbd8947b81975afd18d5c306b1d79f.mp3",
@@ -3036,7 +3189,16 @@
      "vowel": "ɪ",
      "page": "https://soundsamerican.net/article/vowel_sound_lax_i_as_in_it"
     }
-   ]
+   ],
+   "gen": {
+    "file": "audio/gen/sit.mp3",
+    "vowel": "ɪ",
+    "synthetic": true,
+    "engine": "mlx-audio",
+    "model": "mlx-community/Kokoro-82M-bf16",
+    "voice": "am_michael",
+    "page": null
+   }
   },
   "small": {
    "file": "audio/sa/2f7bc5e681cd1accb254f13372befaca.mp3",
@@ -3924,7 +4086,16 @@
      "vowel": "ʊ",
      "page": "https://soundsamerican.net/article/vowel_sound_lax_u_as_in_put"
     }
-   ]
+   ],
+   "gen": {
+    "file": "audio/gen/wood.mp3",
+    "vowel": "ʊ",
+    "synthetic": true,
+    "engine": "mlx-audio",
+    "model": "mlx-community/Kokoro-82M-bf16",
+    "voice": "am_michael",
+    "page": null
+   }
   },
   "worry": {
    "file": "audio/sa/e8b200a5d668ca06f86fd0651a8da9dd.mp3",
@@ -4007,6 +4178,2046 @@
      "file": "audio/sa/26f6923badae939521bea98358391690.mp3",
      "vowel": "ɛ",
      "page": "https://soundsamerican.net/article/vowel_sound_e_as_in_bed"
+    }
+   ]
+  },
+  "apple": {
+   "file": "audio/gen/apple.mp3",
+   "vowel": "æ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/apple.mp3",
+     "vowel": "æ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "banana": {
+   "file": "audio/gen/banana.mp3",
+   "vowel": "æ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/banana.mp3",
+     "vowel": "æ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "coat": {
+   "file": "audio/gen/coat.mp3",
+   "vowel": "oʊ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/coat.mp3",
+     "vowel": "oʊ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "cold": {
+   "file": "audio/gen/cold.mp3",
+   "vowel": "oʊ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/cold.mp3",
+     "vowel": "oʊ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "deep": {
+   "file": "audio/gen/deep.mp3",
+   "vowel": "i",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/deep.mp3",
+     "vowel": "i",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "dream": {
+   "file": "audio/gen/dream.mp3",
+   "vowel": "i",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/dream.mp3",
+     "vowel": "i",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "easy": {
+   "file": "audio/gen/easy.mp3",
+   "vowel": "i",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/easy.mp3",
+     "vowel": "i",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "eat": {
+   "file": "audio/gen/eat.mp3",
+   "vowel": "i",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/eat.mp3",
+     "vowel": "i",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "fish": {
+   "file": "audio/gen/fish.mp3",
+   "vowel": "ɪ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/fish.mp3",
+     "vowel": "ɪ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "fruit": {
+   "file": "audio/gen/fruit.mp3",
+   "vowel": "u",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/fruit.mp3",
+     "vowel": "u",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "green": {
+   "file": "audio/gen/green.mp3",
+   "vowel": "i",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/green.mp3",
+     "vowel": "i",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "hat": {
+   "file": "audio/gen/hat.mp3",
+   "vowel": "æ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/hat.mp3",
+     "vowel": "æ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "juice": {
+   "file": "audio/gen/juice.mp3",
+   "vowel": "u",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/juice.mp3",
+     "vowel": "u",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "map": {
+   "file": "audio/gen/map.mp3",
+   "vowel": "æ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/map.mp3",
+     "vowel": "æ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "milk": {
+   "file": "audio/gen/milk.mp3",
+   "vowel": "ɪ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/milk.mp3",
+     "vowel": "ɪ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "pencil": {
+   "file": "audio/gen/pencil.mp3",
+   "vowel": "ɛ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/pencil.mp3",
+     "vowel": "ɛ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "pudding": {
+   "file": "audio/gen/pudding.mp3",
+   "vowel": "ʊ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/pudding.mp3",
+     "vowel": "ʊ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "rain": {
+   "file": "audio/gen/rain.mp3",
+   "vowel": "eɪ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/rain.mp3",
+     "vowel": "eɪ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "ready": {
+   "file": "audio/gen/ready.mp3",
+   "vowel": "ɛ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/ready.mp3",
+     "vowel": "ɛ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "rich": {
+   "file": "audio/gen/rich.mp3",
+   "vowel": "ɪ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/rich.mp3",
+     "vowel": "ɪ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "road": {
+   "file": "audio/gen/road.mp3",
+   "vowel": "oʊ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/road.mp3",
+     "vowel": "oʊ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "sad": {
+   "file": "audio/gen/sad.mp3",
+   "vowel": "æ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/sad.mp3",
+     "vowel": "æ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "sea": {
+   "file": "audio/gen/sea.mp3",
+   "vowel": "i",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/sea.mp3",
+     "vowel": "i",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "slow": {
+   "file": "audio/gen/slow.mp3",
+   "vowel": "oʊ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/slow.mp3",
+     "vowel": "oʊ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "snow": {
+   "file": "audio/gen/snow.mp3",
+   "vowel": "oʊ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/snow.mp3",
+     "vowel": "oʊ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "street": {
+   "file": "audio/gen/street.mp3",
+   "vowel": "i",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/street.mp3",
+     "vowel": "i",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "sun": {
+   "file": "audio/gen/sun.mp3",
+   "vowel": "ʌ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/sun.mp3",
+     "vowel": "ʌ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "team": {
+   "file": "audio/gen/team.mp3",
+   "vowel": "i",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/team.mp3",
+     "vowel": "i",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "week": {
+   "file": "audio/gen/week.mp3",
+   "vowel": "i",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/week.mp3",
+     "vowel": "i",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "wool": {
+   "file": "audio/gen/wool.mp3",
+   "vowel": "ʊ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/wool.mp3",
+     "vowel": "ʊ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "bag": {
+   "file": "audio/gen/bag.mp3",
+   "vowel": "æ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/bag.mp3",
+     "vowel": "æ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "bat": {
+   "file": "audio/gen/bat.mp3",
+   "vowel": "æ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/bat.mp3",
+     "vowel": "æ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "beat": {
+   "file": "audio/gen/beat.mp3",
+   "vowel": "i",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/beat.mp3",
+     "vowel": "i",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "bed": {
+   "file": "audio/gen/bed.mp3",
+   "vowel": "ɛ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/bed.mp3",
+     "vowel": "ɛ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "beg": {
+   "file": "audio/gen/beg.mp3",
+   "vowel": "ɛ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/beg.mp3",
+     "vowel": "ɛ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "bet": {
+   "file": "audio/gen/bet.mp3",
+   "vowel": "ɛ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/bet.mp3",
+     "vowel": "ɛ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "buck": {
+   "file": "audio/gen/buck.mp3",
+   "vowel": "ʌ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/buck.mp3",
+     "vowel": "ʌ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "bud": {
+   "file": "audio/gen/bud.mp3",
+   "vowel": "ʌ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/bud.mp3",
+     "vowel": "ʌ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "bus": {
+   "file": "audio/gen/bus.mp3",
+   "vowel": "ʌ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/bus.mp3",
+     "vowel": "ʌ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "but": {
+   "file": "audio/gen/but.mp3",
+   "vowel": "ʌ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/but.mp3",
+     "vowel": "ʌ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "cap": {
+   "file": "audio/gen/cap.mp3",
+   "vowel": "æ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/cap.mp3",
+     "vowel": "æ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "cat": {
+   "file": "audio/gen/cat.mp3",
+   "vowel": "æ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/cat.mp3",
+     "vowel": "æ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "cheek": {
+   "file": "audio/gen/cheek.mp3",
+   "vowel": "i",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/cheek.mp3",
+     "vowel": "i",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "chick": {
+   "file": "audio/gen/chick.mp3",
+   "vowel": "ɪ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/chick.mp3",
+     "vowel": "ɪ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "cooed": {
+   "file": "audio/gen/cooed.mp3",
+   "vowel": "u",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/cooed.mp3",
+     "vowel": "u",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "cot": {
+   "file": "audio/gen/cot.mp3",
+   "vowel": "ɑ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/cot.mp3",
+     "vowel": "ɑ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "cup": {
+   "file": "audio/gen/cup.mp3",
+   "vowel": "ʌ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/cup.mp3",
+     "vowel": "ʌ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "dip": {
+   "file": "audio/gen/dip.mp3",
+   "vowel": "ɪ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/dip.mp3",
+     "vowel": "ɪ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "dock": {
+   "file": "audio/gen/dock.mp3",
+   "vowel": "ɑ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/dock.mp3",
+     "vowel": "ɑ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "don": {
+   "file": "audio/gen/don.mp3",
+   "vowel": "ɑ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/don.mp3",
+     "vowel": "ɑ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "duck": {
+   "file": "audio/gen/duck.mp3",
+   "vowel": "ʌ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/duck.mp3",
+     "vowel": "ʌ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "fan": {
+   "file": "audio/gen/fan.mp3",
+   "vowel": "æ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/fan.mp3",
+     "vowel": "æ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "feet": {
+   "file": "audio/gen/feet.mp3",
+   "vowel": "i",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/feet.mp3",
+     "vowel": "i",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "fit": {
+   "file": "audio/gen/fit.mp3",
+   "vowel": "ɪ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/fit.mp3",
+     "vowel": "ɪ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "ham": {
+   "file": "audio/gen/ham.mp3",
+   "vowel": "æ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/ham.mp3",
+     "vowel": "æ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "heat": {
+   "file": "audio/gen/heat.mp3",
+   "vowel": "i",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/heat.mp3",
+     "vowel": "i",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "hit": {
+   "file": "audio/gen/hit.mp3",
+   "vowel": "ɪ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/hit.mp3",
+     "vowel": "ɪ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "hum": {
+   "file": "audio/gen/hum.mp3",
+   "vowel": "ʌ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/hum.mp3",
+     "vowel": "ʌ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "hut": {
+   "file": "audio/gen/hut.mp3",
+   "vowel": "ʌ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/hut.mp3",
+     "vowel": "ʌ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "luck": {
+   "file": "audio/gen/luck.mp3",
+   "vowel": "ʌ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/luck.mp3",
+     "vowel": "ʌ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "mad": {
+   "file": "audio/gen/mad.mp3",
+   "vowel": "æ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/mad.mp3",
+     "vowel": "æ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "mat": {
+   "file": "audio/gen/mat.mp3",
+   "vowel": "æ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/mat.mp3",
+     "vowel": "æ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "match": {
+   "file": "audio/gen/match.mp3",
+   "vowel": "æ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/match.mp3",
+     "vowel": "æ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "met": {
+   "file": "audio/gen/met.mp3",
+   "vowel": "ɛ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/met.mp3",
+     "vowel": "ɛ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "mud": {
+   "file": "audio/gen/mud.mp3",
+   "vowel": "ʌ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/mud.mp3",
+     "vowel": "ʌ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "mum": {
+   "file": "audio/gen/mum.mp3",
+   "vowel": "ʌ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/mum.mp3",
+     "vowel": "ʌ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "nook": {
+   "file": "audio/gen/nook.mp3",
+   "vowel": "ʊ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/nook.mp3",
+     "vowel": "ʊ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "nuke": {
+   "file": "audio/gen/nuke.mp3",
+   "vowel": "u",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/nuke.mp3",
+     "vowel": "u",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "pack": {
+   "file": "audio/gen/pack.mp3",
+   "vowel": "æ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/pack.mp3",
+     "vowel": "æ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "pan": {
+   "file": "audio/gen/pan.mp3",
+   "vowel": "æ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/pan.mp3",
+     "vowel": "æ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "peak": {
+   "file": "audio/gen/peak.mp3",
+   "vowel": "i",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/peak.mp3",
+     "vowel": "i",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "pen": {
+   "file": "audio/gen/pen.mp3",
+   "vowel": "ɛ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/pen.mp3",
+     "vowel": "ɛ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "pick": {
+   "file": "audio/gen/pick.mp3",
+   "vowel": "ɪ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/pick.mp3",
+     "vowel": "ɪ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "pool": {
+   "file": "audio/gen/pool.mp3",
+   "vowel": "u",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/pool.mp3",
+     "vowel": "u",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "puck": {
+   "file": "audio/gen/puck.mp3",
+   "vowel": "ʌ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/puck.mp3",
+     "vowel": "ʌ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "rag": {
+   "file": "audio/gen/rag.mp3",
+   "vowel": "æ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/rag.mp3",
+     "vowel": "æ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "rug": {
+   "file": "audio/gen/rug.mp3",
+   "vowel": "ʌ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/rug.mp3",
+     "vowel": "ʌ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "sand": {
+   "file": "audio/gen/sand.mp3",
+   "vowel": "æ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/sand.mp3",
+     "vowel": "æ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "sat": {
+   "file": "audio/gen/sat.mp3",
+   "vowel": "æ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/sat.mp3",
+     "vowel": "æ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "seat": {
+   "file": "audio/gen/seat.mp3",
+   "vowel": "i",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/seat.mp3",
+     "vowel": "i",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "seek": {
+   "file": "audio/gen/seek.mp3",
+   "vowel": "i",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/seek.mp3",
+     "vowel": "i",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "send": {
+   "file": "audio/gen/send.mp3",
+   "vowel": "ɛ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/send.mp3",
+     "vowel": "ɛ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "set": {
+   "file": "audio/gen/set.mp3",
+   "vowel": "ɛ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/set.mp3",
+     "vowel": "ɛ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "sheep": {
+   "file": "audio/gen/sheep.mp3",
+   "vowel": "i",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/sheep.mp3",
+     "vowel": "i",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "ship": {
+   "file": "audio/gen/ship.mp3",
+   "vowel": "ɪ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/ship.mp3",
+     "vowel": "ɪ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "sick": {
+   "file": "audio/gen/sick.mp3",
+   "vowel": "ɪ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/sick.mp3",
+     "vowel": "ɪ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "soot": {
+   "file": "audio/gen/soot.mp3",
+   "vowel": "ʊ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/soot.mp3",
+     "vowel": "ʊ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "suit": {
+   "file": "audio/gen/suit.mp3",
+   "vowel": "u",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/suit.mp3",
+     "vowel": "u",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "tan": {
+   "file": "audio/gen/tan.mp3",
+   "vowel": "æ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/tan.mp3",
+     "vowel": "æ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "ten": {
+   "file": "audio/gen/ten.mp3",
+   "vowel": "ɛ",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/ten.mp3",
+     "vowel": "ɛ",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "wooed": {
+   "file": "audio/gen/wooed.mp3",
+   "vowel": "u",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/wooed.mp3",
+     "vowel": "u",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "black cat": {
+   "file": "audio/gen/black_cat.mp3",
+   "vowel": null,
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/black_cat.mp3",
+     "vowel": null,
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "blue moon": {
+   "file": "audio/gen/blue_moon.mp3",
+   "vowel": null,
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/blue_moon.mp3",
+     "vowel": null,
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "cup of mustard": {
+   "file": "audio/gen/cup_of_mustard.mp3",
+   "vowel": null,
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/cup_of_mustard.mp3",
+     "vowel": null,
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "gray day": {
+   "file": "audio/gen/gray_day.mp3",
+   "vowel": null,
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/gray_day.mp3",
+     "vowel": null,
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "green tea": {
+   "file": "audio/gen/green_tea.mp3",
+   "vowel": null,
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/green_tea.mp3",
+     "vowel": null,
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "olive sock": {
+   "file": "audio/gen/olive_sock.mp3",
+   "vowel": null,
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/olive_sock.mp3",
+     "vowel": null,
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "red pepper": {
+   "file": "audio/gen/red_pepper.mp3",
+   "vowel": null,
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/red_pepper.mp3",
+     "vowel": null,
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "rose boat": {
+   "file": "audio/gen/rose_boat.mp3",
+   "vowel": null,
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/rose_boat.mp3",
+     "vowel": null,
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "silver pin": {
+   "file": "audio/gen/silver_pin.mp3",
+   "vowel": null,
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/silver_pin.mp3",
+     "vowel": null,
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "wooden hook": {
+   "file": "audio/gen/wooden_hook.mp3",
+   "vowel": null,
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/wooden_hook.mp3",
+     "vowel": null,
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
+    }
+   ]
+  },
+  "luke": {
+   "file": "audio/gen/luke.mp3",
+   "vowel": "u",
+   "synthetic": true,
+   "engine": "mlx-audio",
+   "model": "mlx-community/Kokoro-82M-bf16",
+   "voice": "am_michael",
+   "page": null,
+   "variants": [
+    {
+     "file": "audio/gen/luke.mp3",
+     "vowel": "u",
+     "synthetic": true,
+     "engine": "mlx-audio",
+     "model": "mlx-community/Kokoro-82M-bf16",
+     "voice": "am_michael",
+     "page": null
     }
    ]
   }

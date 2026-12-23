@@ -72,14 +72,17 @@ function makeSw(fetchImpl) {
     self, cachesApi, fetchImpl, self.location, Response, Request, URL
   );
   const fire = (type, ev) => { (listeners[type] || []).forEach((fn) => fn(ev)); return ev; };
+  const waitUntils = [];
   return {
     self,
     caches: cachesApi,
     fire,
-    // il worker non usa waitUntil per il precarico: si aspetta che le sue
-    // catene girino da sole, il test gli da' il tempo dei microtask
+    waitUntils,
+    // il precarico deve girare dentro e.waitUntil del messaggio (mantiene
+    // il worker vivo fino alla fine): il test registra le promise e da'
+    // il tempo dei microtask alle catene
     async sendMessage(data) {
-      fire("message", { data, waitUntil() {} });
+      fire("message", { data, waitUntil: (p) => waitUntils.push(p) });
       await new Promise((r) => setTimeout(r, 30));
     },
     async fireFetch(request) {

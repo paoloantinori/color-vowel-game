@@ -70,3 +70,13 @@ test("A: la pagina passa la lista dei file: il manifest non si riscarica", async
   const cached = sw.caches._cache("cvg-audio")._urls();
   assert.ok(cached.includes(abs(FILES.a)) && cached.includes(abs(FILES.b)), `i file passati finiscono in cache: ${cached}`);
 });
+
+test("code-review: il precarico gira dentro waitUntil del messaggio", async () => {
+  // su una connessione lenta il browser termina il worker idle dopo
+  // ~30s dal suo ultimo evento: senza waitUntil i file rimasti
+  // aspettano il prossimo caricamento anche a scheda aperta
+  const fetchS = makeFetch(manifestRoutes(MANIFEST(), () => fileRes([1])));
+  const sw = makeSw(fetchS);
+  await sw.sendMessage({ type: "cvg-precache" });
+  assert.ok(sw.waitUntils.length >= 1, "la catena del precarico va passata a e.waitUntil");
+});

@@ -55,7 +55,7 @@ self.addEventListener("message", (e) => {
     : fetch(MANIFEST_URL)
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error("manifest non ok"))))
         .then((m) => [...new Set(Object.values(m.words).flatMap((w) => w.variants.map((v) => v.file)))]);
-  files
+  const chain = files
     .then((list) => caches.open(AUDIO_CACHE).then((c) => c.keys().then((ks) => {
       // con la cache piena 334 lookup uno alla volta sono lavoro sprecato:
       // una sola lettura delle chiavi e si scarica solo il mancante
@@ -63,9 +63,13 @@ self.addEventListener("message", (e) => {
       const todo = list.filter((f) => !have.has(new URL(f, self.location.href).href));
       // un file per volta: 334 richieste in parallelo intaserebbero la rete
       const one = (f) => fetch(f).then((res) => cacheIfOk(AUDIO_CACHE, f, res)).catch(() => {});
-      return todo.reduce((chain, f) => chain.then(() => one(f)), Promise.resolve());
+      return todo.reduce((p, f) => p.then(() => one(f)), Promise.resolve());
     })))
     .catch(() => {}); // senza lista ne' manifest niente precarico: le richieste live cachano da sole
+  // waitUntil qui (non nell'activate, che il brief vieta): tiene il worker
+  // vivo finche' il batch non finisce, altrimenti su una rete lenta il
+  // timer idle del browser lo terminerebbe a meta' coda
+  e.waitUntil(chain);
 });
 
 self.addEventListener("fetch", (e) => {

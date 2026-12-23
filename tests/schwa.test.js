@@ -103,3 +103,19 @@ test("/simplify: una sola riproduzione della parola nel feedback, non due", asyn
   const delFile = sandbox.__audioPlays.slice(prima).filter((s) => s === game.AUDIO_MANIFEST[d.w].file);
   assert.equal(delFile.length, 1, `il riascolto parte una volta sola, non ${delFile.length}: ${delFile}`);
 });
+
+test("code-review: dopo la risposta il click sulla parola non uccide la catena", async () => {
+  // il drill avanza alla fine del riascolto: un click sulla parola DURANTE
+  // il riascolto farebbe partire un speak nuovo che aumenta l'epoca e la
+  // catena non arriverebbe mai alla parola successiva (Avanti e' nascosto
+  // nelle risposte giuste: sessione bloccata). Il click va disinnescato.
+  const { game, sandbox } = loadGame();
+  await tick();
+  sandbox.Math.random = () => 0.9;
+  game.startSchwa();
+  await tick();
+  const wd = sandbox.document.getElementById("schwaWord");
+  assert.equal(typeof wd.onclick, "function", "prima della risposta si puo' riascoltare");
+  game.answerSchwa(game.schwaQueue[0], game.schwaQueue[0].sw[0]);
+  assert.equal(wd.onclick, null, "dopo la risposta il click sulla parola e' disinnescato");
+});

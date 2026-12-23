@@ -352,6 +352,10 @@ function nextSchwa(){
 }
 function answerSchwa(d,i){
   const ok=d.sw.includes(i);
+  // il click sulla parola resta vivo finche' non si risponde: durante il
+  // riascolto del feedback ucciderebbe la catena (un speak nuovo aumenta
+  // l'epoca e la parola successiva non arriverebbe mai)
+  $("schwaWord").onclick=null;
   // evidenza doppia: deboli in verde, accento sottolineato; e riascolto
   document.querySelectorAll("#schwaSylls .btn").forEach(b=>{
     b.disabled=true;

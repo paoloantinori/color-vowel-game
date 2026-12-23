@@ -291,24 +291,28 @@ def run_all(p, base):
         ctx.close()
     check("TASK-22 schwa: modalita', file registrato, feedback", schwa_drill)
 
-    # --- PARTE A: dentro una prova di coppie una sola fonte audio ---
+    # --- PARTE A / TASK-14: ogni parola di coppia ha un file (sa o generato) ---
     def pairs_single_source():
         ctx = browser.new_context()
         page = ctx.new_page()
         page.add_init_script(FAKE_SPEECH + PLAY_SPY + "Math.random = () => 0.9;")
         responses = []
-        page.on("response", lambda r: responses.append((r.url, r.status)) if "/audio/sa/" in r.url else None)
+        page.on("response", lambda r: responses.append((r.url, r.status)) if "/audio/" in r.url else None)
         page.goto(base)
         page.click("text=Coppie minime")
-        page.click("#contrastChips .chip >> nth=0")  # i|ɪ: beat senza campione, bit con
+        page.click("#contrastChips .chip >> nth=0")  # i|ɪ: beat generato Kokoro, bit Sounds American
         page.click("#pairsStart")
-        page.wait_for_timeout(1200)  # l'esposizione suona entrambe in catena
+        page.wait_for_timeout(1500)  # l'esposizione suona entrambe in catena
         plays = page.evaluate("window.__plays")
         synth = page.evaluate("window.__speakLog.length")
-        assert plays == [] and synth >= 1, f"coppia mista: servono solo sintesi, ho file {plays} e synth {synth}"
-        assert all(s != 200 for _, s in responses) or responses == [], f"richieste audio in una coppia mista: {responses}"
+        assert len(plays) == 2 and synth == 0, \
+            f"entrambe dal file, niente sintesi: ho {plays} e synth {synth}"
+        assert any(p["src"].startswith("audio/gen/") for p in plays), f"beat deve suonare dal generato: {plays}"
+        assert any(p["src"].startswith("audio/sa/") for p in plays), f"bit deve suonare dal sa: {plays}"
+        assert any(s in (200, 206) for _, s in responses), f"i file devono arrivare davvero: {responses}"
+        # la voce unica per coppia (stessa sorgente) resta da TASK-24
         ctx.close()
-    check("PARTE A coppia mista: esposizione tutta in sintesi, zero file", pairs_single_source)
+    check("PARTE A/TASK-14 coppia con generato: entrambe dal file, zero sintesi", pairs_single_source)
 
     # --- TASK-13: parola nel manifest suona dal file, fuori manifest sintesi ---
     def recorded_vs_synth():

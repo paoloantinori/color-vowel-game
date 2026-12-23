@@ -25,10 +25,12 @@ test("TASK-13 una parola fuori manifest va alla sintesi vocale", async () => {
   const { game, sandbox } = loadGame();
   await tick();
   const prima = sandbox.__audioPlays.length;
-  game.speak("week"); // fuori manifest (mancava gia' dal rapporto di copertura)
+  // week era fuori manifest prima di TASK-14 (aveva il campione generato);
+  // serve una parola che nessun insieme del gioco copre
+  game.speak("xylophone");
   assert.equal(sandbox.__audioPlays.length, prima, "nessun file suonato");
   assert.equal(sandbox.speechSynthesis._utterances.length, 1);
-  assert.equal(sandbox.speechSynthesis._utterances[0].text, "week");
+  assert.equal(sandbox.speechSynthesis._utterances[0].text, "xylophone");
   assert.equal(game.lastAudioSourceRef(), "syn");
 });
 

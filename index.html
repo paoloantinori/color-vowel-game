@@ -342,17 +342,21 @@ const SRC_BADGE={rec:" ● registrato",syn:" ○ sintesi"};
 const GOOD_VOICES=/\b(samantha|ava|allison|susan|serena|zoe|kate)\b|google us english|microsoft (aria|jenny|guy|zira|david)/i;
 const NOVELTY_VOICES=/\b(albert|bad news|good news|bells|boing|bubbles|cellos|deranged|hysterical|jester|junior|organ|trinoids|whisper|zarvox|bahh|bonk|duck|fred|grandma|grandpa|princess|kathy|agnes|victoria|bruce|bottle|eddy|flo|reed|ralph|sandy|shelley|wobble|giant|rocko|superstar|zuzz)\b/i;
 let voice=null;
-function ensureVoice(){
+function ensureVoice(avvisa){
   const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
   // prima le en-US: e' pronuncia americana; le buone inglesi solo come riserva
   const us=vs.filter(v=>/^en[-_]us/i.test(v.lang));
   const pool=us.length?us:vs;
   const good=pool.find(v=>GOOD_VOICES.test(v.name));
   voice=good||pool.find(v=>!NOVELTY_VOICES.test(v.name))||null;
+  // l'avviso rosso solo quando l'elenco voci e' davvero arrivato: all'avvio
+  // getVoices() e' ancora vuoto e il banner lampeggerebbe a ogni caricamento
   const warn=$("voiceWarn");
-  if(warn)warn.style.display=vs.length?"none":"";
+  if(warn&&avvisa)warn.style.display=vs.length?"none":"";
 }
-speechSynthesis.onvoiceschanged=ensureVoice;ensureVoice();
+speechSynthesis.onvoiceschanged=()=>ensureVoice(true);
+ensureVoice(false);
+setTimeout(()=>ensureVoice(true),2000);// browser che non sparano mai l'evento
 
 // speak(text) -> Promise che si risolve a fine audio: chi chiama non sa (e non
 // deve sapere) se la voce arriva da un file registrato o dalla sintesi.
@@ -373,7 +377,7 @@ function speak(text,rate){
       if(!audioEl)audioEl=new Audio();
       audioEl.onended=done;audioEl.onerror=done;
       audioEl.src=entry.file;
-      audioEl.play().catch(()=>{lastAudioSource="";done();});// autoplay negato: niente suono, niente bugia nel badge
+      audioEl.play().catch(()=>{lastAudioSource="";updateSrcBadge();done();});// autoplay negato: niente suono, niente bugia nel badge
     }else{
       lastAudioSource="syn";
       if(!voice)ensureVoice();
@@ -910,7 +914,8 @@ function showSoundModal(ipa){
       </div>
       <div class="locked">Modello → registra → confronta. Chiaro? Prosegui in allenamento. No? Rivedi la scheda e riprova.</div>`
     :`<div class="locked">🎙 si sblocca al ≥80% di riconoscimento su questo suono (prima la percezione, poi la produzione).</div>`}
-    <div class="btnrow"><button class="btn primary" onclick="closeModal2()">Chiudi</button></div>`;
+    <div class="btnrow"><button class="btn primary" onclick="closeModal2()">Chiudi</button></div>
+    <div class="srcBadge"></div>`;
   $("modalBg").classList.add("open");
 }
 function closeModal2(){$("modalBg").classList.remove("open");}

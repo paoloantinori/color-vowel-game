@@ -61,7 +61,10 @@ PLAY_SPY = """
   window.__plays = [];
   const origPlay = HTMLAudioElement.prototype.play;
   HTMLAudioElement.prototype.play = function(){
-    window.__plays.push({src: this.getAttribute('src'), t: Date.now()});
+    const e = {src: this.getAttribute('src'), t: Date.now(), end: null};
+    window.__plays.push(e);
+    this.addEventListener('ended', () => { e.end = Date.now(); }, {once: true});
+    this.addEventListener('error', () => { e.end = Date.now(); }, {once: true});
     return origPlay.call(this);
   };
 })();
@@ -259,15 +262,19 @@ def run_all(p, base):
         ctx = browser.new_context()
         page = ctx.new_page()
         page.add_init_script(FAKE_SPEECH + PLAY_SPY + seed_state_script(seeded_state()))
+        responses = []
+        page.on("response", lambda r: responses.append((r.url, r.status)) if "/audio/sa/" in r.url else None)
         page.goto(base)
         page.click("text=I 10 suoni")
         # GRAY DAY: l'ancora "day" ha un campione registrato nel manifest
         page.click(".scard:has-text('GRAY DAY')")
         page.click("text=Ascolta modello")
-        page.wait_for_timeout(300)
+        page.wait_for_timeout(400)
         plays = page.evaluate("window.__plays")
-        assert plays and any(p["src"].startswith("sa/") for p in plays), f"day deve suonare dal file: {plays}"
+        assert plays and any(p["src"].startswith("audio/sa/") for p in plays), f"day deve suonare dal file: {plays}"
         assert page.evaluate("window.__speakLog.length") == 0, "la sintesi non doveva partire per day"
+        # il file deve davvero arrivare: un src sbagliato (404) qui lo becca
+        assert any(s == 200 for _, s in responses), f"nessun 200 da /audio/sa/: {responses}"
         page.click("text=Chiudi")
         # ROSE BOAT: l'ancora "boat" NON ha un campione: riserva in sintesi
         page.click(".scard:has-text('ROSE BOAT')")

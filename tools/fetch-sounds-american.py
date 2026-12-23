@@ -112,10 +112,10 @@ def build_manifest(harvest, cmu):
             seen.add(v["hash"])
             uniq.append(v)
         manifest_words[word] = {
-            "file": f"sa/{uniq[0]['hash']}.mp3",
+            "file": f"audio/sa/{uniq[0]['hash']}.mp3",
             "vowel": uniq[0]["vowel"],
             "page": uniq[0]["page"],
-            "variants": [{"file": f"sa/{v['hash']}.mp3", "vowel": v["vowel"], "page": v["page"]} for v in uniq],
+            "variants": [{"file": f"audio/sa/{v['hash']}.mp3", "vowel": v["vowel"], "page": v["page"]} for v in uniq],
         }
     return {
         "_license": "Campioni di Sounds American (https://soundsamerican.net), "
@@ -141,8 +141,10 @@ def download(browser, manifest):
         r = page.request.get(f"{BASE}/audio/words/{h}.mp3", timeout=30000)
         if r.ok:
             body = r.body()
-            with open(os.path.join(SA, h + ".mp3"), "wb") as f:
+            tmp = os.path.join(SA, h + ".mp3.part")
+            with open(tmp, "wb") as f:
                 f.write(body)
+            os.replace(tmp, os.path.join(SA, h + ".mp3"))  # atomiche: niente file troncati
             total += len(body)
         else:
             print(f"  ERRORE {r.status} su {h}: mi fermo, non insisto")
@@ -204,11 +206,14 @@ def main():
     for w in list(manifest["words"].keys()):
         manifest["words"][w]["variants"] = [
             v for v in manifest["words"][w]["variants"]
-            if os.path.exists(os.path.join(AUDIO, v["file"]))]
+            if os.path.exists(os.path.join(ROOT, v["file"]))]
         if not manifest["words"][w]["variants"]:
             del manifest["words"][w]
         elif manifest["words"][w]["file"] not in [v["file"] for v in manifest["words"][w]["variants"]]:
-            manifest["words"][w]["file"] = manifest["words"][w]["variants"][0]["file"]
+            d = manifest["words"][w]["variants"][0]
+            manifest["words"][w]["file"] = d["file"]
+            manifest["words"][w]["vowel"] = d["vowel"]
+            manifest["words"][w]["page"] = d["page"]
     os.makedirs(AUDIO, exist_ok=True)
     with open(MANIFEST, "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=1)

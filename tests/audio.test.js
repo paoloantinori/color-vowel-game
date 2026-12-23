@@ -24,7 +24,7 @@ test("TASK-12 manifest: file citati esistenti, non vuoti, mp3 validi", { skip: !
   const problemi = [];
   for (const w of words) {
     for (const v of manifest.words[w].variants) {
-      const f = path.join(AUDIO, v.file);
+      const f = path.join(__dirname, "..", v.file);
       if (!fs.existsSync(f)) { problemi.push(`${w}: ${v.file} mancante`); continue; }
       const st = fs.statSync(f);
       if (st.size === 0) { problemi.push(`${w}: ${v.file} vuoto`); continue; }
@@ -39,6 +39,6 @@ test("TASK-12 ogni parola del manifest ha un default coerente con le varianti", 
   for (const [w, e] of Object.entries(manifest.words)) {
     assert.ok(e.file && e.vowel && e.page, `${w}: campo mancante (${JSON.stringify(e).slice(0, 80)})`);
     assert.ok(e.variants.some((v) => v.file === e.file), `${w}: il default non e' tra le varianti`);
-    assert.ok(fs.existsSync(path.join(AUDIO, e.file)), `${w}: file default assente`);
+    assert.ok(fs.existsSync(path.join(__dirname, "..", e.file)), `${w}: file default assente`);
   }
 });

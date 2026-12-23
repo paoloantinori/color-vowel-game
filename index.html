@@ -448,7 +448,7 @@ const $=id=>document.getElementById(id);
 // Se manca (file://, cartella assente, offline prima installazione) l'app
 // funziona lo stesso con la sola sintesi vocale.
 let AUDIO_MANIFEST=null;
-fetch("audio/manifest.json").then(r=>r.ok?r.json():null)
+const manifestReady=fetch("audio/manifest.json").then(r=>r.ok?r.json():null)
   .then(m=>{if(m&&m.words)AUDIO_MANIFEST=m.words;})
   .catch(()=>{});
 // un solo elemento Audio, riusato: su iPhone la prima riproduzione serve a
@@ -1098,8 +1098,14 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   navigator.serviceWorker.register("sw.js?v="+APP_REV).catch(()=>{});
   // il precarico dei campioni si ordina a OGNI caricamento: il browser puo'
   // terminare il worker a meta' lavoro e solo un nuovo ordine lo fa
-  // riprendere (il worker salta i file gia' in cache)
-  navigator.serviceWorker.ready.then((r)=>{r.active&&r.active.postMessage({type:"cvg-precache"});}).catch(()=>{});
+  // riprendere (il worker salta i file gia' in cache). Con il manifest
+  // gia' in mano gli si passa la lista dei file: il worker non scarica
+  // la sua seconda copia da 121 KB
+  Promise.all([navigator.serviceWorker.ready,manifestReady]).then(([reg])=>{
+    if(!reg.active)return;
+    const files=AUDIO_MANIFEST&&Object.values(AUDIO_MANIFEST).flatMap(w=>w.variants.map(v=>v.file));
+    reg.active.postMessage({type:"cvg-precache",files:files||null});
+  }).catch(()=>{});
 }
 </script>
 </body>

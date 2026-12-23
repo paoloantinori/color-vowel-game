@@ -58,3 +58,15 @@ test("A: un messaggio di altro tipo non avvia nessun precarico", async () => {
   assert.equal(fetchS.calls.length, 0, `nessun fetch atteso: ${fetchS.calls}`);
   assert.equal(sw.caches._cache("cvg-audio"), undefined);
 });
+
+test("A: la pagina passa la lista dei file: il manifest non si riscarica", async () => {
+  // la pagina ha gia' scaricato e parsato il manifest (121 KB): passarlo
+  // nel messaggio evita la seconda copia a ogni caricamento
+  const fetchS = makeFetch(manifestRoutes(MANIFEST(), () => fileRes([1])));
+  const sw = makeSw(fetchS);
+  await sw.sendMessage({ type: "cvg-precache", files: [FILES.a, FILES.b] });
+  const urls = fetchS.calls.map((c) => c.url);
+  assert.ok(!urls.some((u) => u.endsWith("manifest.json")), `il worker non deve riscaricare il manifest: ${urls}`);
+  const cached = sw.caches._cache("cvg-audio")._urls();
+  assert.ok(cached.includes(abs(FILES.a)) && cached.includes(abs(FILES.b)), `i file passati finiscono in cache: ${cached}`);
+});

@@ -13,7 +13,16 @@
 // perche' ha il nome fisso.
 const SHELL_CACHE = "cvg-shell-" + new URL(self.location.href).searchParams.get("v");
 const AUDIO_CACHE = "cvg-audio";
-const SHELL = ["./", "./index.html", "./audio/manifest.json"];
+const MANIFEST_URL = "./audio/manifest.json";
+const SHELL = ["./", "./index.html", MANIFEST_URL];
+
+// in cache SOLO risposte ok: un 404 o un portale prigioniero resterebbero
+// serviti per sempre dal ramo cache-first dell'audio o dalla riserva shell
+function cacheIfOk(name, key, res) {
+  if (!res.ok) return Promise.resolve();
+  const cp = res.clone();
+  return caches.open(name).then((c) => c.put(key, cp));
+}
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(SHELL_CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -30,29 +39,30 @@ self.addEventListener("activate", (e) => {
 // precarico di tutti i campioni citati dal manifest. La pagina lo ordina a
 // OGNI caricamento con un postMessage (navigator.serviceWorker.ready nel
 // index.html): il browser puo' terminare il worker a meta' lavoro e
-// riordinare e' l'unico modo per riprendere. Non vive in un waitUntil
-// dell'activate (che morirebbe col worker): le catene girano da sole, un
-// file che fallisce si salta e si riprova al prossimo caricamento, e in
-// cache finiscono SOLO risposte ok (un 404 resterebbe servito per sempre
-// dal ramo cache-first qua sotto).
+// riordinare e' l'unico modo per riprendere. Se la pagina gli passa la
+// lista dei file (li ha gia' scaricati col suo manifest) il worker non
+// riscarica la sua copia da 121 KB. Non vive in un waitUntil dell'activate
+// (che morirebbe col worker): le catene girano da sole, un file che fallisce
+// si salta e si riprova al prossimo caricamento.
 self.addEventListener("message", (e) => {
-  if (!e.data || e.data.type !== "cvg-precache") return;
-  fetch("audio/manifest.json")
-    .then((r) => (r.ok ? r.json() : Promise.reject(new Error("manifest non ok"))))
-    .then((m) => {
-      const files = [...new Set(Object.values(m.words).flatMap((w) => w.variants.map((v) => v.file)))];
-      return caches.open(AUDIO_CACHE).then((c) => {
-        // un file per volta: 334 richieste in parallelo intaserebbero la rete
-        const one = (f) => c.match(f).then((hit) => {
-          if (hit) return;                     // gia' in cache: si salta
-          return fetch(f).then((res) => {
-            if (res.ok) return c.put(f, res);  // mai in cache un non-ok
-          }).catch(() => {});                  // un fallimento non ferma i vicini
-        });
-        return files.reduce((chain, f) => chain.then(() => one(f)), Promise.resolve());
-      });
-    })
-    .catch(() => {}); // senza manifest niente precarico: le richieste live cachano da sole
+  const d = e.data;
+  if (!d || d.type !== "cvg-precache") return;
+  const files = Array.isArray(d.files) && d.files.length
+    ? Promise.resolve([...new Set(d.files)])
+    : fetch(MANIFEST_URL)
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error("manifest non ok"))))
+        .then((m) => [...new Set(Object.values(m.words).flatMap((w) => w.variants.map((v) => v.file)))]);
+  files
+    .then((list) => caches.open(AUDIO_CACHE).then((c) => c.keys().then((ks) => {
+      // con la cache piena 334 lookup uno alla volta sono lavoro sprecato:
+      // una sola lettura delle chiavi e si scarica solo il mancante
+      const have = new Set(ks.map((r) => r.url));
+      const todo = list.filter((f) => !have.has(new URL(f, self.location.href).href));
+      // un file per volta: 334 richieste in parallelo intaserebbero la rete
+      const one = (f) => fetch(f).then((res) => cacheIfOk(AUDIO_CACHE, f, res)).catch(() => {});
+      return todo.reduce((chain, f) => chain.then(() => one(f)), Promise.resolve());
+    })))
+    .catch(() => {}); // senza lista ne' manifest niente precarico: le richieste live cachano da sole
 });
 
 self.addEventListener("fetch", (e) => {
@@ -61,19 +71,14 @@ self.addEventListener("fetch", (e) => {
   const isShell = e.request.mode === "navigate" || url.pathname.endsWith("index.html") || url.pathname.endsWith("manifest.json");
   const isAudio = url.pathname.includes("/audio/");
   if (isShell) {
-    // network-first: gli aggiornamenti della pagina arrivano; MAI in cache
-    // risposte non-ok (un portale prigioniero o un 404 sovrascriverebbero la
-    // buona copia e l'app morirebbe offline)
+    // network-first: gli aggiornamenti della pagina arrivano
     e.respondWith(
       fetch(e.request)
         .then((res) => {
-          if (res.ok) {
-            const cp = res.clone();
-            caches.open(SHELL_CACHE).then((c) => c.put(e.request, cp));
-          }
+          cacheIfOk(SHELL_CACHE, e.request, res);
           return res;
         })
-        .catch(() => caches.match(e.request).then((hit) => hit || caches.match("./index.html")))
+        .catch(() => caches.match(e.request).then((hit) => hit || caches.match(SHELL[1])))
     );
   } else if (isAudio) {
     e.respondWith(handleAudio(e.request));
@@ -91,18 +96,14 @@ async function handleAudio(req) {
     const hit = await caches.match(req);
     if (hit) return hit;
     const res = await fetch(req);
-    if (res.ok) {
-      const cp = res.clone();
-      caches.open(AUDIO_CACHE).then((c) => c.put(req, cp));
-    }
+    cacheIfOk(AUDIO_CACHE, req, res);
     return res;
   }
   let full = await caches.match(req);
   if (!full) {
     const res = await fetch(new Request(req.url)); // nuova richiesta GET, senza Range
     if (!res.ok) return res;
-    const cached = res.clone(); // put disturba il body: si mette in cache il clone
-    caches.open(AUDIO_CACHE).then((c) => c.put(req.url, cached));
+    cacheIfOk(AUDIO_CACHE, req, res); // clona dentro: res resta leggibile
     full = res;
   }
   const buf = await full.arrayBuffer();

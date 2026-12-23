@@ -15,6 +15,7 @@ function makeCache() {
   return {
     async match(k) { const r = store.get(abs(typeof k === "string" ? k : k.url)); return r ? r.clone() : undefined; },
     async put(k, res) { store.set(abs(typeof k === "string" ? k : k.url), res); },
+    async keys() { return [...store.keys()].map((u) => ({ url: u })); },
     _urls() { return [...store.keys()]; },
   };
 }

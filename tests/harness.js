@@ -60,18 +60,25 @@ function loadGame(seed) {
     speechSynthesis: {
       _utterances: [],
       getVoices: () => [],
-      speak(u) { sandbox.speechSynthesis._utterances.push(u); if (u && u.onend) u.onend(); },
+      speak(u) {
+        sandbox.speechSynthesis._utterances.push(u);
+        setTimeout(() => { if (u && u.onend) u.onend(); }, 10);
+      },
       cancel() {},
       onvoiceschanged: null,
     },
     SpeechSynthesisUtterance: function SpeechSynthesisUtterance(text) { this.text = text; },
     // Audio stub: registra le riproduzioni per i test dei campioni e chiude
-    // onended in modo asincrono come un elemento vero (le catene .then())
+    // onended in modo asincrono come un elemento vero (le catene .then()).
+    // Se src contiene "rotta" simula un file illeggibile (onerror al play).
     Audio: function Audio() {
       this.src = ""; this.onended = null; this.onerror = null; this.currentTime = 0;
       this.play = () => {
         sandbox.__audioPlays.push(this.src);
-        setTimeout(() => { if (this.onended) this.onended(); }, 10);
+        setTimeout(() => {
+          if (/rotta/.test(this.src)) { if (this.onerror) this.onerror(); }
+          else if (this.onended) this.onended();
+        }, 10);
         return Promise.resolve();
       };
       this.pause = () => { sandbox.__audioPauses.push(this.src); };
@@ -123,7 +130,7 @@ function loadGame(seed) {
   advanceTrain: typeof advanceTrain !== "undefined" ? advanceTrain : undefined,
   // binding riassegnati: esposti come getter
   get queue(){return queue;}, get qIdx(){return qIdx;}, get sess(){return sess;},
-  get AUDIO_MANIFEST(){return AUDIO_MANIFEST;},
+  get AUDIO_MANIFEST(){return AUDIO_MANIFEST;}, set AUDIO_MANIFEST(v){AUDIO_MANIFEST=v;},
   lastAudioSourceRef: typeof lastAudioSource !== "undefined" ? () => lastAudioSource : undefined,
   get pSess(){return pSess;}, set pSess(v){pSess=v;},
   get selContrast(){return selContrast;}, set selContrast(v){selContrast=v;},

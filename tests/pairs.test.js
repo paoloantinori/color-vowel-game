@@ -23,9 +23,9 @@ async function pairsGame() {
 test("TASK-14 coppia con parola generata (beat Kokoro, bit Sounds American): entrambe da file", async () => {
   const { game, sandbox } = await pairsGame();
   game.selContrast = "i|ɪ";
-  game.pQueue = [{ a: "beat", b: "bit", key: "i|ɪ", recorded: game.pairHasSamples("beat", "bit") }];
+  game.pQueue = [{ a: "beat", b: "bit", key: "i|ɪ", source: game.pairSource("beat", "bit") }];
   game.pIdx = 0;
-  assert.equal(game.pQueue[0].recorded, true, "con TASK-14 ogni parola di coppia ha un campione");
+  assert.equal(game.pQueue[0].source, "gen", "beat/bit: entrambe dalla voce generata");
   game.renderPairsItem();
   await new Promise((r) => setTimeout(r, 60)); // la seconda parola dopo la fine della prima
   assert.equal(sandbox.__audioPlays.length, 2, `servono due file: ${sandbox.__audioPlays}`);
@@ -35,9 +35,9 @@ test("TASK-14 coppia con parola generata (beat Kokoro, bit Sounds American): ent
 test("PARTE A coppia completa (fool e full entrambi con campione sa): entrambe da file", async () => {
   const { game, sandbox } = await pairsGame();
   game.selContrast = "u|ʊ";
-  game.pQueue = [{ a: "fool", b: "full", key: "u|ʊ", recorded: game.pairHasSamples("fool", "full") }];
+  game.pQueue = [{ a: "fool", b: "full", key: "u|ʊ", source: game.pairSource("fool", "full") }];
   game.pIdx = 0;
-  assert.equal(game.pQueue[0].recorded, true, "entrambe Sounds American: coppia registrata");
+  assert.equal(game.pQueue[0].source, "sa", "fool/full: entrambe Sounds American");
   game.renderPairsItem();
   await new Promise((r) => setTimeout(r, 60)); // la seconda parte dopo la fine della prima
   assert.equal(sandbox.__audioPlays.length, 2, `servono due file: ${sandbox.__audioPlays}`);
@@ -57,7 +57,7 @@ test("TASK-14 l'esposizione di una coppia con parola generata suona entrambi i f
 test("TASK-14 il trial 'quale parola' di una coppia con parola generata suona dal file", async () => {
   const { game, sandbox } = await pairsGame();
   game.selContrast = "i|ɪ";
-  game.pQueue = [{ a: "beat", b: "bit", key: "i|ɪ", recorded: game.pairHasSamples("beat", "bit") }];
+  game.pQueue = [{ a: "beat", b: "bit", key: "i|ɪ", source: game.pairSource("beat", "bit") }];
   game.pIdx = 0;
   sandbox.Math.random = () => 0.3; // < 0.6: sottoprova "quale parola hai sentito"
   game.renderPairsItem();

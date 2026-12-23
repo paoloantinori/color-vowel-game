@@ -103,7 +103,35 @@ test("TASK-14 le parole di SCHWA_DRILL hanno il campione Sounds American o il fi
   }
 });
 
-test("TASK-14 ogni voce generate vive in audio/gen/ come mp3 mono, e il precarico non si rompe", () => {
+test("TASK-24 la sintesi del browser non esiste piu' nel codice del gioco", () => {
+  assert.ok(!/speechSynthesis/.test(src), "speechSynthesis ricomparso in index.html");
+  assert.ok(!/SpeechSynthesisUtterance/.test(src), "SpeechSynthesisUtterance ricomparso");
+  assert.ok(!/forceSynth/.test(src), "forceSynth ricomparso");
+});
+
+test("TASK-23 la scheda dei suoni suona la frase colore, non l'ancora", () => {
+  // le tre chiamate della scheda passano tutte v.color (frase completa,
+  // colore prima); nessuna chiamata speak resta sulla sola ancora
+  assert.equal((src.match(/speak\('\$\{v\.color\}'\)/g) || []).length, 3,
+    "le tre chiamate della scheda devono passare la frase colore");
+  assert.ok(!/speak\('\$\{v\.anchor\}'\)/.test(src), "una chiamata suona ancora la sola ancora");
+});
+
+test("TASK-24 ogni coppia minima suona dalla stessa sorgente: entrambe sa o entrambe generate", () => {
+  // oracolo VOLEVOLMENTE indipendente dai predicati di index.html (isSaFile /
+  // genFileOf): qui la regola si rideriva dal manifest, cosi' una deriva del
+  // gioco fa fallire questo test invece di divergere in silenzio
+  const sa = (e) => String(e.file || "").startsWith("audio/sa/");
+  const gen = (e) => !!(synMeta(e) || (e.gen && synMeta(e.gen)));
+  for (const [a, b] of PAIR_WORDS) {
+    const ea = manifest.words[a.toLowerCase()], eb = manifest.words[b.toLowerCase()];
+    assert.ok(ea && eb, `coppia ${a}/${b}: voci mancanti`);
+    const coerente = (sa(ea) && sa(eb)) || (gen(ea) && gen(eb));
+    assert.ok(coerente, `coppia ${a}/${b} mista: ${ea.file}/${ea.gen && ea.gen.file} contro ${eb.file}/${eb.gen && eb.gen.file}`);
+  }
+});
+
+test("TASK-14 ogni voce generata vive in audio/gen/ come mp3 mono, e il precarico non si rompe", () => {
   for (const [w, e] of Object.entries(manifest.words)) {
     assert.ok(Array.isArray(e.variants) && e.variants.length >= 1,
       `${w}: il precarico fa variants.map, l'entry deve avere variants`);
@@ -115,7 +143,7 @@ test("TASK-14 ogni voce generate vive in audio/gen/ come mp3 mono, e il precaric
       assert.ok(fs.existsSync(path.join(ROOT, e.gen.file)), `${w}: file gen mancante ${e.gen.file}`);
     }
   }
-  // mp3 mono: TUTTI i file generati, non solo un campione
+  // mp3 mono: TUTTI i file generati (una spawn ffprobe ciascuno, ~50 ms)
   for (const f of fs.readdirSync(GEN_DIR).filter((n) => n.endsWith(".mp3"))) {
     const out = require("node:child_process").execFileSync(
       "ffprobe", ["-v", "error", "-select_streams", "a:0", "-show_entries", "stream=channels",

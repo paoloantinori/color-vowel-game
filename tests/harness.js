@@ -118,7 +118,7 @@ function loadGame(seed) {
   touchDay: typeof touchDay !== "undefined" ? touchDay : undefined,
   todayStr: typeof todayStr !== "undefined" ? todayStr : undefined,
   startTraining, answer, endPairs, renderWeekChip, speak, resetState, startPairs, renderPairsItem,
-  pairHasSamples: typeof pairHasSamples !== "undefined" ? pairHasSamples : undefined,
+  pairSource: typeof pairSource !== "undefined" ? pairSource : undefined,
   SCHWA_DRILL: typeof SCHWA_DRILL !== "undefined" ? SCHWA_DRILL : undefined,
   startSchwa: typeof startSchwa !== "undefined" ? startSchwa : undefined,
   answerSchwa: typeof answerSchwa !== "undefined" ? answerSchwa : undefined,

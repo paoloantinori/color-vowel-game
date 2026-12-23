@@ -1,6 +1,7 @@
 "use strict";
-// TASK-13: speak() suona il file del manifest quando c'e', altrimenti la
-// sintesi; un solo elemento Audio; stopAll lo ferma davvero.
+// TASK-13 + TASK-24: speak() suona SOLO il file del manifest; la sintesi del
+// browser non esiste piu'. Un testo senza file mostra l'avviso visibile e
+// nessun suono sostitutivo; un solo elemento Audio; stopAll lo ferma davvero.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { loadGame } = require("./harness.js");
@@ -10,28 +11,39 @@ const tick = () => new Promise((r) => setTimeout(r, 0)); // il fetch del manifes
 // (il parlato da file e' una feature di questo branch). audio.test.js invece
 // salta perche' verifica solo l'integrita' dei file.
 
-test("TASK-13 una parola del manifest suona dal file, non dalla sintesi", async () => {
+test("TASK-13 una parola del manifest suona dal file", async () => {
   const { game, sandbox } = loadGame();
   await tick(); // il manifest arriva da fetch
   game.speak("we");
   const file = game.AUDIO_MANIFEST && game.AUDIO_MANIFEST.we && game.AUDIO_MANIFEST.we.file;
   assert.ok(file, "we deve stare nel manifest (fixture audio/ presente)");
   assert.ok(sandbox.__audioPlays.some((src) => src.includes(file)), `suona ${file}: ${sandbox.__audioPlays}`);
-  assert.equal(sandbox.speechSynthesis._utterances.length, 0, "niente sintesi per una parola registrata");
-  assert.equal(game.lastAudioSourceRef(), "rec");
+  assert.equal(sandbox.speechSynthesis._utterances.length, 0, "niente sintesi: non esiste piu'");
+  assert.equal(game.lastAudioSourceRef(), "sa", "we e' un campione Sounds American");
 });
 
-test("TASK-13 una parola fuori manifest va alla sintesi vocale", async () => {
+test("TASK-24 il badge distingue Sounds American da generato", async () => {
+  const { game } = loadGame();
+  await tick();
+  game.speak("we"); // campione Sounds American
+  assert.equal(game.lastAudioSourceRef(), "sa");
+  game.speak("week"); // campione generato (senza Sounds American)
+  assert.equal(game.lastAudioSourceRef(), "gen");
+});
+
+test("TASK-24 un testo fuori manifest: avviso visibile, nessun suono, nessuna sintesi", async () => {
   const { game, sandbox } = loadGame();
   await tick();
   const prima = sandbox.__audioPlays.length;
-  // week era fuori manifest prima di TASK-14 (aveva il campione generato);
-  // serve una parola che nessun insieme del gioco copre
-  game.speak("xylophone");
+  const p = game.speak("xylophone");
+  await p; // la promise si risolve subito: le catene non restano appese
   assert.equal(sandbox.__audioPlays.length, prima, "nessun file suonato");
-  assert.equal(sandbox.speechSynthesis._utterances.length, 1);
-  assert.equal(sandbox.speechSynthesis._utterances[0].text, "xylophone");
-  assert.equal(game.lastAudioSourceRef(), "syn");
+  assert.equal(sandbox.speechSynthesis._utterances.length, 0, "nessuna voce sostitutiva");
+  assert.equal(game.lastAudioSourceRef(), "", "il badge non mente");
+  const alert = sandbox.document.getElementById("audioAlert");
+  assert.ok(alert, "l'elemento dell'avviso esiste");
+  assert.ok(alert.textContent.includes("xylophone"), `l'avviso nomina il testo: ${alert.textContent}`);
+  assert.notEqual(alert.style.display, "none", "l'avviso e' visibile");
 });
 
 test("TASK-13 stopAll ferma anche l'elemento Audio", async () => {

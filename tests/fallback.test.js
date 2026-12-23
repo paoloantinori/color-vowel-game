@@ -1,16 +1,15 @@
 "use strict";
-// TASK-15 rilievo: il fallback su errore del file suona la sintesi per la
-// STESSA parola (il badge dice la verita'), la promise originale si risolve
-// solo a fine sintesi di riserva, e lo stopAll durante la riserva uccide
-// tutto senza far partire nulla. Deterministico: onerror sincrono nel play,
-// onend della sintesi solo a mano.
+// TASK-24: il file che non si carica NON ha piu' la riserva in sintesi.
+// Quel che resta: l'avviso visibile all'utente, la promise che si risolve
+// (le catene delle sessioni proseguono senza audio) e lo stopAll che
+// uccide la catena come prima. Deterministico: onerror sincrono nel play.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { loadGame } = require("./harness.js");
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
-async function gameConFileRotto() {
+async function gameConFileRotto(opts = {}) {
   const g = loadGame();
   await tick();
   g.game.AUDIO_MANIFEST = { we: { file: "audio/sa/rotta.mp3" } };
@@ -19,46 +18,42 @@ async function gameConFileRotto() {
     this.src = ""; this.onended = null; this.onerror = null;
     this.play = () => {
       ordine.push("file:" + this.src);
-      this.onerror(); // errore sincrono: il file "rotta" e' illeggibile subito
+      if (opts.asyncError) setTimeout(() => { if (this.onerror) this.onerror(); }, 10);
+      else this.onerror(); // errore immediato: il file "rotto" e' illeggibile subito
       return Promise.resolve();
     };
     this.pause = () => { ordine.push("pause:" + this.src); };
   };
-  g.sandbox.speechSynthesis.speak = function (u) {
-    ordine.push("syn:" + u.text);
-    // niente onend automatico: lo scatta il test quando vuole
-    g.sandbox.speechSynthesis._pending = g.sandbox.speechSynthesis._pending || [];
-    g.sandbox.speechSynthesis._pending.push(u);
-  };
   return { game: g.game, sandbox: g.sandbox, ordine };
 }
 
-test("file in errore: la riserva in sintesi parte per la stessa parola", async () => {
+test("TASK-24 file in errore: avviso visibile, NESSUNA riserva in sintesi", async () => {
   const { game, sandbox, ordine } = await gameConFileRotto();
-  game.speak("we");
-  assert.deepEqual(ordine, ["file:audio/sa/rotta.mp3", "pause:audio/sa/rotta.mp3", "syn:we"], "onerror -> pausa file -> riserva in sintesi");
+  await game.speak("we");
+  assert.deepEqual(ordine, ["file:audio/sa/rotta.mp3"], "una sola prova di file, niente altro");
+  assert.equal(sandbox.speechSynthesis._utterances.length, 0, "la sintesi del browser non esiste piu'");
+  const alert = sandbox.document.getElementById("audioAlert");
+  assert.ok(alert.textContent.includes("we"), `l'avviso nomina la parola: ${alert.textContent}`);
+  assert.notEqual(alert.style.display, "none", "l'avviso e' visibile");
+  assert.equal(game.lastAudioSourceRef(), "", "il badge resta vuoto: niente suonato");
 });
 
-test("la promise originale si risolve solo a fine sintesi di riserva", async () => {
-  const { game, sandbox, ordine } = await gameConFileRotto();
-  let risolta = false;
-  game.speak("we").then(() => { risolta = true; });
-  await new Promise((r) => setTimeout(r, 30));
-  // la sintesi finta e' ancora in corsa: niente risoluzione
-  assert.equal(risolta, false, "la promise non si risolve finche' la sintesi suona");
-  // faccio finire la sintesi: ora si risolve
-  sandbox.speechSynthesis._pending.forEach((u) => u.onend && u.onend());
-  await new Promise((r) => setTimeout(r, 10));
-  assert.equal(risolta, true, "risolta a fine sintesi di riserva");
-});
-
-test("stopAll durante la riserva: la promise non si risolve (catena morta)", async () => {
-  const { game, sandbox, ordine } = await gameConFileRotto();
+test("TASK-24 la promise del file rotto si risolve comunque: la catena prosegue", async () => {
+  const { game } = await gameConFileRotto();
   let risolta = false;
   const p = game.speak("we").then(() => { risolta = true; });
-  await new Promise((r) => setTimeout(r, 20)); // la riserva e' partita
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(risolta, true, "risolta subito: chi await non resta appeso senza audio");
+  await p;
+});
+
+test("TASK-24 stopAll durante il file: la catena muore come sempre", async () => {
+  const { game, ordine } = await gameConFileRotto({ asyncError: true });
+  let risolta = false;
+  game.speak("we").then(() => { risolta = true; });
   game.stopAll();
   await new Promise((r) => setTimeout(r, 30));
-  assert.equal(risolta, false, "lo stop uccide anche la riserva: catena morta");
-  assert.deepEqual(ordine.filter((x) => x.startsWith("syn")), ["syn:we"], "una sola sintesi");
+  assert.equal(risolta, false, "lo stop uccide la catena: contratto invariato");
+  assert.ok(ordine.some((x) => x.startsWith("pause:")), "l'elemento Audio viene fermato");
+  // la promise resta volutamente irrisolta: nessun await su di essa
 });

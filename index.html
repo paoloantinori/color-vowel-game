@@ -203,6 +203,7 @@ a{color:var(--accent)}
 <footer>
   Word lists: <a href="https://soundsamerican.net" target="_blank">Sounds American</a> (riviste e verificate con cmudict) ·
   Color Vowel Chart (Karen Taylor) ·
+  <a href="audio/LICENSE.md" target="_blank">Crediti audio</a> ·
   v1.0: ripetizione dilazionata · intercalamento · percezione prima della produzione · obiettivo intelligibilità
 </footer>
 
@@ -458,14 +459,21 @@ const manifestReady=fetch("audio/manifest.json").then(r=>r.ok?r.json():null)
 let audioEl=null;
 // cosa e' suonato l'ultima volta, per l'indicatore della sorgente
 let lastAudioSource="";
-const SRC_BADGE={sa:" ● Sounds American",gen:" ● voce generata"};
+const SRC_BADGE={sa:" ● Sounds American",commons:" ● voce umana, Wikimedia Commons",gen:" ● voce generata"};
 // le due sorgenti del gioco, definite UNA volta sola: il file Sounds
 // American e' il file principale in audio/sa/; il generato e' il campo
 // gen quando il predefinito e' il campione Sounds American, altrimenti il
 // file principale stesso (che gia' vive in audio/gen/)
-const SA_DIR="audio/sa/";
+const SA_DIR="audio/sa/",COMMONS_DIR="audio/commons/",GEN_DIR="audio/gen/";
+// le tre fonti in ordine di preferenza per le coppie (una prova, una voce)
+const SOURCES=["sa","commons","gen"];
+const fileSource=f=>typeof f==="string"&&f.startsWith(SA_DIR)?"sa":(typeof f==="string"&&f.startsWith(COMMONS_DIR)?"commons":"gen");
+// il file di una voce per una data fonte: sa = file principale, commons e
+// gen = campi dedicati (con fallback al file principale se e' gia' quello)
+const fileOf=(e,source)=>!e?null:(source==="sa"?(isSaFile(e.file)?e.file:null)
+  :source==="commons"?(e.commons?e.commons.file:(String(e.file||"").startsWith(COMMONS_DIR)?e.file:null))
+  :(e.gen?e.gen.file:(String(e.file||"").startsWith(GEN_DIR)?e.file:null)));
 const isSaFile=f=>typeof f==="string"&&f.startsWith(SA_DIR);
-const genFileOf=e=>e?(e.gen?e.gen.file:(isSaFile(e.file)?null:e.file)):null;
 
 // TASK-24: ogni audio viene da un file del manifest, la sintesi del browser
 // non esiste piu'. Un file mancante o che non si carica si VEDE: nessun
@@ -485,30 +493,30 @@ function audioAlertHide(){
   if(el)el.style.display="none";
 }
 
-// speak(text) -> Promise che si risolve a fine audio. useGen (secondo
-// parametro, per le prove di coppie) suona il file GENERATO di riserva
-// invece del predefinito: una prova, una voce.
+// speak(text) -> Promise che si risolve a fine audio. source (secondo
+// parametro, per le prove di coppie) suona il file di QUELLA fonte
+// ("sa" | "commons" | "gen", default: il file principale): una prova, una voce.
 // CONTRATTO: una pronuncia cancellata (stopAll, o una pronuncia piu' recente)
 // NON risolve la sua promise: le catene .then() muoiono li'. Nessun chiamante
 // deve restare appeso ad await dopo uno stop: chi riparte, richiama speak.
 let audioEpoch=0;
-function speak(text,useGen){
+function speak(text,source){
   // alla prima apertura il manifest puo' essere ancora in scarico: senza
   // questa attesa ogni testo sembrerebbe mancante (avviso falso)
   if(!AUDIO_MANIFEST&&typeof manifestReady!=="undefined")
-    return manifestReady.then(()=>speakInner(text,useGen));
-  return speakInner(text,useGen);
+    return manifestReady.then(()=>speakInner(text,source));
+  return speakInner(text,source);
 }
-function speakInner(text,useGen){
+function speakInner(text,source){
   audioEpoch++;// ogni nuova pronuncia invalida le catene precedenti: un riascolto
                // rapido non deve far incrociare due sequenze
   const epoch=audioEpoch;
   return new Promise(res=>{
     const done=()=>{if(epoch===audioEpoch)res();};
     const entry=AUDIO_MANIFEST&&AUDIO_MANIFEST[String(text).toLowerCase()];
-    const file=entry&&(useGen?genFileOf(entry):entry.file);
+    const file=entry&&(source?fileOf(entry,source):entry.file);
     if(file&&typeof Audio!=="undefined"){
-      lastAudioSource=isSaFile(file)?"sa":"gen";
+      lastAudioSource=fileSource(file);
       if(!audioEl)audioEl=new Audio();
       // la guardia d'epoca: una pronuncia soppiantata (nuovo src sullo stesso
       // elemento) rigetta la sua play con AbortError e NON e' un errore vero
@@ -890,12 +898,14 @@ function pairSource(a,b){
   const ea=AUDIO_MANIFEST&&AUDIO_MANIFEST[String(a).toLowerCase()];
   const eb=AUDIO_MANIFEST&&AUDIO_MANIFEST[String(b).toLowerCase()];
   if(!ea||!eb)return null;
-  if(isSaFile(ea.file)&&isSaFile(eb.file))return "sa";
-  if(genFileOf(ea)&&genFileOf(eb))return "gen";
+  // le due parole di una coppia dalla STESSA fonte (brief-16): prima sa,
+  // poi commons, poi generata
+  for(const src of SOURCES)
+    if(fileOf(ea,src)&&fileOf(eb,src))return src;
   return null;
 }
 function speakPairWord(w,item){
-  return speak(w,!!item&&item.source==="gen");
+  return speak(w,!!item&&item.source);
 }
 function openPairs(){
   selContrast=selContrast&&PAIRS[selContrast]?selContrast:null;
@@ -993,7 +1003,9 @@ function renderPairsItem(){
       // altrimenti la prova rivela la risposta col cambio di voce
       const sameFile=w=>{
         const e=AUDIO_MANIFEST[w.toLowerCase()];
-        return it.source==="gen"?!!(e&&genFileOf(e)):!!(e&&isSaFile(e.file));
+        // source null (coppia senza sorgente comune: non esiste coi dati
+        // attuali): vale il file predefinito della voce
+        return !!(e&&(it.source?fileOf(e,it.source):e.file));
       };
       const pool=WORDS[vOf(base)].filter(w=>w!==base&&sameFile(w));
       it.w1=base;
@@ -1115,7 +1127,7 @@ initSettings();renderChips();renderLadder();renderWeekChip();
 // service worker per l'offline (decision-1): solo su https/http, mai da file://
 // APP_REV cambia quando cambia index.html: cambia l'URL di registrazione, il
 // worker si aggiorna e la cache vecchia viene buttata (vedi sw.js)
-const APP_REV="2";
+const APP_REV="3";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   navigator.serviceWorker.register("sw.js?v="+APP_REV).catch(()=>{});
   // il precarico dei campioni si ordina a OGNI caricamento: il browser puo'
@@ -1130,6 +1142,7 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
     const files=AUDIO_MANIFEST&&Object.values(AUDIO_MANIFEST).flatMap(w=>[
       ...(w.variants||[]).map(v=>v.file),
       ...(w.gen?[w.gen.file]:[]),// TASK-24: anche le riserve generate delle coppie
+      ...(w.commons?[w.commons.file]:[]),// TASK-16: e i file Commons delle coppie
     ]);
     reg.active.postMessage({type:"cvg-precache",files:files||null});
   }).catch(()=>{});

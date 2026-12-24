@@ -37,13 +37,13 @@ test("TASK-12 manifest: file citati esistenti, non vuoti, mp3 validi", { skip: !
 test("TASK-12 ogni parola del manifest ha un default coerente con le varianti", { skip: !fs.existsSync(AUDIO) && "audio/ assente" }, () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(AUDIO, "manifest.json"), "utf8"));
   for (const [w, e] of Object.entries(manifest.words)) {
-    // TASK-14: le voci sintetiche (Kokoro) non hanno pagina Sounds American
-    // ne' per forza una vocale di lista (le frasi colore); le Sounds American
-    // mantengono il contratto originale
+    // TASK-16: le tre fonti hanno contratti diversi. Sintetiche (Ava):
+    // file, engine, voice. Commons: file, vowel, e l'attribuzione nel campo
+    // commons. Sounds American: il contratto originale (file, vowel, page).
     if (e.synthetic) {
-      // stesso contratto di synMeta in generated-samples.test.js: i campi
-      // della marcatura sintetica sono file, engine, model, voice
-      assert.ok(e.file && e.engine && e.model && e.voice, `${w}: marcatura sintetica incompleta (${JSON.stringify(e).slice(0, 80)})`);
+      assert.ok(e.file && e.engine && e.voice, `${w}: marcatura sintetica incompleta (${JSON.stringify(e).slice(0, 80)})`);
+    } else if (e.commons) {
+      assert.ok(e.file && e.commons.autore && e.commons.licenza, `${w}: attribuzione commons incompleta (${JSON.stringify(e).slice(0, 80)})`);
     } else {
       assert.ok(e.file && e.vowel && e.page, `${w}: campo mancante (${JSON.stringify(e).slice(0, 80)})`);
     }

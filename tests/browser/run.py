@@ -300,19 +300,19 @@ def run_all(p, base):
         page.on("response", lambda r: responses.append((r.url, r.status)) if "/audio/" in r.url else None)
         page.goto(base)
         page.click("text=Coppie minime")
-        page.click("#contrastChips .chip >> nth=0")  # i|ɪ: beat generato Kokoro, bit Sounds American
+        page.click("#contrastChips .chip >> nth=0")  # i|ɪ: beat e bit, coppia Commons
         page.click("#pairsStart")
         page.wait_for_timeout(1500)  # l'esposizione suona entrambe in catena
         plays = page.evaluate("window.__plays")
         synth = page.evaluate("window.__speakLog.length")
         assert len(plays) == 2 and synth == 0, \
             f"entrambe dal file, niente sintesi: ho {plays} e synth {synth}"
-        # TASK-24: stessa sorgente per la coppia: entrambe dal generato
-        # (bit ha anche il campione Sounds American, ma la prova usa il gen)
-        assert all(p["src"].startswith("audio/gen/") for p in plays), f"entrambe dalla voce generata: {plays}"
+        # TASK-16: stessa sorgente per la coppia: entrambe da Commons
+        # (bit ha anche il campione Sounds American, ma la prova usa Commons)
+        assert all(p["src"].startswith("audio/commons/") for p in plays), f"entrambe da Commons: {plays}"
         assert any(s in (200, 206) for _, s in responses), f"i file devono arrivare davvero: {responses}"
         ctx.close()
-    check("PARTE A/TASK-14 coppia con generato: entrambe dal file, zero sintesi", pairs_single_source)
+    check("PARTE A/TASK-16 coppia Commons: entrambe dal file, zero sintesi", pairs_single_source)
 
     # --- TASK-23: la scheda suona la FRASE COLORE intera, dal file generato ---
     def sound_card_phrase():
@@ -454,7 +454,8 @@ def run_all(p, base):
         # il precarico e' completo quando la cache audio ha TUTTI i file
         # unici del manifest, variants piu' le riserve gen (TASK-24)
         files_needed = len({v["file"] for w in MANIFEST["words"].values() for v in w["variants"]}
-                           | {w["gen"]["file"] for w in MANIFEST["words"].values() if "gen" in w})
+                           | {w["gen"]["file"] for w in MANIFEST["words"].values() if "gen" in w}
+                           | {w["commons"]["file"] for w in MANIFEST["words"].values() if "commons" in w})
         wait_true(page, """async (n) => {
           const c = await caches.open('cvg-audio');
           return (await c.keys()).length >= n;

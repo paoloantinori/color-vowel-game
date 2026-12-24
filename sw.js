@@ -59,6 +59,7 @@ self.addEventListener("message", (e) => {
           // (se cambi qui, cambia anche quella)
           ...(w.variants || []).map((v) => v.file),
           ...(w.gen ? [w.gen.file] : []), // riserve generate delle coppie (TASK-24)
+          ...(w.commons ? [w.commons.file] : []), // file Commons delle coppie (TASK-16)
         ]))]);
   const chain = files
     .then((list) => caches.open(AUDIO_CACHE).then((c) => c.keys().then((ks) => {

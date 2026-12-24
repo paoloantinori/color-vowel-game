@@ -22,12 +22,14 @@ test("TASK-13 una parola del manifest suona dal file", async () => {
   assert.equal(game.lastAudioSourceRef(), "sa", "we e' un campione Sounds American");
 });
 
-test("TASK-24 il badge distingue Sounds American da generato", async () => {
+test("TASK-16 il badge distingue le tre fonti: Sounds American, Commons, generata", async () => {
   const { game } = loadGame();
   await tick();
   game.speak("we"); // campione Sounds American
   assert.equal(game.lastAudioSourceRef(), "sa");
-  game.speak("week"); // campione generato (senza Sounds American)
+  game.speak("week"); // registrazione umana da Wikimedia Commons
+  assert.equal(game.lastAudioSourceRef(), "commons");
+  game.speak("pudding"); // voce generata con Ava (mancava su Commons)
   assert.equal(game.lastAudioSourceRef(), "gen");
 });
 

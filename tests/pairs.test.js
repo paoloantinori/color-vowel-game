@@ -20,12 +20,12 @@ async function pairsGame() {
   return g;
 }
 
-test("TASK-14 coppia con parola generata (beat Kokoro, bit Sounds American): entrambe da file", async () => {
+test("TASK-16 coppia con parola Commons (beat, bit Sounds American): entrambe da file", async () => {
   const { game, sandbox } = await pairsGame();
   game.selContrast = "i|ɪ";
   game.pQueue = [{ a: "beat", b: "bit", key: "i|ɪ", source: game.pairSource("beat", "bit") }];
   game.pIdx = 0;
-  assert.equal(game.pQueue[0].source, "gen", "beat/bit: entrambe dalla voce generata");
+  assert.equal(game.pQueue[0].source, "commons", "beat/bit: entrambe da Wikimedia Commons");
   game.renderPairsItem();
   await new Promise((r) => setTimeout(r, 60)); // la seconda parola dopo la fine della prima
   assert.equal(sandbox.__audioPlays.length, 2, `servono due file: ${sandbox.__audioPlays}`);

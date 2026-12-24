@@ -1,38 +1,25 @@
 #!/usr/bin/env python3
-"""Genera i campioni mancanti per il Color Vowel Game (TASK-14) con Kokoro.
+"""Assegna le fonti audio e genera i file Ava (edge-tts) mancanti (TASK-14, brief-16).
 
-Voce scelta da Paolo (provino in tools/.cache/ab/report-12.md): motore
-mlx-audio, modello Kokoro (mlx-community/Kokoro-82M-bf16, Apache-2.0),
-voce am_michael. Selezione del motore PER RICHIESTA (model: "mlx-audio"):
-il motore predefinito del server resta omnivoice.
+Regola delle fonti (decisione di Paolo dopo l'ascolto dell'incarico 15):
+1. Parola di allenamento senza Sounds American: Commons se esiste il file
+   En-us con licenza libera, altrimenti Ava.
+2. Coppia minima: le due parole SEMPRE dalla stessa fonte. Entrambe Sounds
+   American, altrimenti entrambe Commons se entrambe esistono, altrimenti
+   entrambe Ava. Una parola puo' avere piu' file (uno per fonte).
+3. Frasi colore: Ava.
 
-L'insieme da generare e' RICALCOLATO dal codice (index.html, non a mano):
-a) parole delle liste di allenamento senza campione Sounds American
-b) coppie minime: se anche una sola parola della coppia non ha il campione,
-   si generano ENTRAMBE (una prova dovra' avere la stessa voce per le due)
-c) parole di SCHWA_DRILL senza campione
-d) le dieci frasi colore di VOWELS, sempre generate
-
-Una richiesta alla volta, MAI in parallelo, timeout cliente 600 s. Nessuna
-chiave. I file di audio/sa/ NON si toccano e NON si usano come riferimento.
-
-Giudizio per file: durata 0.25-3 s, non silenzio, ritrascrizione con
-/v1/audio/transcriptions; OK se coincide col testo oppure e' omofono in
-cmudict (tests/fixtures/pron.json; /ɑ/ e /ɔ/ contano come uguali).
-Diverge: fino a 3 tentativi variando SOLO la forma del testo (senza punto,
-maiuscola, esclamativo, spazio prima del punto). Diverge ancora: si tiene il
-tentativo migliore (prima uno non grave) e l'esito resta nel registro.
-
-Riprendibile: i file con mp3 gia' presente in audio/gen/ si saltano; il
-manifest e il registro si aggiornano a OGNI file (niente piu' tutto a fine
-run). Registro persistente: tools/.cache/kokoro-gen-log.jsonl (gitignorato).
+Ava = edge-tts --voice en-US-AvaNeural, solo il testo, un file per parola
+in audio/gen/ (mono mp3, stesso loudnorm dei Commons: volumi coerenti).
+Manifest: ogni voce puo' portare file (predefinito: sa > commons > ava),
+commons {file + attribuzione} e gen {file + marcatura synthetic}. Il
+registro persistente tools/.cache/ava-gen-log.jsonl conserva testo,
+ritrascrizione e giudizio per ogni file generato.
 
 Uso:
-  python3 tools/gen-samples.py --dry-run          # tutto l'insieme, sola lettura
-  python3 tools/gen-samples.py --todo             # solo i mancanti, sola lettura
-  python3 tools/gen-samples.py --reconcile        # bootstrap senza server
-  python3 tools/gen-samples.py --transcribe-only  # riempe i giudizi pending
-  python3 tools/gen-samples.py                    # genera i mancanti
+  python3 tools/gen-samples.py --todo          # sola lettura: cosa manca
+  python3 tools/gen-samples.py --sources      # sola lettura: assegnazione
+  python3 tools/gen-samples.py                # genera i Ava mancanti + manifest
 """
 import json
 import os
@@ -40,44 +27,31 @@ import re
 import subprocess
 import sys
 import time
-import urllib.error
-import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INDEX = os.path.join(ROOT, "index.html")
 MANIFEST = os.path.join(ROOT, "audio", "manifest.json")
 PRON = os.path.join(ROOT, "tests", "fixtures", "pron.json")
 GEN_DIR = os.path.join(ROOT, "audio", "gen")
-REGISTRY = os.path.join(ROOT, "tools", ".cache", "kokoro-gen-log.jsonl")
-SPEECH = "http://127.0.0.1:3900/v1/audio/speech"
+COMMONS_DIR = os.path.join(ROOT, "audio", "commons")
+COMMONS_REG = os.path.join(ROOT, "tools", ".cache", "commons", "registro.json")
+REGISTRY = os.path.join(ROOT, "tools", ".cache", "ava-gen-log.jsonl")
 TRANS = "http://127.0.0.1:3900/v1/audio/transcriptions"
-# la voce adottata dal provino 12: selezione per richiesta, il motore
-# predefinito del server resta omnivoice
-ENGINE = "mlx-audio"
-MODEL = "mlx-community/Kokoro-82M-bf16"
-VOICE = "am_michael"
-DUR_MIN, DUR_MAX = 0.25, 3.0
+VOICE = "en-US-AvaNeural"
+ENGINE = "edge-tts"
+DUR_MIN, DUR_MAX = 0.25, 4.0
 
-# vocali accentate: AA e AO sono una categoria sola nel gioco (decision-2).
-# Quarta copia della fusione: le gemelle sono tools/check-pairs.js,
-# tests/pron.test.js e tools/fetch-sounds-american.py, ognuna con la propria
-# nota incrociata: se cambi qui, cambia anche le altre tre
-VOWEL_FUSIONS = {"AA": "AA", "AO": "AA"}
+VOWEL_FUSIONS = {"AA": "AA", "AO": "AA"}  # decision-2: /ɑ/ e /ɔ/ una categoria
 
 
 def extract():
     src = open(INDEX).read()
     manifest = json.load(open(MANIFEST))
-    # copertura Sounds American: le voci col file in audio/sa/. Il manifest
-    # contiene anche le voci sintetiche generate da questo script (che NON
-    # contano come copertura, altrimenti l'insieme si auto-ridurrebbe)
     sa = {w for w, e in manifest["words"].items()
           if str(e.get("file", "")).startswith("audio/sa/")}
 
-    # d) le dieci frasi colore di VOWELS, sempre generate
     phrases = sorted({c.lower() for c in re.findall(r'color:"([^"]+)"', src)})
 
-    # a) parole delle liste di allenamento senza campione
     wblock = src[src.index("const WORDS={"):src.index("// Parole con sillaba")]
     vowels = {}
     for key, val in re.findall(r'"([^"]+)":\[(.*?)\],?\n', wblock):
@@ -85,20 +59,41 @@ def extract():
             vowels[w] = key
     training = sorted(w for w in vowels if w not in sa)
 
-    # b) coppie minime: una sola mancante -> entrambe
     pblock = src[src.index("const PAIRS={"):src.index("const SRS_DAYS")]
-    pair_words = {}
+    pairs = []
     for key, groups in re.findall(r'"([^"]+)":\{[^}]*pairs:\[(.*?)\]\}', pblock):
         for a, b in re.findall(r'\["([^"]+)","([^"]+)"\]', groups):
-            if a not in sa or b not in sa:
-                pair_words[a] = key.split("|")[0]
-                pair_words[b] = key.split("|")[1]
+            pairs.append((key, a, b))
+    return manifest, sa, vowels, phrases, training, pairs
 
-    # c) SCHWA_DRILL senza campione
-    sblock = src[src.index("const SCHWA_DRILL=["):src.index("let schwaQueue")]
-    schwa = sorted({w for w in re.findall(r'\{w:"([^"]+)"', sblock) if w not in sa})
 
-    return manifest, sa, vowels, phrases, training, pair_words, schwa
+def assign(sa, training, pairs, manifest):
+    """La mappa delle fonti. Ritorna (words_ava, pair_source) dove:
+    - words_ava: testi che devono avere un file Ava (parole + frasi)
+    - pair_source: {(a,b): "sa"|"commons"|"ava"} per ogni coppia.
+    La copertura Commons viene dal registro E dal manifest stesso: su un
+    clone pulito (registro gitignorato assente) il manifest committato e'
+    l'unica fonte dell'attribuzione, senza di che la riscrittura la perderebbe."""
+    reg = json.load(open(COMMONS_REG)) if os.path.exists(COMMONS_REG) else {}
+    commons = {w.lower() for w in reg} | {
+        w for w, e in manifest["words"].items() if e.get("commons")}
+
+    words_ava = set()
+    pair_source = {}
+    for key, a, b in pairs:
+        ea, eb = a.lower(), b.lower()
+        if ea in sa and eb in sa:
+            pair_source[(a, b)] = "sa"
+        elif ea in commons and eb in commons:
+            pair_source[(a, b)] = "commons"
+        else:
+            pair_source[(a, b)] = "ava"
+            words_ava.add(a)
+            words_ava.add(b)
+    for w in training:
+        if w.lower() not in commons:
+            words_ava.add(w)
+    return words_ava, pair_source
 
 
 def norm(s):
@@ -113,8 +108,6 @@ def pron_of(w):
 
 
 def normalized_phones(phones):
-    """Sequenza cmudict completa senza stress, con la fusione AA/AO:
-    due parole sono omofone (per il gioco) se le sequenze coincidono."""
     out = []
     for p in phones:
         m = re.match(r"^([A-Z]+)[012]$", p)
@@ -124,12 +117,9 @@ def normalized_phones(phones):
 
 
 def same_pronunciation(a, b):
-    """Omofonia secondo cmudict (fixture pron.json del repo): sequenza
-    COMPLETA di phone (consonanti comprese), non solo la vocale accentata:
-    bat e bad condividono AE1 ma non sono omofoni."""
     pa, pb = pron_of(a), pron_of(b)
     if not pa or not pb:
-        return None  # non verificabile: il ritrascritto e' fuori dal fixture
+        return None
     for p1 in pa:
         for p2 in pb:
             if normalized_phones(p1) == normalized_phones(p2):
@@ -138,7 +128,6 @@ def same_pronunciation(a, b):
 
 
 def divergence_kind(expected_words, heard_words):
-    """None se coincide o omofono; altrimenti 'grave' o 'altro'."""
     if len(expected_words) != len(heard_words):
         return "altro (lunghezza diversa)"
     kinds = []
@@ -155,41 +144,15 @@ def divergence_kind(expected_words, heard_words):
     return "; ".join(kinds) if kinds else None
 
 
-def post_speech(text, timeout=600):
-    """Una richiesta alla volta. Il server e' condiviso: un timeout puo'
-    arrivare per carico di un altro agente, quindi UNA riprova con pausa;
-    due timeout di fila sono il segnale di fermata dell'incarico."""
-    body = json.dumps({
-        "model": ENGINE, "voice": VOICE, "language": "en",
-        "response_format": "wav", "input": text,
-    }).encode()
-    for attempt in range(2):
-        req = urllib.request.Request(SPEECH, data=body,
-                                     headers={"Content-Type": "application/json"}, method="POST")
-        t0 = time.monotonic()
-        try:
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                return r.read(), time.monotonic() - t0
-        except (TimeoutError, urllib.error.URLError) as e:
-            timed_out = isinstance(e, TimeoutError) or (isinstance(getattr(e, "reason", None), TimeoutError))
-            if not timed_out:
-                raise
-            if attempt == 1:
-                raise RuntimeError(
-                    f"due richieste di fila in timeout ({text!r}): server sotto carico, "
-                    "si ferma come da incarico; il run e' riprendibile") from e
-            print("  timeout di rete, riprovo tra 30 s", flush=True)
-            time.sleep(30)
-
-
-def post_transcribe(audio_path):
+def post_transcribe(path):
+    import urllib.request
     boundary = "----cvg-gen-samples"
-    name = os.path.basename(audio_path)
+    name = os.path.basename(path)
     mime = "audio/mpeg" if name.endswith(".mp3") else "audio/wav"
     parts = (
         f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{name}\"\r\n"
         f"Content-Type: {mime}\r\n\r\n".encode()
-        + open(audio_path, "rb").read()
+        + open(path, "rb").read()
         + f"\r\n--{boundary}\r\nContent-Disposition: form-data; name=\"model\"\r\n\r\nwhisper-1\r\n".encode()
         + f"--{boundary}\r\nContent-Disposition: form-data; name=\"language\"\r\n\r\nen\r\n".encode()
         + f"--{boundary}--\r\n".encode()
@@ -201,16 +164,17 @@ def post_transcribe(audio_path):
         return json.loads(r.read().decode()).get("text", "")
 
 
-def audio_ok(wav_path):
+def audio_ok(path):
+    """Durata e RMS leggendo l'mp3 con ffmpeg (edge-tts scrive mp3, non wav)."""
     import array
-    import wave
-    with wave.open(wav_path) as w:
-        rate, frames = w.getframerate(), w.getnframes()
-        raw = w.readframes(w.getnframes())
-    secs = frames / rate
+    d = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                        "-of", "csv=p=0", path], capture_output=True, text=True)
+    if not d.stdout.strip():
+        return False, None  # file assente o illeggibile: non e' audio valido
     if not (DUR_MIN <= secs <= DUR_MAX):
         return False, secs
-    # RMS a mano sui campioni int16 (audioop e' rimosso in Python 3.13)
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "s16le", "-ac", "1", "-"],
+                         capture_output=True).stdout
     samples = array.array("h")
     samples.frombytes(raw)
     rms = (sum(s * s for s in samples) // max(1, len(samples))) ** 0.5
@@ -218,61 +182,29 @@ def audio_ok(wav_path):
 
 
 def variants_of(text):
-    """Forme del testo per i retry: base, senza punto, maiuscola,
-    esclamativo, e spazio prima del punto (il rimedio documentato per la
-    fine troncata dalla dissolvenza, issue 245/116 del modello)."""
     bare = text.rstrip(".").strip()
     cap = bare[0].upper() + bare[1:] if bare else bare
     return [bare + ".", bare, cap, cap + "!", bare + " ."]
 
 
 def slugify(text):
-    # minuscolo: il gioco cerca le voci con String(text).toLowerCase(), la
-    # chiave del manifest e il nome del file devono seguirlo (PAIRS porta
-    # "Luke" con la maiuscola e il lookup lo farebbe morire in sintesi)
     return text.lower().replace(" ", "_")
 
 
-def generate_one(text, wav_path):
-    """Genera e verifica, con retry di forma. Ritorna (tentativi, audio):
-    audio e' la mappa variante -> byte, cosi' la scelta del migliore si fa
-    riscrivendo il wav localmente, senza una nuova richiesta al server."""
-    expected = norm(text)
-    attempts = []
-    audio = {}
-    for variant in variants_of(text):
-        data, secs_gen = post_speech(variant)
-        audio[variant] = data
-        open(wav_path, "wb").write(data)
-        ok_audio, secs = audio_ok(wav_path)
-        heard = post_transcribe(wav_path) if ok_audio else ""
-        kind = divergence_kind(expected, norm(heard)) if ok_audio else "audio fuori range o silenzio"
-        attempts.append({"variant": variant, "secs": round(secs, 2), "heard": heard.strip(),
-                         "kind": kind})
-        if kind is None:
-            break
-    return attempts, audio
-
-
-_REGISTRY_ROWS = None
-
-
 def load_registry():
-    global _REGISTRY_ROWS
-    if _REGISTRY_ROWS is None:
-        _REGISTRY_ROWS = {}
-        if os.path.exists(REGISTRY):
-            for line in open(REGISTRY):
-                line = line.strip()
-                if line:
-                    row = json.loads(line)
-                    _REGISTRY_ROWS[row["slug"]] = row
-    return _REGISTRY_ROWS
+    rows = {}
+    if os.path.exists(REGISTRY):
+        for line in open(REGISTRY):
+            line = line.strip()
+            if line:
+                row = json.loads(line)
+                rows[row["slug"]] = row
+    return rows
 
 
 def save_registry(slug, row):
     rows = load_registry()
-    rows[slug] = row  # anche in memoria: la guardia del loop resta fresca
+    rows[slug] = row
     os.makedirs(os.path.dirname(REGISTRY), exist_ok=True)
     tmp = REGISTRY + ".tmp"
     with open(tmp, "w") as f:
@@ -281,130 +213,151 @@ def save_registry(slug, row):
     os.replace(tmp, REGISTRY)
 
 
-def meta_for(item, slug):
-    return {"file": f"audio/gen/{slug}.mp3", "vowel": item["vowel"],
-            "synthetic": True, "engine": ENGINE, "model": MODEL,
-            "voice": VOICE, "page": None}
+def synth_to_mp3(variant, out_mp3):
+    """edge-tts + conversione mono con loudnorm: la pipeline UNA (come i
+    Commons: volumi coerenti)."""
+    raw = out_mp3 + ".raw.mp3"
+    r = subprocess.run(["uvx", "edge-tts", "--voice", VOICE, "--text", variant,
+                        "--write-media", raw], capture_output=True, text=True)
+    if r.returncode != 0:
+        if os.path.exists(raw):
+            os.remove(raw)
+        return r  # il chiamante salta la variante
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw,
+                    "-af", "loudnorm", "-ar", "24000", "-ac", "1", "-b:a", "64k", out_mp3],
+                   check=True)
+    os.remove(raw)
+    return r
 
 
-def update_manifest_word(manifest, item, slug):
-    meta = meta_for(item, slug)
-    # chiave minuscola: il gioco cerca con String(text).toLowerCase()
-    key = item["text"].lower()
-    if item["has_sa"]:
-        # il campo gen si AGGIUNGE all'entry Sounds American esistente: il
-        # file sa resta il predefinito (sostituire l'entry cancellerebbe il
-        # campione originale) e il generato vive a parte per le coppie di
-        # TASK-24
-        manifest["words"].setdefault(key, {})
-        manifest["words"][key]["gen"] = dict(meta)
-    else:
-        manifest["words"][key] = dict(meta, variants=[dict(meta)])
+def generate_ava(text, mp3_path):
+    """Genera con edge-tts, verifica durata/silenzio/ritrascrizione, con
+    retry di sola forma del testo. Ritorna (tentativi)."""
+    expected = norm(text)
+    attempts = []
+    for variant in variants_of(text):
+        r = synth_to_mp3(variant, mp3_path)
+        if r.returncode != 0:
+            attempts.append({"variant": variant, "secs": None, "heard": "",
+                             "kind": f"edge-tts fallito: {r.stderr.strip()[:80]}"})
+            continue
+        ok_audio, secs = audio_ok(mp3_path)
+        heard = post_transcribe(mp3_path) if ok_audio else ""
+        kind = divergence_kind(expected, norm(heard)) if ok_audio else "audio fuori range o silenzio"
+        attempts.append({"variant": variant, "secs": round(secs, 2) if secs else None,
+                         "heard": heard.strip(), "kind": kind})
+        if kind is None:
+            break
+        time.sleep(0.5)
+    return attempts
+
+
+def strip_stale_entries(manifest, sa):
+    """Toglie le voci vecchie (Kokoro/gen/commons) che l'assegnazione delle
+    fonti qui sotto riscrive da zero: le SA ripartono pulite."""
+    for w, e in list(manifest["words"].items()):
+        # le voci vecchie (tutte sintetiche o provenienti da run precedenti)
+        # si riscrivono da zero secondo le fonti assegnate
+        if e.get("synthetic") or "gen" in e or "commons" in e:
+            if w not in sa:
+                manifest["words"].pop(w)
+            else:
+                manifest["words"][w] = {"file": e["file"], "vowel": e.get("vowel"),
+                                        "page": e.get("page"),
+                                        "variants": e.get("variants", [{"file": e["file"]}])}
+
+
+def main():
+    show_sources = "--sources" in sys.argv
+    todo = "--todo" in sys.argv
+    manifest, sa, vowels, phrases, training, pairs = extract()
+    commons_reg = json.load(open(COMMONS_REG)) if os.path.exists(COMMONS_REG) else {}
+    words_ava, pair_source = assign(sa, training, pairs, manifest)
+    all_ava = sorted(words_ava) + phrases
+
+    from collections import Counter
+    conta_coppie = Counter(pair_source.values())
+    print(f"coppie: {dict(conta_coppie)}")
+    print(f"file Ava da generare: {len(words_ava)} parole + {len(phrases)} frasi")
+    if show_sources:
+        for (a, b), s in sorted(pair_source.items()):
+            print(f"  [{s:7s}] {a} / {b}")
+        return 0
+
+    os.makedirs(GEN_DIR, exist_ok=True)
+    mancanti = [t for t in all_ava if not os.path.exists(os.path.join(GEN_DIR, slugify(t) + ".mp3"))]
+    print(f"mp3 Ava mancanti: {len(mancanti)} su {len(all_ava)}")
+    if todo:
+        for t in mancanti:
+            print(f"  MANCA {t}")
+        return 0
+
+    reg = load_registry()
+    for i, text in enumerate(all_ava):
+        slug = slugify(text)
+        mp3 = os.path.join(GEN_DIR, slug + ".mp3")
+        if os.path.exists(mp3):
+            if slug not in reg:
+                save_registry(slug, {"slug": slug, "text": text, "attempts": [],
+                                     "judgement": None, "pending_verification": True})
+            continue
+        attempts = generate_ava(text, mp3)
+        best = next((a for a in attempts if a["kind"] is None), None)
+        if best is None:
+            best = next((a for a in attempts if a["kind"] and "grave" not in a["kind"]), attempts[0])
+            # il file resta dall'ultimo tentativo: rigenera col prescelto
+            # (la pipeline e' quella unica di synth_to_mp3)
+            synth_to_mp3(best["variant"], mp3)
+        save_registry(slug, {"slug": slug, "text": text, "attempts": attempts,
+                             "chosen": best["variant"], "judgement": best["kind"],
+                             "pending_verification": False,
+                             "done_at": time.strftime("%Y-%m-%dT%H:%M:%S")})
+        line = f"[{i+1}/{len(all_ava)}] {text!r}: testo={best['variant']!r}"
+        for a in attempts:
+            line += f" | {a['heard']!r} ({a['kind'] or 'OK'})"
+        print(line, flush=True)
+
+    # manifest: riassegna le fonti
+    strip_stale_entries(manifest, sa)
+    for text in sorted(set(training) | {w for p in pairs for w in (p[1], p[2])} | set(phrases)):
+        key = text.lower()
+        slug = slugify(text)
+        e = manifest["words"].setdefault(key, {})  # update_manifest puo' averla tolta
+        # campo commons (attribuzione)
+        c = commons_reg.get(text) or commons_reg.get(key)
+        if c:
+            e["commons"] = {"file": f"audio/commons/{slug}.mp3",
+                            "autore": c["autore"], "licenza": c["licenza"],
+                            "licenza_url": c["licenza_url"], "pagina": c["pagina"],
+                            "titolo": c["titolo"]}
+        # campo gen (Ava)
+        if os.path.exists(os.path.join(GEN_DIR, slug + ".mp3")) and (text in words_ava or text in phrases):
+            e["gen"] = {"file": f"audio/gen/{slug}.mp3", "synthetic": True,
+                        "engine": ENGINE, "voice": VOICE}
+        # predefinito: sa > commons > ava
+        if key not in sa:
+            if "commons" in e:
+                e["file"] = e["commons"]["file"]
+                e["variants"] = [{"file": e["commons"]["file"]}]
+                e.pop("synthetic", None)
+                e["vowel"] = e.get("vowel") or vowels.get(text)
+                e["page"] = e.get("page")
+            elif e.get("gen"):
+                e["file"] = e["gen"]["file"]
+                e["variants"] = [{"file": e["gen"]["file"]}]
+                e["synthetic"] = True
+                e["engine"] = ENGINE
+                e["voice"] = VOICE
+                e["vowel"] = e.get("vowel") or vowels.get(text)
+                e["page"] = None
+            # ne' commons ne' gen: la voce resta senza predefinito, la
+            # prossima esecuzione genera il file che manca
     tmp = MANIFEST + ".tmp"
     with open(tmp, "w") as f:
         json.dump(manifest, f, indent=1, ensure_ascii=False)
         f.write("\n")
     os.replace(tmp, MANIFEST)
-
-
-def main():
-    dry = "--dry-run" in sys.argv
-    todo = "--todo" in sys.argv
-    transcribe_only = "--transcribe-only" in sys.argv
-    recon = "--reconcile" in sys.argv  # solo bootstrap: nessuna richiesta al server
-    manifest, sa, vowels, phrases, training, pair_words, schwa = extract()
-
-    items = []
-    for w in training:
-        items.append({"text": w, "vowel": vowels[w], "has_sa": False, "why": "allenamento"})
-    for w, v in sorted(pair_words.items()):
-        item = {"text": w, "vowel": v, "has_sa": w in sa, "why": "coppia"}
-        if not any(i["text"] == w for i in items):
-            items.append(item)
-    for w in schwa:
-        items.append({"text": w, "vowel": None, "has_sa": False, "why": "schwa"})
-    for p in phrases:
-        items.append({"text": p, "vowel": None, "has_sa": False, "why": "frase"})
-
-    print(f"insieme: {len(items)} testi "
-          f"(allenamento {len(training)}, coppie {len(pair_words)}, schwa {len(schwa)}, frasi {len(phrases)})")
-    missing = [i for i in items if not os.path.exists(os.path.join(GEN_DIR, slugify(i["text"]) + ".mp3"))]
-    missing_texts = {i["text"] for i in missing}
-    print(f"mp3 mancanti: {len(missing)} su {len(items)}")
-    if dry or todo:
-        shown = missing if todo else items
-        for i in shown:
-            stato = "MANCA" if i["text"] in missing_texts else "ok"
-            print(f"  [{i['why']:11s}] {i['text']}  sa={i['has_sa']}  {stato}")
-        return 0
-
-    os.makedirs(GEN_DIR, exist_ok=True)
-    reg = load_registry()
-    t_start = time.monotonic()
-
-    for i, item in enumerate(items):
-        text, slug = item["text"], slugify(item["text"])
-        key = text.lower()
-        gen_rel = f"audio/gen/{slug}.mp3"
-        mp3 = os.path.join(GEN_DIR, slug + ".mp3")
-        if os.path.exists(mp3):
-            # reconcile senza server: voce nel manifest e riga di registro
-            if manifest["words"].get(key, {}).get("file") != gen_rel \
-                    and manifest["words"].get(key, {}).get("gen", {}).get("file") != gen_rel:
-                update_manifest_word(manifest, item, slug)
-                print(f"[{i+1}/{len(items)}] {text}: mp3 presente, voce manifest riconciliata", flush=True)
-            if slug not in reg:
-                save_registry(slug, {"slug": slug, "text": text,
-                                     "why": item["why"], "has_sa": item["has_sa"],
-                                     "attempts": [], "chosen": None,
-                                     "judgement": None, "pending_verification": True})
-                print(f"[{i+1}/{len(items)}] {text}: registro avviato, giudizio pending", flush=True)
-            continue
-        if transcribe_only or recon:
-            continue
-        wav = os.path.join(GEN_DIR, slug + ".wav")
-        attempts, audio = generate_one(text, wav)
-        best = next((a for a in attempts if a["kind"] is None), None)
-        if best is None:
-            # tengo il tentativo migliore: prima di tutto un tentativo che non
-            # sia "grave" (vocale accentata diversa), altrimenti il primo;
-            # i byte sono gia' in memoria, nessuna nuova richiesta al server
-            best = next((a for a in attempts
-                         if a["kind"] and "grave" not in a["kind"]), attempts[0])
-        used = best["variant"]
-        open(wav, "wb").write(audio[used])
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav,
-                        "-ac", "1", "-ar", "24000", "-b:a", "64k", mp3], check=True)
-        os.remove(wav)
-        update_manifest_word(manifest, item, slug)
-        save_registry(slug, {"slug": slug, "text": text,
-                             "why": item["why"], "has_sa": item["has_sa"],
-                             "attempts": attempts, "chosen": best["variant"],
-                             "judgement": best["kind"], "pending_verification": False,
-                             "done_at": time.strftime("%Y-%m-%dT%H:%M:%S")})
-        line = f"[{i+1}/{len(items)}] {text!r}: testo={used!r}"
-        for a in attempts:
-            line += f" | {a['heard']!r} ({a['kind'] or 'OK'}, {a['secs']}s)"
-        print(line, flush=True)
-
-    if transcribe_only:
-        # solo lettura: ritrascrive i file con giudizio pending (server attivo)
-        for i, item in enumerate(items):
-            slug = slugify(item["text"])
-            row = reg.get(slug)
-            mp3 = os.path.join(GEN_DIR, slug + ".mp3")
-            if not row or not row.get("pending_verification") or not os.path.exists(mp3):
-                continue
-            heard = post_transcribe(mp3)
-            kind = divergence_kind(norm(item["text"]), norm(heard))
-            save_registry(slug, dict(row, attempts=[
-                {"variant": "(file esistente)", "heard": heard.strip(), "kind": kind,
-                 "secs": None}], chosen=None, judgement=kind,
-                pending_verification=False, done_at=time.strftime("%Y-%m-%dT%H:%M:%S")))
-            print(f"[{slug}] ritrascritto: {heard.strip()!r} -> {kind or 'OK'}", flush=True)
-        return 0
-
-    print(f"\nfine: {time.monotonic() - t_start:.0f}s totali")
+    print("manifest aggiornato")
     return 0
 
 

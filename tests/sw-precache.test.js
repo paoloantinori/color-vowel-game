@@ -7,15 +7,17 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { abs, makeSw, makeFetch, fileRes, manifestRoutes } = require("./sw-realm.js");
 
-const FILES = { a: "audio/sa/a.mp3", b: "audio/sa/b.mp3", c: "audio/sa/c.mp3", g: "audio/gen/g.mp3" };
+const FILES = { a: "audio/sa/a.mp3", b: "audio/sa/b.mp3", c: "audio/sa/c.mp3",
+                 g: "audio/gen/g.mp3", k: "audio/commons/k.mp3" };
 const MANIFEST = () => ({
   words: {
     wa: { variants: [{ file: FILES.a }] },
     wb: { variants: [{ file: FILES.b }] },
     wc: { variants: [{ file: FILES.c }] },
-    // TASK-24: le parole col campione Sounds American portano anche la
-    // riserva generata per le coppie: il precarico scarica pure quella
-    wg: { variants: [{ file: FILES.a }], gen: { file: FILES.g } },
+    // TASK-24/16: le parole col campione Sounds American portano anche la
+    // riserva generata e il file Commons per le coppie: il precarico
+    // scarica entrambi
+    wg: { variants: [{ file: FILES.a }], gen: { file: FILES.g }, commons: { file: FILES.k } },
   },
 });
 
@@ -29,6 +31,7 @@ test("A: il messaggio della pagina precarica i file ok del manifest, non i 404",
   assert.ok(cached.includes(abs(FILES.a)), `a deve essere in cache: ${cached}`);
   assert.ok(cached.includes(abs(FILES.c)), `c deve essere in cache: ${cached}`);
   assert.ok(cached.includes(abs(FILES.g)), `la riserva gen delle coppie va in cache (TASK-24): ${cached}`);
+  assert.ok(cached.includes(abs(FILES.k)), `il file Commons delle coppie va in cache (TASK-16): ${cached}`);
   assert.ok(!cached.includes(abs(FILES.b)), `un 404 non deve restare servito per sempre: ${cached}`);
 });
 

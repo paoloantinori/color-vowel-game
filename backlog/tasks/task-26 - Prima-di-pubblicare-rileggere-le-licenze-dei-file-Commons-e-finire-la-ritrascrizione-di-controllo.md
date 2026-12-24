@@ -6,6 +6,9 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-24T21:09:09Z'
+updated_date: '2026-12-24T21:09:33Z'
+field_updated_at:
+  content: '2026-12-24T21:09:33.083Z'
 labels:
   - audio
   - licenza
@@ -33,3 +36,9 @@ I 92 file in audio/commons portano autore e licenza presi dai metadati dell'API 
 <!-- DOD:BEGIN -->
 - [ ] #1 /code-review high sulla diff finale
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+24/12, coordinatore: rilette le pagine dei cinque file di pubblico dominio (fish, fit, hit, juice, rag): tutte portano la dichiarazione PD-self del caricatore, coerente con la tabella. fish e' di Dvortygirl, hit di Muke; juice e' registrato da Dmcdevit, che la pagina identifica con l'utente Dominic. Restano da rileggere gli 87 file CC BY-SA 3.0.
+<!-- SECTION:NOTES:END -->

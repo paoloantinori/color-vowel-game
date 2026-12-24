@@ -37,7 +37,16 @@ test("TASK-12 manifest: file citati esistenti, non vuoti, mp3 validi", { skip: !
 test("TASK-12 ogni parola del manifest ha un default coerente con le varianti", { skip: !fs.existsSync(AUDIO) && "audio/ assente" }, () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(AUDIO, "manifest.json"), "utf8"));
   for (const [w, e] of Object.entries(manifest.words)) {
-    assert.ok(e.file && e.vowel && e.page, `${w}: campo mancante (${JSON.stringify(e).slice(0, 80)})`);
+    // TASK-16: le tre fonti hanno contratti diversi. Sintetiche (Ava):
+    // file, engine, voice. Commons: file, vowel, e l'attribuzione nel campo
+    // commons. Sounds American: il contratto originale (file, vowel, page).
+    if (e.synthetic) {
+      assert.ok(e.file && e.engine && e.voice, `${w}: marcatura sintetica incompleta (${JSON.stringify(e).slice(0, 80)})`);
+    } else if (e.commons) {
+      assert.ok(e.file && e.commons.autore && e.commons.licenza, `${w}: attribuzione commons incompleta (${JSON.stringify(e).slice(0, 80)})`);
+    } else {
+      assert.ok(e.file && e.vowel && e.page, `${w}: campo mancante (${JSON.stringify(e).slice(0, 80)})`);
+    }
     assert.ok(e.variants.some((v) => v.file === e.file), `${w}: il default non e' tra le varianti`);
     assert.ok(fs.existsSync(path.join(__dirname, "..", e.file)), `${w}: file default assente`);
   }

@@ -3,12 +3,13 @@ id: TASK-23
 title: >-
   Scheda dei 10 suoni: l'audio pronuncia la frase colore intera (GREEN TEA), non
   solo la parola-àncora
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-23T07:57:22Z'
-updated_date: '2026-12-23T08:26:52Z'
+updated_date: '2026-12-23T22:36:47Z'
 field_updated_at:
-  content: '2026-12-23T08:26:52.588Z'
+  content: '2026-12-23T22:36:47.445Z'
+  status: '2026-12-23T22:36:47.445Z'
 labels:
   - bug
 dependencies:
@@ -18,6 +19,10 @@ ordinal: 23000
 workflow_history:
   - at: '2026-12-23T07:57:22Z'
     status: To Do
+  - at: '2026-12-23T22:36:47Z'
+    from: To Do
+    status: In Progress
+    checked: {ac: [3]}
 ---
 
 ## Description
@@ -30,10 +35,16 @@ Segnalato da Paolo il 23/12 sul sito pubblicato. Nella scheda di un suono il pul
 <!-- AC:BEGIN -->
 - [ ] #1 Toccando l'audio della scheda si sente la frase colore completa nell'ordine colore, parola chiave, per tutti e dieci i suoni
 - [ ] #2 Il badge registrato/sintesi riflette la sorgente reale della frase
-- [ ] #3 Prova automatica che verifica il testo passato a speak per le dieci schede
+- [x] #3 Prova automatica che verifica il testo passato a speak per le dieci schede
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [ ] #1 /code-review high sulla diff finale
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+23/12: commit 66048b5 su feat/omnivoice, le tre chiamate usano v.color; prova browser sulle dieci schede verde. AC1 e AC2 attendono conferma di Paolo nell'app.
+<!-- SECTION:NOTES:END -->

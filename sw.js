@@ -20,7 +20,7 @@ const SHELL = ["./", "./index.html", MANIFEST_URL];
 // serviti per sempre dal ramo cache-first dell'audio o dalla riserva shell.
 // Una put fallita (quota, realistica per i 3.7 MB di audio su iOS) non deve
 // diventare una rejection non gestita: il campione suona lo stesso, resta
-// non cachato e offline quella parola cadra' nella sintesi di riserva
+// non cachato e offline quella parola mostra l'avviso senza suono (TASK-24)
 function cacheIfOk(name, key, res) {
   if (!res.ok) return Promise.resolve();
   const cp = res.clone();
@@ -54,7 +54,13 @@ self.addEventListener("message", (e) => {
     ? Promise.resolve([...new Set(d.files)])
     : fetch(MANIFEST_URL)
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error("manifest non ok"))))
-        .then((m) => [...new Set(Object.values(m.words).flatMap((w) => w.variants.map((v) => v.file)))]);
+        .then((m) => [...new Set(Object.values(m.words).flatMap((w) => [
+          // la STESSA espansione vive nel postMessage di index.html
+          // (se cambi qui, cambia anche quella)
+          ...(w.variants || []).map((v) => v.file),
+          ...(w.gen ? [w.gen.file] : []), // riserve generate delle coppie (TASK-24)
+          ...(w.commons ? [w.commons.file] : []), // file Commons delle coppie (TASK-16)
+        ]))]);
   const chain = files
     .then((list) => caches.open(AUDIO_CACHE).then((c) => c.keys().then((ks) => {
       // con la cache piena 334 lookup uno alla volta sono lavoro sprecato:

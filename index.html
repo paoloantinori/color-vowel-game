@@ -93,9 +93,7 @@ a{color:var(--accent)}
   <h1>Color Vowel Trainer</h1>
   <div class="week-chip" id="weekChip"></div>
 </header>
-<div id="voiceWarn" style="display:none;font-size:.72rem;color:var(--wrong);text-align:center;padding:.2rem 1rem">
-  Nessuna voce inglese su questo dispositivo: le parole fuori dai campioni registrati non suonano. Aggiungi una voce inglese dalle impostazioni di sistema.
-</div>
+<div id="audioAlert" style="display:none;font-size:.72rem;color:var(--wrong);text-align:center;padding:.2rem 1rem"></div>
 <main>
 
   <!-- HOME -->
@@ -205,6 +203,7 @@ a{color:var(--accent)}
 <footer>
   Word lists: <a href="https://soundsamerican.net" target="_blank">Sounds American</a> (riviste e verificate con cmudict) ·
   Color Vowel Chart (Karen Taylor) ·
+  <a href="audio/LICENSE.md" target="_blank">Crediti audio</a> ·
   v1.0: ripetizione dilazionata · intercalamento · percezione prima della produzione · obiettivo intelligibilità
 </footer>
 
@@ -448,9 +447,9 @@ function renderWeekChip(){
 const $=id=>document.getElementById(id);
 
 // ================= SPEECH E CAMPIONI REGISTRATI =================
-// Manifest dei campioni di Sounds American: caricato all'avvio con fetch.
-// Se manca (file://, cartella assente, offline prima installazione) l'app
-// funziona lo stesso con la sola sintesi vocale.
+// Manifest dei campioni (Sounds American + generati): caricato all'avvio
+// con fetch. Se manca (file://, cartella assente, offline prima installazione)
+// i testi senza file suonano a vuoto e l'utente vede l'avviso: TASK-24.
 let AUDIO_MANIFEST=null;
 const manifestReady=fetch("audio/manifest.json").then(r=>r.ok?r.json():null)
   .then(m=>{if(m&&m.words)AUDIO_MANIFEST=m.words;})
@@ -458,63 +457,79 @@ const manifestReady=fetch("audio/manifest.json").then(r=>r.ok?r.json():null)
 // un solo elemento Audio, riusato: su iPhone la prima riproduzione serve a
 // sbloccarlo da un tocco, e crearne uno per parola lo risblocca ogni volta
 let audioEl=null;
-// cosa e' suonato l'ultima volta, per l'indicatore registrato/sintetico
+// cosa e' suonato l'ultima volta, per l'indicatore della sorgente
 let lastAudioSource="";
-const SRC_BADGE={rec:" ● registrato",syn:" ○ sintesi"};
+const SRC_BADGE={sa:" ● Sounds American",commons:" ● voce umana, Wikimedia Commons",gen:" ● voce generata"};
+// le due sorgenti del gioco, definite UNA volta sola: il file Sounds
+// American e' il file principale in audio/sa/; il generato e' il campo
+// gen quando il predefinito e' il campione Sounds American, altrimenti il
+// file principale stesso (che gia' vive in audio/gen/)
+const SA_DIR="audio/sa/",COMMONS_DIR="audio/commons/",GEN_DIR="audio/gen/";
+// le tre fonti in ordine di preferenza per le coppie (una prova, una voce)
+const SOURCES=["sa","commons","gen"];
+const fileSource=f=>typeof f==="string"&&f.startsWith(SA_DIR)?"sa":(typeof f==="string"&&f.startsWith(COMMONS_DIR)?"commons":"gen");
+// il file di una voce per una data fonte: sa = file principale, commons e
+// gen = campi dedicati (con fallback al file principale se e' gia' quello)
+const fileOf=(e,source)=>!e?null:(source==="sa"?(isSaFile(e.file)?e.file:null)
+  :source==="commons"?(e.commons?e.commons.file:(String(e.file||"").startsWith(COMMONS_DIR)?e.file:null))
+  :(e.gen?e.gen.file:(String(e.file||"").startsWith(GEN_DIR)?e.file:null)));
+const isSaFile=f=>typeof f==="string"&&f.startsWith(SA_DIR);
 
-// la riserva in sintesi sceglie una voce buona, MAI una "novelty" di macOS:
-// confini di parola, perche' i nomi reali sono esatti ("Ava", "Organ", "Fred")
-const GOOD_VOICES=/\b(samantha|ava|allison|susan|serena|zoe|kate)\b|google us english|microsoft (aria|jenny|guy|zira|david)/i;
-const NOVELTY_VOICES=/\b(albert|bad news|good news|bells|boing|bubbles|cellos|deranged|hysterical|jester|junior|organ|trinoids|whisper|zarvox|bahh|bonk|duck|fred|grandma|grandpa|princess|kathy|agnes|victoria|bruce|bottle|eddy|flo|reed|ralph|sandy|shelley|wobble|giant|rocko|superstar|zuzz)\b/i;
-let voice=null;
-function ensureVoice(avvisa){
-  const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
-  // prima le en-US: e' pronuncia americana; le buone inglesi solo come riserva
-  const us=vs.filter(v=>/^en[-_]us/i.test(v.lang));
-  const pool=us.length?us:vs;
-  const good=pool.find(v=>GOOD_VOICES.test(v.name));
-  voice=good||pool.find(v=>!NOVELTY_VOICES.test(v.name))||null;
-  // l'avviso rosso solo quando l'elenco voci e' davvero arrivato: all'avvio
-  // getVoices() e' ancora vuoto e il banner lampeggerebbe a ogni caricamento
-  const warn=$("voiceWarn");
-  if(warn&&avvisa)warn.style.display=vs.length?"none":"";
+// TASK-24: ogni audio viene da un file del manifest, la sintesi del browser
+// non esiste piu'. Un file mancante o che non si carica si VEDE: nessun
+// suono sostitutivo, nessun errore muto (la promise si risolve subito, le
+// catene delle sessioni proseguono senza audio)
+let audioAlertTimer=null;
+function audioUnavailable(text,msg){
+  const el=$("audioAlert");
+  if(!el)return;
+  el.textContent=msg||("Audio non disponibile per \""+text+"\": apri l'app online una volta per scaricare le voci.");
+  el.style.display="";
+  if(audioAlertTimer)clearTimeout(audioAlertTimer);
+  audioAlertTimer=setTimeout(()=>{el.style.display="none";},4000);// non tracciato: l'avviso deve sparire anche dopo stopAll
 }
-speechSynthesis.onvoiceschanged=()=>ensureVoice(true);
-ensureVoice(false);
-setTimeout(()=>ensureVoice(true),2000);// browser che non sparano mai l'evento
+function audioAlertHide(){
+  const el=$("audioAlert");
+  if(el)el.style.display="none";
+}
 
-// speak(text) -> Promise che si risolve a fine audio: chi chiama non sa (e non
-// deve sapere) se la voce arriva da un file registrato o dalla sintesi.
+// speak(text) -> Promise che si risolve a fine audio. source (secondo
+// parametro, per le prove di coppie) suona il file di QUELLA fonte
+// ("sa" | "commons" | "gen", default: il file principale): una prova, una voce.
 // CONTRATTO: una pronuncia cancellata (stopAll, o una pronuncia piu' recente)
 // NON risolve la sua promise: le catene .then() muoiono li'. Nessun chiamante
 // deve restare appeso ad await dopo uno stop: chi riparte, richiama speak.
 let audioEpoch=0;
-function speak(text,rate,forceSynth){
+function speak(text,source){
+  // alla prima apertura il manifest puo' essere ancora in scarico: senza
+  // questa attesa ogni testo sembrerebbe mancante (avviso falso)
+  if(!AUDIO_MANIFEST&&typeof manifestReady!=="undefined")
+    return manifestReady.then(()=>speakInner(text,source));
+  return speakInner(text,source);
+}
+function speakInner(text,source){
   audioEpoch++;// ogni nuova pronuncia invalida le catene precedenti: un riascolto
                // rapido non deve far incrociare due sequenze
   const epoch=audioEpoch;
   return new Promise(res=>{
     const done=()=>{if(epoch===audioEpoch)res();};
-    const entry=!forceSynth&&AUDIO_MANIFEST&&AUDIO_MANIFEST[String(text).toLowerCase()];
-    if(entry&&typeof Audio!=="undefined"){
-      lastAudioSource="rec";
-      try{speechSynthesis.cancel();}catch(e){}// spegni l'altro motore
+    const entry=AUDIO_MANIFEST&&AUDIO_MANIFEST[String(text).toLowerCase()];
+    const file=entry&&(source?fileOf(entry,source):entry.file);
+    if(file&&typeof Audio!=="undefined"){
+      lastAudioSource=fileSource(file);
       if(!audioEl)audioEl=new Audio();
-      // file non raggiungibile (mai cacheato, offline): la riserva in
-      // sintesi e' la continuazione della STESSA pronuncia: la promise
-      // originale si risolve solo quando la sintesi di riserva ha finito
-      audioEl.onerror=()=>{lastAudioSource="syn";updateSrcBadge();speak(text,rate,true).then(res);};
-      audioEl.onended=done;
-      audioEl.src=entry.file;
-      audioEl.play().catch(()=>{lastAudioSource="";updateSrcBadge();done();});// autoplay negato: niente suono, niente bugia nel badge
+      // la guardia d'epoca: una pronuncia soppiantata (nuovo src sullo stesso
+      // elemento) rigetta la sua play con AbortError e NON e' un errore vero
+      const unavailable=(msg)=>{if(epoch!==audioEpoch)return;lastAudioSource="";updateSrcBadge();audioUnavailable(text,msg);done();};
+      audioEl.onerror=()=>unavailable();
+      audioEl.onended=()=>{if(epoch===audioEpoch){audioAlertHide();done();}};
+      audioEl.src=file;
+      audioEl.play()
+        .catch(()=>unavailable("Audio bloccato per \""+text+"\": tocca di nuovo, il browser a volte blocca il primo suono."));// autoplay negato: consiglio giusto
     }else{
-      lastAudioSource="syn";
-      if(!voice)ensureVoice();
-      if(audioEl){try{audioEl.pause();audioEl.currentTime=0;}catch(e){}}// spegni l'altro motore
-      const u=new SpeechSynthesisUtterance(text);
-      u.lang="en-US";u.rate=rate||0.85;if(voice)u.voice=voice;
-      u.onend=done;u.onerror=done;
-      speechSynthesis.cancel();speechSynthesis.speak(u);
+      lastAudioSource="";
+      audioUnavailable(text);
+      done();
     }
     updateSrcBadge();
   });
@@ -535,7 +550,6 @@ function later(fn,ms){
 function stopAll(){
   audioEpoch++;// le catene di pronuncia pendenti muoiono qui
   pendingTimers.forEach(clearTimeout);pendingTimers=[];
-  try{speechSynthesis.cancel();}catch(e){}
   if(audioEl){try{audioEl.pause();audioEl.currentTime=0;}catch(e){}}
 }
 
@@ -863,7 +877,7 @@ function showCueModal(ipa,then){
   $("modalBox").innerHTML=`
     <h3 style="color:${v.sw===BLACK_SW?"#ddd":v.sw}">${v.color} <span style="font-family:monospace;font-weight:400">${ipa}</span></h3>
     <div class="cue">${v.cue}</div>
-    <div class="anchor" onclick="speak('${v.anchor}')">🔊 ${v.anchor}</div>
+    <div class="anchor" onclick="speak('${v.color}')">🔊 ${v.color}</div>
     <div class="locked">prima prova a imitarla, poi rispondi alle domande</div>
     <div class="btnrow"><button class="btn primary" onclick="closeModal()">Ho capito</button></div>`;
   $("modalBg").classList.add("open");
@@ -875,14 +889,23 @@ function closeModal(){
 
 // ================= PAIRS =================
 let pQueue=[],pIdx=0,pSess=null,selContrast=null;
-// la fonte di una prova: registrata SOLO se entrambe le parole della coppia
-// hanno un campione, altrimenti sintesi per tutte e due. Una voce diversa su
-// una parola sola rivelerebbe la risposta.
-function pairHasSamples(a,b){
-  return !!(AUDIO_MANIFEST&&AUDIO_MANIFEST[String(a).toLowerCase()]&&AUDIO_MANIFEST[String(b).toLowerCase()]);
+// TASK-24: le due parole di una coppia suonano dalla STESSA fonte, mai
+// miste: entrambe Sounds American (file principale) oppure entrambe
+// generate (campo gen, che l'incarico 13 mette anche nelle parole col
+// campione Sounds American). Una voce diversa su una parola sola
+// rivelerebbe la risposta.
+function pairSource(a,b){
+  const ea=AUDIO_MANIFEST&&AUDIO_MANIFEST[String(a).toLowerCase()];
+  const eb=AUDIO_MANIFEST&&AUDIO_MANIFEST[String(b).toLowerCase()];
+  if(!ea||!eb)return null;
+  // le due parole di una coppia dalla STESSA fonte (brief-16): prima sa,
+  // poi commons, poi generata
+  for(const src of SOURCES)
+    if(fileOf(ea,src)&&fileOf(eb,src))return src;
+  return null;
 }
-function speakPairWord(w,item,rate){
-  return speak(w,rate,!item||!item.recorded);
+function speakPairWord(w,item){
+  return speak(w,!!item&&item.source);
 }
 function openPairs(){
   selContrast=selContrast&&PAIRS[selContrast]?selContrast:null;
@@ -914,7 +937,7 @@ function startPairs(){
   $("pairsNext").style.display="none";// niente Avanti durante l'esposizione
   const conf=PAIRS[selContrast];
   pQueue=shuffle(conf.pairs.slice()).slice(0,PAIRS_TRIALS)
-    .map(p=>({a:p[0],b:p[1],key:selContrast,recorded:pairHasSamples(p[0],p[1])}));
+    .map(p=>({a:p[0],b:p[1],key:selContrast,source:pairSource(p[0],p[1])}));
   pIdx=0;pSess={att:0,ok:0};
   showView("v-pairs");
   // exposure: hear both words labeled before testing (ladder: exposure -> discrimination)
@@ -975,9 +998,16 @@ function renderPairsItem(){
     // lo stesso identico audio si risolve per uguaglianza acustica, non di categoria
     if(it.same){
       const base=Math.random()<0.5?it.a:it.b;
-      // stessa fonte anche qui: se la coppia va in sintesi, qualsiasi parola
-      // va bene (forzata); se va da file, la seconda parola deve avere il campione
-      const pool=WORDS[vOf(base)].filter(w=>w!==base&&(it.recorded?!!AUDIO_MANIFEST[w.toLowerCase()]:true));
+      // stessa fonte anche qui: la seconda parola deve avere un file della
+      // STESSA sorgente della coppia (sa o gen, con gli helper di speak),
+      // altrimenti la prova rivela la risposta col cambio di voce
+      const sameFile=w=>{
+        const e=AUDIO_MANIFEST[w.toLowerCase()];
+        // source null (coppia senza sorgente comune: non esiste coi dati
+        // attuali): vale il file predefinito della voce
+        return !!(e&&(it.source?fileOf(e,it.source):e.file));
+      };
+      const pool=WORDS[vOf(base)].filter(w=>w!==base&&sameFile(w));
       it.w1=base;
       it.w2=pool.length?pool[Math.floor(Math.random()*pool.length)]:it.a;
       if(!pool.length)it.w2=it.a===base?it.b:it.a;// riserva: l'altra parola della coppia
@@ -1053,13 +1083,13 @@ function showSoundModal(ipa){
   $("modalBox").innerHTML=`
     <h3 style="color:${v.sw===BLACK_SW?"#ddd":v.sw}">${v.color} <span style="font-family:monospace;font-weight:400">${ipa}</span></h3>
     <div class="cue">${v.cue}</div>
-    <div class="anchor" onclick="speak('${v.anchor}')">🔊 ${v.anchor}</div>
+    <div class="anchor" onclick="speak('${v.color}')">🔊 ${v.color}</div>
     ${unlocked?`
       <div class="label">Registra e confronta — obiettivo: essere chiaro, non "nativo"</div>
       <div class="rec-row">
         <button class="btn" id="recBtn" onclick="toggleRec()">🎙 Registra</button>
         <button class="btn" id="playRecBtn" onclick="playRec()" disabled>Ascolta te</button>
-        <button class="btn" onclick="speak('${v.anchor}')">Ascolta modello</button>
+        <button class="btn" onclick="speak('${v.color}')">Ascolta modello</button>
       </div>
       <div class="locked">Modello → registra → confronta. Chiaro? Prosegui in allenamento. No? Rivedi la scheda e riprova.</div>`
     :`<div class="locked">🎙 si sblocca al ≥80% di riconoscimento su questo suono (prima la percezione, poi la produzione).</div>`}
@@ -1097,7 +1127,7 @@ initSettings();renderChips();renderLadder();renderWeekChip();
 // service worker per l'offline (decision-1): solo su https/http, mai da file://
 // APP_REV cambia quando cambia index.html: cambia l'URL di registrazione, il
 // worker si aggiorna e la cache vecchia viene buttata (vedi sw.js)
-const APP_REV="1";
+const APP_REV="3";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   navigator.serviceWorker.register("sw.js?v="+APP_REV).catch(()=>{});
   // il precarico dei campioni si ordina a OGNI caricamento: il browser puo'
@@ -1107,7 +1137,13 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   // la sua seconda copia da 121 KB
   Promise.all([navigator.serviceWorker.ready,manifestReady]).then(([reg])=>{
     if(!reg.active)return;
-    const files=AUDIO_MANIFEST&&Object.values(AUDIO_MANIFEST).flatMap(w=>w.variants.map(v=>v.file));
+    // proiezione manifest->file: la STESSA espansione vive nel fallback di
+    // sw.js (se cambi qui, cambia anche quella)
+    const files=AUDIO_MANIFEST&&Object.values(AUDIO_MANIFEST).flatMap(w=>[
+      ...(w.variants||[]).map(v=>v.file),
+      ...(w.gen?[w.gen.file]:[]),// TASK-24: anche le riserve generate delle coppie
+      ...(w.commons?[w.commons.file]:[]),// TASK-16: e i file Commons delle coppie
+    ]);
     reg.active.postMessage({type:"cvg-precache",files:files||null});
   }).catch(()=>{});
 }

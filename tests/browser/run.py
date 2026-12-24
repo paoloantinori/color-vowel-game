@@ -291,55 +291,65 @@ def run_all(p, base):
         ctx.close()
     check("TASK-22 schwa: modalita', file registrato, feedback", schwa_drill)
 
-    # --- PARTE A: dentro una prova di coppie una sola fonte audio ---
+    # --- PARTE A / TASK-14: ogni parola di coppia ha un file (sa o generato) ---
     def pairs_single_source():
         ctx = browser.new_context()
         page = ctx.new_page()
         page.add_init_script(FAKE_SPEECH + PLAY_SPY + "Math.random = () => 0.9;")
         responses = []
-        page.on("response", lambda r: responses.append((r.url, r.status)) if "/audio/sa/" in r.url else None)
+        page.on("response", lambda r: responses.append((r.url, r.status)) if "/audio/" in r.url else None)
         page.goto(base)
         page.click("text=Coppie minime")
-        page.click("#contrastChips .chip >> nth=0")  # i|ɪ: beat senza campione, bit con
+        page.click("#contrastChips .chip >> nth=0")  # i|ɪ: beat e bit, coppia Commons
         page.click("#pairsStart")
-        page.wait_for_timeout(1200)  # l'esposizione suona entrambe in catena
+        page.wait_for_timeout(1500)  # l'esposizione suona entrambe in catena
         plays = page.evaluate("window.__plays")
         synth = page.evaluate("window.__speakLog.length")
-        assert plays == [] and synth >= 1, f"coppia mista: servono solo sintesi, ho file {plays} e synth {synth}"
-        assert all(s != 200 for _, s in responses) or responses == [], f"richieste audio in una coppia mista: {responses}"
+        assert len(plays) == 2 and synth == 0, \
+            f"entrambe dal file, niente sintesi: ho {plays} e synth {synth}"
+        # TASK-16: stessa sorgente per la coppia: entrambe da Commons
+        # (bit ha anche il campione Sounds American, ma la prova usa Commons)
+        assert all(p["src"].startswith("audio/commons/") for p in plays), f"entrambe da Commons: {plays}"
+        assert any(s in (200, 206) for _, s in responses), f"i file devono arrivare davvero: {responses}"
         ctx.close()
-    check("PARTE A coppia mista: esposizione tutta in sintesi, zero file", pairs_single_source)
+    check("PARTE A/TASK-16 coppia Commons: entrambe dal file, zero sintesi", pairs_single_source)
 
-    # --- TASK-13: parola nel manifest suona dal file, fuori manifest sintesi ---
-    def recorded_vs_synth():
+    # --- TASK-23: la scheda suona la FRASE COLORE intera, dal file generato ---
+    def sound_card_phrase():
         ctx = browser.new_context()
         page = ctx.new_page()
         page.add_init_script(FAKE_SPEECH + PLAY_SPY + seed_state_script(seeded_state()))
         responses = []
-        page.on("response", lambda r: responses.append((r.url, r.status)) if "/audio/sa/" in r.url else None)
+        page.on("response", lambda r: responses.append((r.url, r.status)) if "/audio/" in r.url else None)
         page.goto(base)
         page.click("text=I 10 suoni")
-        # GRAY DAY: l'ancora "day" ha un campione registrato nel manifest
+        # GRAY DAY: prima parlava solo l'ancora "day", ora la frase intera
         page.click(".scard:has-text('GRAY DAY')")
         page.click("text=Ascolta modello")
-        page.wait_for_timeout(400)
+        page.wait_for_timeout(500)
         plays = page.evaluate("window.__plays")
-        assert plays and any(p["src"].startswith("audio/sa/") for p in plays), f"day deve suonare dal file: {plays}"
-        assert page.evaluate("window.__speakLog.length") == 0, "la sintesi non doveva partire per day"
-        # il file deve davvero arrivare: un src sbagliato (404) qui lo becca
-        assert any(s in (200, 206) for _, s in responses), f"nessun file servito da /audio/sa/ (200 o 206): {responses}"
+        assert plays and any(p["src"].endswith("audio/gen/gray_day.mp3") for p in plays), \
+            f"deve suonare la frase colore generata: {plays}"
+        assert page.evaluate("window.__speakLog.length") == 0, "la sintesi non esiste piu' (TASK-24)"
+        badge = page.evaluate("document.querySelector('#modalBox .srcBadge')?.textContent || ''")
+        assert "generata" in badge, f"il badge deve dire voce generata: '{badge}'"
+        assert any(s in (200, 206) for _, s in responses), f"il file deve davvero arrivare: {responses}"
         page.click("text=Chiudi")
-        # ROSE BOAT: l'ancora "boat" NON ha un campione: riserva in sintesi
-        page.click(".scard:has-text('ROSE BOAT')")
-        page.click("text=Ascolta modello")
-        page.wait_for_timeout(300)
-        plays_dopo = page.evaluate("window.__plays.length")
-        assert plays_dopo == len(plays), f"boat non ha file: {page.evaluate('window.__plays')}"
-        assert page.evaluate("window.__speakLog.length") == 1, "boat doveva andare in sintesi"
+        # AC3: tutte e DIECI le schede suonano la propria frase colore
+        for frase in ["GREEN TEA", "SILVER PIN", "GRAY DAY", "RED PEPPER", "BLACK CAT",
+                      "CUP of MUSTARD", "OLIVE SOCK", "BLUE MOON", "WOODEN HOOK", "ROSE BOAT"]:
+            slug = frase.lower().replace(" ", "_")
+            page.click(f".scard:has-text('{frase}')")
+            page.click("text=Ascolta modello")
+            page.wait_for_timeout(400)
+            plays = page.evaluate("window.__plays")
+            assert any(p["src"].endswith(f"audio/gen/{slug}.mp3") for p in plays), \
+                f"{frase} deve suonare la propria frase: {plays[-1] if plays else 'nessun play'}"
+            page.click("text=Chiudi")
         ctx.close()
-    check("TASK-13 day dal file registrato, boat dalla sintesi", recorded_vs_synth)
+    check("TASK-23 la scheda suona la frase colore intera dal file generato", sound_card_phrase)
 
-    # --- TASK-13: senza audio/ l'app vive di sola sintesi, senza errori ---
+    # --- TASK-24: senza audio/ niente sintesi, l'avviso si vede, zero errori ---
     def no_audio_dir():
         import shutil
         tmp = pathlib.Path(tempfile.mkdtemp()) / "solo"
@@ -360,14 +370,18 @@ def run_all(p, base):
             page.click("text=I 10 suoni")
             page.click(".scard:has-text('GRAY DAY')")
             page.click("text=Ascolta modello")
-            page.wait_for_timeout(300)
-            assert page.evaluate("window.__speakLog.length") == 1, "senza manifest serve la sintesi"
-            assert page.evaluate("window.__plays.length") == 0
+            page.wait_for_timeout(400)
+            assert page.evaluate("window.__speakLog.length") == 0, "la sintesi del browser non esiste piu'"
+            assert page.evaluate("window.__plays.length") == 0, "nessun file da suonare senza manifest"
+            alert = page.evaluate("document.getElementById('audioAlert')?.textContent || ''")
+            assert "gray day" in alert.lower(), f"l'avviso deve nominare la frase: '{alert}'"
+            assert page.evaluate("getComputedStyle(document.getElementById('audioAlert')).display") != "none", \
+                "l'avviso e' visibile"
             assert not errors, f"errori di pagina con audio/ assente: {errors}"
             ctx.close()
         finally:
             srv.terminate(); srv.wait()
-    check("TASK-13 audio/ irraggiungibile: sola sintesi, zero errori", no_audio_dir)
+    check("TASK-24 senza audio/: avviso visibile, nessun suono, zero errori", no_audio_dir)
 
     # --- TASK-15: offline: seconda apertura con rete spenta, parola registrata ---
     def offline_second_open():
@@ -391,7 +405,7 @@ def run_all(p, base):
         page.wait_for_timeout(600)
         plays = page.evaluate("window.__plays")
         # dopo il reload l'array si azzera: quest'unica riproduzione E' quella offline
-        assert len(plays) >= 1 and plays[0]["src"].startswith("audio/sa/"), f"offline la parola registrata deve suonare: {plays}"
+        assert len(plays) >= 1 and plays[0]["src"].startswith("audio/"), f"offline il campione deve suonare: {plays}"
         ctx.close()
     check("TASK-15 offline: app e campione suonano senza rete", offline_second_open)
 
@@ -438,8 +452,10 @@ def run_all(p, base):
         page.goto(base)
         page.wait_for_function("() => !!navigator.serviceWorker.controller", timeout=10000)
         # il precarico e' completo quando la cache audio ha TUTTI i file
-        # unici del manifest (si interroga caches dalla pagina)
-        files_needed = len({v["file"] for w in MANIFEST["words"].values() for v in w["variants"]})
+        # unici del manifest, variants piu' le riserve gen (TASK-24)
+        files_needed = len({v["file"] for w in MANIFEST["words"].values() for v in w["variants"]}
+                           | {w["gen"]["file"] for w in MANIFEST["words"].values() if "gen" in w}
+                           | {w["commons"]["file"] for w in MANIFEST["words"].values() if "commons" in w})
         wait_true(page, """async (n) => {
           const c = await caches.open('cvg-audio');
           return (await c.keys()).length >= n;
@@ -454,11 +470,11 @@ def run_all(p, base):
         page.click("text=Ascolta modello")
         page.wait_for_timeout(600)
         plays = page.evaluate("window.__plays")
-        assert len(plays) == 1 and plays[0]["src"].startswith("audio/sa/"), \
-            f"la parola mai ascoltata deve suonare dal file: {plays}"
+        assert len(plays) == 1 and plays[0]["src"].startswith("audio/"), \
+            f"la frase mai ascoltata deve suonare dal file: {plays}"
         assert page.evaluate("window.__speakLog.length") == 0, "la sintesi non doveva partire"
         badge = page.evaluate("document.querySelector('#modalBox .srcBadge')?.textContent || ''")
-        assert "registrato" in badge, f"il badge deve dire registrato: '{badge}'"
+        assert "generata" in badge, f"il badge deve dire voce generata: '{badge}'"
         ctx.close()
     check("TASK-15 offline dopo precarico: parola mai ascoltata suona dal file", offline_never_played)
 

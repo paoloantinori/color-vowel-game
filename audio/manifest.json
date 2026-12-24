@@ -312,7 +312,21 @@
      "vowel": "æ",
      "page": "https://soundsamerican.net/article/vowel_sound_ae_as_in_cat"
     }
-   ]
+   ],
+   "commons": {
+    "file": "audio/commons/back.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-back.ogg",
+    "titolo": "File:En-us-back.ogg"
+   },
+   "gen": {
+    "file": "audio/gen/back.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   }
   },
   "bad": {
    "file": "audio/sa/19ee94bebf8471bf0c568088acae1f8a.mp3",
@@ -324,7 +338,15 @@
      "vowel": "æ",
      "page": "https://soundsamerican.net/article/vowel_sound_ae_as_in_cat"
     }
-   ]
+   ],
+   "commons": {
+    "file": "audio/commons/bad.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-bad.ogg",
+    "titolo": "File:En-us-bad.ogg"
+   }
   },
   "be": {
    "file": "audio/sa/471901c6a7ccc3fd9c31b4eeb09ac5da.mp3",
@@ -420,7 +442,15 @@
      "vowel": "ɪ",
      "page": "https://soundsamerican.net/article/vowel_sound_lax_i_as_in_it"
     }
-   ]
+   ],
+   "commons": {
+    "file": "audio/commons/bit.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-bit.ogg",
+    "titolo": "File:En-us-bit.ogg"
+   }
   },
   "blue": {
    "file": "audio/sa/823c3f666911a38db896b56682faf748.mp3",
@@ -468,7 +498,15 @@
      "vowel": "ɑ",
      "page": "https://soundsamerican.net/article/vowel_sound_o_as_in_on"
     }
-   ]
+   ],
+   "commons": {
+    "file": "audio/commons/boss.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-boss.ogg",
+    "titolo": "File:En-us-boss.ogg"
+   }
   },
   "both": {
    "file": "audio/sa/8bc9ae821e9c0ce2a209179be4415e6c.mp3",
@@ -768,7 +806,13 @@
      "vowel": "ɑ",
      "page": "https://soundsamerican.net/article/vowel_sound_a_as_in_got"
     }
-   ]
+   ],
+   "gen": {
+    "file": "audio/gen/cop.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   }
   },
   "could": {
    "file": "audio/sa/8a7c5fb048cf1d08434d7186ad8332b1.mp3",
@@ -780,7 +824,21 @@
      "vowel": "ʊ",
      "page": "https://soundsamerican.net/article/vowel_sound_lax_u_as_in_put"
     }
-   ]
+   ],
+   "commons": {
+    "file": "audio/commons/could.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-could.ogg",
+    "titolo": "File:En-us-could.ogg"
+   },
+   "gen": {
+    "file": "audio/gen/could.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   }
   },
   "crazy": {
    "file": "audio/sa/e3baf099e839749bff7c48910fb2e2cc.mp3",
@@ -816,7 +874,15 @@
      "vowel": "ʌ",
      "page": "https://soundsamerican.net/article/vowel_sound_uh_as_in_us"
     }
-   ]
+   ],
+   "commons": {
+    "file": "audio/commons/cut.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-cut.ogg",
+    "titolo": "File:En-us-cut.ogg"
+   }
   },
   "dad": {
    "file": "audio/sa/ddec24103505049ac4ea2fe8ab586203.mp3",
@@ -948,7 +1014,13 @@
      "vowel": "ʌ",
      "page": "https://soundsamerican.net/article/vowel_sound_uh_as_in_us"
     }
-   ]
+   ],
+   "gen": {
+    "file": "audio/gen/done.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   }
   },
   "drop": {
    "file": "audio/sa/5718aa1cb932b8c92a2859b071496e46.mp3",
@@ -1272,7 +1344,21 @@
      "vowel": "ʌ",
      "page": "https://soundsamerican.net/article/vowel_sound_uh_as_in_us"
     }
-   ]
+   ],
+   "commons": {
+    "file": "audio/commons/fun.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-fun.ogg",
+    "titolo": "File:En-us-fun.ogg"
+   },
+   "gen": {
+    "file": "audio/gen/fun.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   }
   },
   "game": {
    "file": "audio/sa/5f5fc73016599aeb2da719fb5b3b14e1.mp3",
@@ -1644,7 +1730,15 @@
      "vowel": "ɑ",
      "page": "https://soundsamerican.net/article/vowel_sound_a_as_in_got"
     }
-   ]
+   ],
+   "commons": {
+    "file": "audio/commons/hot.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-hot.ogg",
+    "titolo": "File:En-us-hot.ogg"
+   }
   },
   "husband": {
    "file": "audio/sa/e7c54328c179fce6a396c8dbfd0b53b9.mp3",
@@ -1740,7 +1834,15 @@
      "vowel": "ɪ",
      "page": "https://soundsamerican.net/article/vowel_sound_lax_i_as_in_it"
     }
-   ]
+   ],
+   "commons": {
+    "file": "audio/commons/it.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-it.ogg",
+    "titolo": "File:En-us-it.ogg"
+   }
   },
   "job": {
    "file": "audio/sa/9aa2b42dd81333988f1f2a24c0c294f9.mp3",
@@ -1968,7 +2070,15 @@
      "vowel": "ɑ",
      "page": "https://soundsamerican.net/article/vowel_sound_a_as_in_got"
     }
-   ]
+   ],
+   "commons": {
+    "file": "audio/commons/lock.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-lock.ogg",
+    "titolo": "File:En-us-lock.ogg"
+   }
   },
   "long": {
    "file": "audio/sa/a990a763d1c2057c9086903db65c2f38.mp3",
@@ -1992,7 +2102,13 @@
      "vowel": "ʊ",
      "page": "https://soundsamerican.net/article/vowel_sound_lax_u_as_in_put"
     }
-   ]
+   ],
+   "gen": {
+    "file": "audio/gen/look.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   }
   },
   "lose": {
    "file": "audio/sa/73af12caacb43433f633b79cfadf5a82.mp3",
@@ -2184,7 +2300,15 @@
      "vowel": "ɑ",
      "page": "https://soundsamerican.net/article/vowel_sound_a_as_in_got"
     }
-   ]
+   ],
+   "commons": {
+    "file": "audio/commons/mom.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-mom.ogg",
+    "titolo": "File:En-us-mom.ogg"
+   }
   },
   "moment": {
    "file": "audio/sa/9725977f1aa51ba08e94aec8ac759705.mp3",
@@ -2292,7 +2416,15 @@
      "vowel": "ʌ",
      "page": "https://soundsamerican.net/article/vowel_sound_uh_as_in_us"
     }
-   ]
+   ],
+   "commons": {
+    "file": "audio/commons/much.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-much.ogg",
+    "titolo": "File:En-us-much.ogg"
+   }
   },
   "must": {
    "file": "audio/sa/206f833cd026fda3483a057053dccaec.mp3",
@@ -2736,7 +2868,21 @@
      "vowel": "ʊ",
      "page": "https://soundsamerican.net/article/vowel_sound_lax_u_as_in_put"
     }
-   ]
+   ],
+   "commons": {
+    "file": "audio/commons/pull.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-pull.ogg",
+    "titolo": "File:En-us-pull.ogg"
+   },
+   "gen": {
+    "file": "audio/gen/pull.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   }
   },
   "push": {
    "file": "audio/sa/4ee53075c1cf173150f496640d9986c7.mp3",
@@ -2856,7 +3002,15 @@
      "vowel": "ɛ",
      "page": "https://soundsamerican.net/article/vowel_sound_e_as_in_bed"
     }
-   ]
+   ],
+   "commons": {
+    "file": "audio/commons/said.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-said.ogg",
+    "titolo": "File:En-us-said.ogg"
+   }
   },
   "same": {
    "file": "audio/sa/c4fbd8947b81975afd18d5c306b1d79f.mp3",
@@ -3036,7 +3190,15 @@
      "vowel": "ɪ",
      "page": "https://soundsamerican.net/article/vowel_sound_lax_i_as_in_it"
     }
-   ]
+   ],
+   "commons": {
+    "file": "audio/commons/sit.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-sit.ogg",
+    "titolo": "File:En-us-sit.ogg"
+   }
   },
   "small": {
    "file": "audio/sa/2f7bc5e681cd1accb254f13372befaca.mp3",
@@ -3924,7 +4086,13 @@
      "vowel": "ʊ",
      "page": "https://soundsamerican.net/article/vowel_sound_lax_u_as_in_put"
     }
-   ]
+   ],
+   "gen": {
+    "file": "audio/gen/wood.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   }
   },
   "worry": {
    "file": "audio/sa/e8b200a5d668ca06f86fd0651a8da9dd.mp3",
@@ -4009,6 +4177,1903 @@
      "page": "https://soundsamerican.net/article/vowel_sound_e_as_in_bed"
     }
    ]
+  },
+  "luke": {
+   "gen": {
+    "file": "audio/gen/luke.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/gen/luke.mp3",
+   "variants": [
+    {
+     "file": "audio/gen/luke.mp3"
+    }
+   ],
+   "synthetic": true,
+   "engine": "edge-tts",
+   "voice": "en-US-AvaNeural",
+   "vowel": null,
+   "page": null
+  },
+  "apple": {
+   "commons": {
+    "file": "audio/commons/apple.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-apple.ogg",
+    "titolo": "File:En-us-apple.ogg"
+   },
+   "file": "audio/commons/apple.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/apple.mp3"
+    }
+   ],
+   "vowel": "æ",
+   "page": null
+  },
+  "bag": {
+   "commons": {
+    "file": "audio/commons/bag.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-bag.ogg",
+    "titolo": "File:En-us-bag.ogg"
+   },
+   "file": "audio/commons/bag.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/bag.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "banana": {
+   "commons": {
+    "file": "audio/commons/banana.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-banana.ogg",
+    "titolo": "File:En-us-banana.ogg"
+   },
+   "file": "audio/commons/banana.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/banana.mp3"
+    }
+   ],
+   "vowel": "æ",
+   "page": null
+  },
+  "bat": {
+   "commons": {
+    "file": "audio/commons/bat.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-bat.ogg",
+    "titolo": "File:En-us-bat.ogg"
+   },
+   "file": "audio/commons/bat.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/bat.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "beat": {
+   "commons": {
+    "file": "audio/commons/beat.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-beat.ogg",
+    "titolo": "File:En-us-beat.ogg"
+   },
+   "file": "audio/commons/beat.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/beat.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "bed": {
+   "commons": {
+    "file": "audio/commons/bed.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-bed.ogg",
+    "titolo": "File:En-us-bed.ogg"
+   },
+   "file": "audio/commons/bed.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/bed.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "beg": {
+   "commons": {
+    "file": "audio/commons/beg.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-beg.ogg",
+    "titolo": "File:En-us-beg.ogg"
+   },
+   "file": "audio/commons/beg.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/beg.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "bet": {
+   "commons": {
+    "file": "audio/commons/bet.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-bet.ogg",
+    "titolo": "File:En-us-bet.ogg"
+   },
+   "file": "audio/commons/bet.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/bet.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "black cat": {
+   "gen": {
+    "file": "audio/gen/black_cat.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/gen/black_cat.mp3",
+   "variants": [
+    {
+     "file": "audio/gen/black_cat.mp3"
+    }
+   ],
+   "synthetic": true,
+   "engine": "edge-tts",
+   "voice": "en-US-AvaNeural",
+   "vowel": null,
+   "page": null
+  },
+  "blue moon": {
+   "gen": {
+    "file": "audio/gen/blue_moon.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/gen/blue_moon.mp3",
+   "variants": [
+    {
+     "file": "audio/gen/blue_moon.mp3"
+    }
+   ],
+   "synthetic": true,
+   "engine": "edge-tts",
+   "voice": "en-US-AvaNeural",
+   "vowel": null,
+   "page": null
+  },
+  "buck": {
+   "gen": {
+    "file": "audio/gen/buck.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/gen/buck.mp3",
+   "variants": [
+    {
+     "file": "audio/gen/buck.mp3"
+    }
+   ],
+   "synthetic": true,
+   "engine": "edge-tts",
+   "voice": "en-US-AvaNeural",
+   "vowel": null,
+   "page": null
+  },
+  "bud": {
+   "commons": {
+    "file": "audio/commons/bud.mp3",
+    "autore": "Neskaya",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-bud.ogg",
+    "titolo": "File:En-us-bud.ogg"
+   },
+   "file": "audio/commons/bud.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/bud.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "bus": {
+   "commons": {
+    "file": "audio/commons/bus.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-bus.ogg",
+    "titolo": "File:En-us-bus.ogg"
+   },
+   "file": "audio/commons/bus.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/bus.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "but": {
+   "commons": {
+    "file": "audio/commons/but.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-but.ogg",
+    "titolo": "File:En-us-but.ogg"
+   },
+   "file": "audio/commons/but.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/but.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "cap": {
+   "commons": {
+    "file": "audio/commons/cap.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-cap.ogg",
+    "titolo": "File:En-us-cap.ogg"
+   },
+   "file": "audio/commons/cap.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/cap.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "cat": {
+   "commons": {
+    "file": "audio/commons/cat.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-cat.ogg",
+    "titolo": "File:En-us-cat.ogg"
+   },
+   "file": "audio/commons/cat.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/cat.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "cheek": {
+   "commons": {
+    "file": "audio/commons/cheek.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-cheek.ogg",
+    "titolo": "File:En-us-cheek.ogg"
+   },
+   "file": "audio/commons/cheek.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/cheek.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "chick": {
+   "commons": {
+    "file": "audio/commons/chick.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-chick.ogg",
+    "titolo": "File:En-us-chick.ogg"
+   },
+   "file": "audio/commons/chick.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/chick.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "coat": {
+   "commons": {
+    "file": "audio/commons/coat.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-coat.ogg",
+    "titolo": "File:En-us-coat.ogg"
+   },
+   "file": "audio/commons/coat.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/coat.mp3"
+    }
+   ],
+   "vowel": "oʊ",
+   "page": null
+  },
+  "cold": {
+   "commons": {
+    "file": "audio/commons/cold.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-cold.ogg",
+    "titolo": "File:En-us-cold.ogg"
+   },
+   "file": "audio/commons/cold.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/cold.mp3"
+    }
+   ],
+   "vowel": "oʊ",
+   "page": null
+  },
+  "cooed": {
+   "gen": {
+    "file": "audio/gen/cooed.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/gen/cooed.mp3",
+   "variants": [
+    {
+     "file": "audio/gen/cooed.mp3"
+    }
+   ],
+   "synthetic": true,
+   "engine": "edge-tts",
+   "voice": "en-US-AvaNeural",
+   "vowel": null,
+   "page": null
+  },
+  "cot": {
+   "commons": {
+    "file": "audio/commons/cot.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-cot.ogg",
+    "titolo": "File:En-us-cot.ogg"
+   },
+   "file": "audio/commons/cot.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/cot.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "cup": {
+   "commons": {
+    "file": "audio/commons/cup.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-cup.ogg",
+    "titolo": "File:En-us-cup.ogg"
+   },
+   "gen": {
+    "file": "audio/gen/cup.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/commons/cup.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/cup.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "cup of mustard": {
+   "gen": {
+    "file": "audio/gen/cup_of_mustard.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/gen/cup_of_mustard.mp3",
+   "variants": [
+    {
+     "file": "audio/gen/cup_of_mustard.mp3"
+    }
+   ],
+   "synthetic": true,
+   "engine": "edge-tts",
+   "voice": "en-US-AvaNeural",
+   "vowel": null,
+   "page": null
+  },
+  "deep": {
+   "commons": {
+    "file": "audio/commons/deep.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-deep.ogg",
+    "titolo": "File:En-us-deep.ogg"
+   },
+   "gen": {
+    "file": "audio/gen/deep.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/commons/deep.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/deep.mp3"
+    }
+   ],
+   "vowel": "i",
+   "page": null
+  },
+  "dip": {
+   "gen": {
+    "file": "audio/gen/dip.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/gen/dip.mp3",
+   "variants": [
+    {
+     "file": "audio/gen/dip.mp3"
+    }
+   ],
+   "synthetic": true,
+   "engine": "edge-tts",
+   "voice": "en-US-AvaNeural",
+   "vowel": null,
+   "page": null
+  },
+  "dock": {
+   "commons": {
+    "file": "audio/commons/dock.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-dock.ogg",
+    "titolo": "File:En-us-dock.ogg"
+   },
+   "file": "audio/commons/dock.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/dock.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "don": {
+   "commons": {
+    "file": "audio/commons/don.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-don.ogg",
+    "titolo": "File:En-us-don.ogg"
+   },
+   "gen": {
+    "file": "audio/gen/don.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/commons/don.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/don.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "dream": {
+   "commons": {
+    "file": "audio/commons/dream.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-dream.ogg",
+    "titolo": "File:En-us-dream.ogg"
+   },
+   "file": "audio/commons/dream.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/dream.mp3"
+    }
+   ],
+   "vowel": "i",
+   "page": null
+  },
+  "duck": {
+   "commons": {
+    "file": "audio/commons/duck.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-duck.ogg",
+    "titolo": "File:En-us-duck.ogg"
+   },
+   "file": "audio/commons/duck.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/duck.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "easy": {
+   "commons": {
+    "file": "audio/commons/easy.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-easy.ogg",
+    "titolo": "File:En-us-easy.ogg"
+   },
+   "file": "audio/commons/easy.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/easy.mp3"
+    }
+   ],
+   "vowel": "i",
+   "page": null
+  },
+  "eat": {
+   "commons": {
+    "file": "audio/commons/eat.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-eat.ogg",
+    "titolo": "File:En-us-eat.ogg"
+   },
+   "file": "audio/commons/eat.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/eat.mp3"
+    }
+   ],
+   "vowel": "i",
+   "page": null
+  },
+  "fan": {
+   "gen": {
+    "file": "audio/gen/fan.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/gen/fan.mp3",
+   "variants": [
+    {
+     "file": "audio/gen/fan.mp3"
+    }
+   ],
+   "synthetic": true,
+   "engine": "edge-tts",
+   "voice": "en-US-AvaNeural",
+   "vowel": null,
+   "page": null
+  },
+  "feet": {
+   "commons": {
+    "file": "audio/commons/feet.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-feet.ogg",
+    "titolo": "File:En-us-feet.ogg"
+   },
+   "file": "audio/commons/feet.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/feet.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "fish": {
+   "commons": {
+    "file": "audio/commons/fish.mp3",
+    "autore": "Dvortygirl (autore non machine-readable: caricatore del file)",
+    "licenza": "Public domain",
+    "licenza_url": "",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-fish.ogg",
+    "titolo": "File:En-us-fish.ogg"
+   },
+   "file": "audio/commons/fish.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/fish.mp3"
+    }
+   ],
+   "vowel": "ɪ",
+   "page": null
+  },
+  "fit": {
+   "commons": {
+    "file": "audio/commons/fit.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "Public domain",
+    "licenza_url": "",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-fit.ogg",
+    "titolo": "File:En-us-fit.ogg"
+   },
+   "file": "audio/commons/fit.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/fit.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "fruit": {
+   "commons": {
+    "file": "audio/commons/fruit.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-fruit.ogg",
+    "titolo": "File:En-us-fruit.ogg"
+   },
+   "file": "audio/commons/fruit.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/fruit.mp3"
+    }
+   ],
+   "vowel": "u",
+   "page": null
+  },
+  "gray day": {
+   "gen": {
+    "file": "audio/gen/gray_day.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/gen/gray_day.mp3",
+   "variants": [
+    {
+     "file": "audio/gen/gray_day.mp3"
+    }
+   ],
+   "synthetic": true,
+   "engine": "edge-tts",
+   "voice": "en-US-AvaNeural",
+   "vowel": null,
+   "page": null
+  },
+  "green": {
+   "commons": {
+    "file": "audio/commons/green.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-green.ogg",
+    "titolo": "File:En-us-green.ogg"
+   },
+   "file": "audio/commons/green.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/green.mp3"
+    }
+   ],
+   "vowel": "i",
+   "page": null
+  },
+  "green tea": {
+   "gen": {
+    "file": "audio/gen/green_tea.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/gen/green_tea.mp3",
+   "variants": [
+    {
+     "file": "audio/gen/green_tea.mp3"
+    }
+   ],
+   "synthetic": true,
+   "engine": "edge-tts",
+   "voice": "en-US-AvaNeural",
+   "vowel": null,
+   "page": null
+  },
+  "ham": {
+   "commons": {
+    "file": "audio/commons/ham.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-ham.ogg",
+    "titolo": "File:En-us-ham.ogg"
+   },
+   "file": "audio/commons/ham.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/ham.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "hat": {
+   "commons": {
+    "file": "audio/commons/hat.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-hat.ogg",
+    "titolo": "File:En-us-hat.ogg"
+   },
+   "file": "audio/commons/hat.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/hat.mp3"
+    }
+   ],
+   "vowel": "æ",
+   "page": null
+  },
+  "heat": {
+   "commons": {
+    "file": "audio/commons/heat.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-heat.ogg",
+    "titolo": "File:En-us-heat.ogg"
+   },
+   "file": "audio/commons/heat.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/heat.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "hit": {
+   "commons": {
+    "file": "audio/commons/hit.mp3",
+    "autore": "Muke (autore non machine-readable: caricatore del file)",
+    "licenza": "Public domain",
+    "licenza_url": "",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-hit.ogg",
+    "titolo": "File:En-us-hit.ogg"
+   },
+   "file": "audio/commons/hit.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/hit.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "hum": {
+   "commons": {
+    "file": "audio/commons/hum.mp3",
+    "autore": "Neskaya",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-hum.ogg",
+    "titolo": "File:En-us-hum.ogg"
+   },
+   "file": "audio/commons/hum.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/hum.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "hut": {
+   "commons": {
+    "file": "audio/commons/hut.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-hut.ogg",
+    "titolo": "File:En-us-hut.ogg"
+   },
+   "file": "audio/commons/hut.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/hut.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "juice": {
+   "commons": {
+    "file": "audio/commons/juice.mp3",
+    "autore": "No machine-readable author provided. Dominic assumed (based on copyright claims).",
+    "licenza": "Public domain",
+    "licenza_url": "",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-juice.ogg",
+    "titolo": "File:En-us-juice.ogg"
+   },
+   "file": "audio/commons/juice.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/juice.mp3"
+    }
+   ],
+   "vowel": "u",
+   "page": null
+  },
+  "luck": {
+   "commons": {
+    "file": "audio/commons/luck.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-luck.ogg",
+    "titolo": "File:En-us-luck.ogg"
+   },
+   "file": "audio/commons/luck.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/luck.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "mad": {
+   "commons": {
+    "file": "audio/commons/mad.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-mad.ogg",
+    "titolo": "File:En-us-mad.ogg"
+   },
+   "file": "audio/commons/mad.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/mad.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "map": {
+   "commons": {
+    "file": "audio/commons/map.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-map.ogg",
+    "titolo": "File:En-us-map.ogg"
+   },
+   "file": "audio/commons/map.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/map.mp3"
+    }
+   ],
+   "vowel": "æ",
+   "page": null
+  },
+  "mat": {
+   "commons": {
+    "file": "audio/commons/mat.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-mat.ogg",
+    "titolo": "File:En-us-mat.ogg"
+   },
+   "file": "audio/commons/mat.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/mat.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "match": {
+   "commons": {
+    "file": "audio/commons/match.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-match.ogg",
+    "titolo": "File:En-us-match.ogg"
+   },
+   "file": "audio/commons/match.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/match.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "met": {
+   "commons": {
+    "file": "audio/commons/met.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-met.ogg",
+    "titolo": "File:En-us-met.ogg"
+   },
+   "file": "audio/commons/met.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/met.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "milk": {
+   "commons": {
+    "file": "audio/commons/milk.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-milk.ogg",
+    "titolo": "File:En-us-milk.ogg"
+   },
+   "file": "audio/commons/milk.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/milk.mp3"
+    }
+   ],
+   "vowel": "ɪ",
+   "page": null
+  },
+  "mud": {
+   "commons": {
+    "file": "audio/commons/mud.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-mud.ogg",
+    "titolo": "File:En-us-mud.ogg"
+   },
+   "file": "audio/commons/mud.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/mud.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "mum": {
+   "commons": {
+    "file": "audio/commons/mum.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-mum.ogg",
+    "titolo": "File:En-us-mum.ogg"
+   },
+   "file": "audio/commons/mum.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/mum.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "nook": {
+   "gen": {
+    "file": "audio/gen/nook.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/gen/nook.mp3",
+   "variants": [
+    {
+     "file": "audio/gen/nook.mp3"
+    }
+   ],
+   "synthetic": true,
+   "engine": "edge-tts",
+   "voice": "en-US-AvaNeural",
+   "vowel": null,
+   "page": null
+  },
+  "nuke": {
+   "gen": {
+    "file": "audio/gen/nuke.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/gen/nuke.mp3",
+   "variants": [
+    {
+     "file": "audio/gen/nuke.mp3"
+    }
+   ],
+   "synthetic": true,
+   "engine": "edge-tts",
+   "voice": "en-US-AvaNeural",
+   "vowel": null,
+   "page": null
+  },
+  "olive sock": {
+   "gen": {
+    "file": "audio/gen/olive_sock.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/gen/olive_sock.mp3",
+   "variants": [
+    {
+     "file": "audio/gen/olive_sock.mp3"
+    }
+   ],
+   "synthetic": true,
+   "engine": "edge-tts",
+   "voice": "en-US-AvaNeural",
+   "vowel": null,
+   "page": null
+  },
+  "pack": {
+   "gen": {
+    "file": "audio/gen/pack.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/gen/pack.mp3",
+   "variants": [
+    {
+     "file": "audio/gen/pack.mp3"
+    }
+   ],
+   "synthetic": true,
+   "engine": "edge-tts",
+   "voice": "en-US-AvaNeural",
+   "vowel": null,
+   "page": null
+  },
+  "pan": {
+   "commons": {
+    "file": "audio/commons/pan.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-pan.ogg",
+    "titolo": "File:En-us-pan.ogg"
+   },
+   "file": "audio/commons/pan.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/pan.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "peak": {
+   "gen": {
+    "file": "audio/gen/peak.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/gen/peak.mp3",
+   "variants": [
+    {
+     "file": "audio/gen/peak.mp3"
+    }
+   ],
+   "synthetic": true,
+   "engine": "edge-tts",
+   "voice": "en-US-AvaNeural",
+   "vowel": null,
+   "page": null
+  },
+  "pen": {
+   "commons": {
+    "file": "audio/commons/pen.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-pen.ogg",
+    "titolo": "File:En-us-pen.ogg"
+   },
+   "file": "audio/commons/pen.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/pen.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "pencil": {
+   "commons": {
+    "file": "audio/commons/pencil.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-pencil.ogg",
+    "titolo": "File:En-us-pencil.ogg"
+   },
+   "file": "audio/commons/pencil.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/pencil.mp3"
+    }
+   ],
+   "vowel": "ɛ",
+   "page": null
+  },
+  "pick": {
+   "commons": {
+    "file": "audio/commons/pick.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-pick.ogg",
+    "titolo": "File:En-us-pick.ogg"
+   },
+   "gen": {
+    "file": "audio/gen/pick.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/commons/pick.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/pick.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "pool": {
+   "gen": {
+    "file": "audio/gen/pool.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/gen/pool.mp3",
+   "variants": [
+    {
+     "file": "audio/gen/pool.mp3"
+    }
+   ],
+   "synthetic": true,
+   "engine": "edge-tts",
+   "voice": "en-US-AvaNeural",
+   "vowel": null,
+   "page": null
+  },
+  "puck": {
+   "gen": {
+    "file": "audio/gen/puck.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/gen/puck.mp3",
+   "variants": [
+    {
+     "file": "audio/gen/puck.mp3"
+    }
+   ],
+   "synthetic": true,
+   "engine": "edge-tts",
+   "voice": "en-US-AvaNeural",
+   "vowel": null,
+   "page": null
+  },
+  "pudding": {
+   "gen": {
+    "file": "audio/gen/pudding.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/gen/pudding.mp3",
+   "variants": [
+    {
+     "file": "audio/gen/pudding.mp3"
+    }
+   ],
+   "synthetic": true,
+   "engine": "edge-tts",
+   "voice": "en-US-AvaNeural",
+   "vowel": "ʊ",
+   "page": null
+  },
+  "rag": {
+   "commons": {
+    "file": "audio/commons/rag.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "Public domain",
+    "licenza_url": "",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-rag.ogg",
+    "titolo": "File:En-us-rag.ogg"
+   },
+   "gen": {
+    "file": "audio/gen/rag.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/commons/rag.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/rag.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "rain": {
+   "commons": {
+    "file": "audio/commons/rain.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-rain.ogg",
+    "titolo": "File:En-us-rain.ogg"
+   },
+   "file": "audio/commons/rain.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/rain.mp3"
+    }
+   ],
+   "vowel": "eɪ",
+   "page": null
+  },
+  "ready": {
+   "commons": {
+    "file": "audio/commons/ready.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-ready.ogg",
+    "titolo": "File:En-us-ready.ogg"
+   },
+   "file": "audio/commons/ready.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/ready.mp3"
+    }
+   ],
+   "vowel": "ɛ",
+   "page": null
+  },
+  "red pepper": {
+   "gen": {
+    "file": "audio/gen/red_pepper.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/gen/red_pepper.mp3",
+   "variants": [
+    {
+     "file": "audio/gen/red_pepper.mp3"
+    }
+   ],
+   "synthetic": true,
+   "engine": "edge-tts",
+   "voice": "en-US-AvaNeural",
+   "vowel": null,
+   "page": null
+  },
+  "rich": {
+   "commons": {
+    "file": "audio/commons/rich.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-rich.ogg",
+    "titolo": "File:En-us-rich.ogg"
+   },
+   "file": "audio/commons/rich.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/rich.mp3"
+    }
+   ],
+   "vowel": "ɪ",
+   "page": null
+  },
+  "road": {
+   "commons": {
+    "file": "audio/commons/road.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-road.ogg",
+    "titolo": "File:En-us-road.ogg"
+   },
+   "file": "audio/commons/road.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/road.mp3"
+    }
+   ],
+   "vowel": "oʊ",
+   "page": null
+  },
+  "rose boat": {
+   "gen": {
+    "file": "audio/gen/rose_boat.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/gen/rose_boat.mp3",
+   "variants": [
+    {
+     "file": "audio/gen/rose_boat.mp3"
+    }
+   ],
+   "synthetic": true,
+   "engine": "edge-tts",
+   "voice": "en-US-AvaNeural",
+   "vowel": null,
+   "page": null
+  },
+  "rug": {
+   "gen": {
+    "file": "audio/gen/rug.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/gen/rug.mp3",
+   "variants": [
+    {
+     "file": "audio/gen/rug.mp3"
+    }
+   ],
+   "synthetic": true,
+   "engine": "edge-tts",
+   "voice": "en-US-AvaNeural",
+   "vowel": null,
+   "page": null
+  },
+  "sad": {
+   "commons": {
+    "file": "audio/commons/sad.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-sad.ogg",
+    "titolo": "File:En-us-sad.ogg"
+   },
+   "file": "audio/commons/sad.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/sad.mp3"
+    }
+   ],
+   "vowel": "æ",
+   "page": null
+  },
+  "sand": {
+   "commons": {
+    "file": "audio/commons/sand.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-sand.ogg",
+    "titolo": "File:En-us-sand.ogg"
+   },
+   "file": "audio/commons/sand.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/sand.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "sat": {
+   "commons": {
+    "file": "audio/commons/sat.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-sat.ogg",
+    "titolo": "File:En-us-sat.ogg"
+   },
+   "file": "audio/commons/sat.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/sat.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "sea": {
+   "commons": {
+    "file": "audio/commons/sea.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-sea.ogg",
+    "titolo": "File:En-us-sea.ogg"
+   },
+   "file": "audio/commons/sea.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/sea.mp3"
+    }
+   ],
+   "vowel": "i",
+   "page": null
+  },
+  "seat": {
+   "commons": {
+    "file": "audio/commons/seat.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-seat.ogg",
+    "titolo": "File:En-us-seat.ogg"
+   },
+   "file": "audio/commons/seat.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/seat.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "seek": {
+   "commons": {
+    "file": "audio/commons/seek.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-seek.ogg",
+    "titolo": "File:En-us-seek.ogg"
+   },
+   "file": "audio/commons/seek.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/seek.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "send": {
+   "commons": {
+    "file": "audio/commons/send.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-send.ogg",
+    "titolo": "File:En-us-send.ogg"
+   },
+   "file": "audio/commons/send.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/send.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "set": {
+   "commons": {
+    "file": "audio/commons/set.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-set.ogg",
+    "titolo": "File:En-us-set.ogg"
+   },
+   "file": "audio/commons/set.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/set.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "sheep": {
+   "commons": {
+    "file": "audio/commons/sheep.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-sheep.ogg",
+    "titolo": "File:En-us-sheep.ogg"
+   },
+   "file": "audio/commons/sheep.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/sheep.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "ship": {
+   "commons": {
+    "file": "audio/commons/ship.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-ship.ogg",
+    "titolo": "File:En-us-ship.ogg"
+   },
+   "file": "audio/commons/ship.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/ship.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "sick": {
+   "commons": {
+    "file": "audio/commons/sick.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-sick.ogg",
+    "titolo": "File:En-us-sick.ogg"
+   },
+   "file": "audio/commons/sick.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/sick.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "silver pin": {
+   "gen": {
+    "file": "audio/gen/silver_pin.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/gen/silver_pin.mp3",
+   "variants": [
+    {
+     "file": "audio/gen/silver_pin.mp3"
+    }
+   ],
+   "synthetic": true,
+   "engine": "edge-tts",
+   "voice": "en-US-AvaNeural",
+   "vowel": null,
+   "page": null
+  },
+  "slow": {
+   "commons": {
+    "file": "audio/commons/slow.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-slow.ogg",
+    "titolo": "File:En-us-slow.ogg"
+   },
+   "file": "audio/commons/slow.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/slow.mp3"
+    }
+   ],
+   "vowel": "oʊ",
+   "page": null
+  },
+  "snow": {
+   "commons": {
+    "file": "audio/commons/snow.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-snow.ogg",
+    "titolo": "File:En-us-snow.ogg"
+   },
+   "file": "audio/commons/snow.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/snow.mp3"
+    }
+   ],
+   "vowel": "oʊ",
+   "page": null
+  },
+  "soot": {
+   "commons": {
+    "file": "audio/commons/soot.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-soot.ogg",
+    "titolo": "File:En-us-soot.ogg"
+   },
+   "file": "audio/commons/soot.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/soot.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "street": {
+   "commons": {
+    "file": "audio/commons/street.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-street.ogg",
+    "titolo": "File:En-us-street.ogg"
+   },
+   "file": "audio/commons/street.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/street.mp3"
+    }
+   ],
+   "vowel": "i",
+   "page": null
+  },
+  "suit": {
+   "commons": {
+    "file": "audio/commons/suit.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-suit.ogg",
+    "titolo": "File:En-us-suit.ogg"
+   },
+   "file": "audio/commons/suit.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/suit.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "sun": {
+   "commons": {
+    "file": "audio/commons/sun.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-sun.ogg",
+    "titolo": "File:En-us-sun.ogg"
+   },
+   "file": "audio/commons/sun.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/sun.mp3"
+    }
+   ],
+   "vowel": "ʌ",
+   "page": null
+  },
+  "tan": {
+   "gen": {
+    "file": "audio/gen/tan.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/gen/tan.mp3",
+   "variants": [
+    {
+     "file": "audio/gen/tan.mp3"
+    }
+   ],
+   "synthetic": true,
+   "engine": "edge-tts",
+   "voice": "en-US-AvaNeural",
+   "vowel": null,
+   "page": null
+  },
+  "team": {
+   "commons": {
+    "file": "audio/commons/team.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-team.ogg",
+    "titolo": "File:En-us-team.ogg"
+   },
+   "file": "audio/commons/team.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/team.mp3"
+    }
+   ],
+   "vowel": "i",
+   "page": null
+  },
+  "ten": {
+   "commons": {
+    "file": "audio/commons/ten.mp3",
+    "autore": "No machine-readable author provided. TheDaveRoss assumed (based on copyright claims).",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-ten.ogg",
+    "titolo": "File:En-us-ten.ogg"
+   },
+   "gen": {
+    "file": "audio/gen/ten.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/commons/ten.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/ten.mp3"
+    }
+   ],
+   "vowel": null,
+   "page": null
+  },
+  "week": {
+   "commons": {
+    "file": "audio/commons/week.mp3",
+    "autore": "No machine-readable author provided. Dvortygirl assumed (based on copyright claims).",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-week.ogg",
+    "titolo": "File:En-us-week.ogg"
+   },
+   "file": "audio/commons/week.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/week.mp3"
+    }
+   ],
+   "vowel": "i",
+   "page": null
+  },
+  "wooden hook": {
+   "gen": {
+    "file": "audio/gen/wooden_hook.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/gen/wooden_hook.mp3",
+   "variants": [
+    {
+     "file": "audio/gen/wooden_hook.mp3"
+    }
+   ],
+   "synthetic": true,
+   "engine": "edge-tts",
+   "voice": "en-US-AvaNeural",
+   "vowel": null,
+   "page": null
+  },
+  "wooed": {
+   "gen": {
+    "file": "audio/gen/wooed.mp3",
+    "synthetic": true,
+    "engine": "edge-tts",
+    "voice": "en-US-AvaNeural"
+   },
+   "file": "audio/gen/wooed.mp3",
+   "variants": [
+    {
+     "file": "audio/gen/wooed.mp3"
+    }
+   ],
+   "synthetic": true,
+   "engine": "edge-tts",
+   "voice": "en-US-AvaNeural",
+   "vowel": null,
+   "page": null
+  },
+  "wool": {
+   "commons": {
+    "file": "audio/commons/wool.mp3",
+    "autore": "Dvortygirl",
+    "licenza": "CC BY-SA 3.0",
+    "licenza_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "pagina": "https://commons.wikimedia.org/wiki/File%3AEn-us-wool.ogg",
+    "titolo": "File:En-us-wool.ogg"
+   },
+   "file": "audio/commons/wool.mp3",
+   "variants": [
+    {
+     "file": "audio/commons/wool.mp3"
+    }
+   ],
+   "vowel": "ʊ",
+   "page": null
   }
  }
 }

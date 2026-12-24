@@ -4,6 +4,9 @@ title: 'Prima di pubblicare: rigenerare i file Ava dal canale ufficiale Azure Sp
 status: To Do
 assignee: []
 created_date: '2026-12-24T15:42:18Z'
+updated_date: '2026-12-24T21:11:21Z'
+field_updated_at:
+  content: '2026-12-24T21:11:21.622Z'
 labels:
   - audio
   - licenza
@@ -31,3 +34,9 @@ I file audio/gen sono generati con edge-tts (canale non ufficiale di Microsoft E
 <!-- DOD:BEGIN -->
 - [ ] #1 /code-review high sulla diff finale
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+24/12: Paolo non ha una chiave Azure e non vuole occuparsene ora. Pubblicazione dei file Ava ferma finche' non decide lui (Azure gratuito, Google Cloud TTS, o pubblicare accettando il rischio).
+<!-- SECTION:NOTES:END -->
